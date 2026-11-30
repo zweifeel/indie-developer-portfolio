@@ -1,5 +1,4 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import {
   Terminal,
   MessageSquare,
@@ -9,107 +8,164 @@ import {
   Layers,
   HeartHandshake,
   CheckCircle2,
+  Briefcase,
+  GraduationCap,
+  Download,
+  Mail,
+  MapPin,
+  Languages,
 } from 'lucide-react';
-import { developerProfile } from '../data/developer';
+import { getLocalizedDeveloperProfile } from '../data/developer';
+import { getLocalizedShowcaseCatalog } from '../data/showcaseCatalog';
+import { SakugaButton } from '../components/SakugaButton';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useSiteSettings } from '../services/cmsSettingsService';
-import { id } from '../locales/id';
+import { useLanguage } from '../context/LanguageContext';
 
 export const AboutPage: React.FC = () => {
+  const { lang, locale } = useLanguage();
+  const profile = getLocalizedDeveloperProfile(lang);
+  const { releasedGames, youtubeChannels } = getLocalizedShowcaseCatalog(lang);
+
   usePageMeta({
-    title: 'Tentang Studio & Developer',
-    description:
-      'Mengenal SleepyKoala Studio: visi, filosofi rekayasa perangkat lunak, arsitektur zero-cost-first, dan teknologi pengembangan Android.',
+    title: locale.meta.aboutTitle,
+    description: locale.meta.aboutDesc,
     canonicalPath: '/about',
   });
 
   const { settings } = useSiteSettings();
-  const role = settings.about?.developerRole || developerProfile.role;
-  const bio = settings.about?.bioParagraphs && settings.about.bioParagraphs.length > 0
-    ? settings.about.bioParagraphs.join('\n\n')
-    : developerProfile.bio;
-  const contactNote = settings.about?.contactNote || id.about.contactDesc;
+  const role = profile.role;
+  const bio = profile.bio;
+  const contactNote = lang === 'en' ? profile.contactNote : (settings.about?.contactNote || profile.contactNote);
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-12">
-      {/* Hero Header */}
-      <div className="space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-stone-800 bg-stone-900/80 text-xs font-mono text-cyan-300">
-          <Terminal className="w-3.5 h-3.5 text-cyan-400" />
-          <span>{role}</span>
-        </div>
-        <h1 className="text-3xl sm:text-5xl font-extrabold text-[#FAFAF9] tracking-tight">
-          {id.about.title}
-        </h1>
-        <p className="text-base sm:text-lg text-[#E7E5E4] max-w-2xl leading-relaxed">
-          {id.about.subtitle}
-        </p>
-      </div>
+      {/* Profile & Photo Header (CV Header) */}
+      <section className="rounded-2xl border border-[#272B35] bg-[#181B21] p-6 sm:p-8">
+        <div className="flex flex-col sm:flex-row gap-6 sm:gap-8 items-start">
+          <div className="shrink-0">
+            <img
+              src={profile.photoUrl}
+              alt={locale.about.photoAlt}
+              className="w-28 h-36 sm:w-32 sm:h-40 rounded-xl object-cover border border-[#3A404E] bg-[#111317]"
+            />
+          </div>
 
-      {/* Bio Card */}
-      <div className="rounded-2xl border border-stone-800 bg-[#0f1118] p-6 sm:p-10 shadow-sm">
-        <h2 className="text-lg font-bold text-[#FAFAF9] mb-3">Tentang Studio SleepyKoala & Visi Pembuatan</h2>
-        <div className="text-sm sm:text-base text-[#E7E5E4] leading-relaxed whitespace-pre-wrap">
-          {bio}
-        </div>
-        <div className="mt-6 pt-6 border-t border-stone-800 flex flex-wrap items-center gap-4 text-xs font-mono text-[#A8A29E]">
-          <span>Studio: {settings.branding?.studioName || 'SleepyKoala Studio'}</span>
-          <span>•</span>
-          <span>Platform: Google Play Console (Android)</span>
-          <span>•</span>
-          <span className="text-cyan-300">Closed Testing Standard: 14 Days</span>
-        </div>
-      </div>
+          <div className="flex-1 space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg border border-[#272B35] bg-[#111317] text-xs font-mono text-[#D97757]">
+              <Terminal className="w-3.5 h-3.5" />
+              <span>{locale.about.cvBadge}</span>
+            </div>
 
-      {/* Philosophy Section */}
-      <section className="space-y-6">
+            <h1 className="text-2xl sm:text-4xl font-bold text-[#F2F0EB] tracking-tight">
+              {profile.name}
+            </h1>
+            <p className="text-sm sm:text-base font-medium text-[#7FA1C3]">{role}</p>
+
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#9E9B95] pt-1">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#D97757]" />
+                {profile.location}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Mail className="w-3.5 h-3.5 text-[#6B9E78]" />
+                {profile.publicEmail}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Languages className="w-3.5 h-3.5 text-[#7FA1C3]" />
+                {profile.englishLevel}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-3">
+              <SakugaButton
+                href="/assets/cv/Alaric_Yusaful_Ilmi_CV_2026_EN.pdf"
+                target="_blank"
+                variant="primary"
+              >
+                <Download className="w-4 h-4" />
+                <span>{locale.about.downloadCvEn}</span>
+              </SakugaButton>
+              <SakugaButton
+                href="/assets/cv/Alaric_Yusaful_Ilmi_CV_2026_ID.pdf"
+                target="_blank"
+                variant="secondary"
+              >
+                <Download className="w-4 h-4" />
+                <span>{locale.about.downloadCvId}</span>
+              </SakugaButton>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Ringkasan Profesional */}
+      <section className="rounded-2xl border border-[#272B35] bg-[#181B21] p-6 sm:p-8 space-y-3">
+        <h2 className="text-lg font-bold text-[#F2F0EB]">
+          {lang === 'en' ? 'Professional Summary' : 'Ringkasan Profesional'}
+        </h2>
+        <p className="text-sm sm:text-base text-[#D6D3CD] leading-relaxed">{bio}</p>
+      </section>
+
+      {/* Pengalaman Kerja (CV Experience) */}
+      <section className="space-y-5">
         <div className="flex items-center gap-2.5">
-          <Zap className="w-5 h-5 text-cyan-400" />
-          <h2 className="text-2xl font-bold text-[#FAFAF9] tracking-tight">
-            {id.about.philosophyTitle}
+          <Briefcase className="w-5 h-5 text-[#D97757]" />
+          <h2 className="text-2xl font-bold text-[#F2F0EB] tracking-tight">
+            {locale.about.experienceTitle}
           </h2>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {developerProfile.philosophy.map((item, idx) => {
-            const [title, desc] = item.split(': ');
-            return (
-              <div
-                key={idx}
-                className="rounded-xl border border-stone-800 bg-[#0f1118] p-6 space-y-2 hover:border-cyan-900/50 transition-colors"
-              >
-                <div className="flex items-center gap-2 text-[#E7E5E4] font-semibold text-sm">
-                  <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" />
-                  <span>{title}</span>
+        <div className="space-y-4">
+          {profile.experience.map((job) => (
+            <div
+              key={job.company}
+              className="rounded-2xl border border-[#272B35] bg-[#181B21] p-6 space-y-3"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                <div>
+                  <h3 className="text-base font-bold text-[#F2F0EB]">{job.company}</h3>
+                  <p className="text-sm text-[#7FA1C3] font-medium">{job.role}</p>
                 </div>
-                <p className="text-xs text-[#A8A29E] leading-relaxed pl-6">{desc}</p>
+                <div className="text-xs font-mono text-[#9E9B95] sm:text-right">
+                  <div>{job.period}</div>
+                  <div>{job.location}</div>
+                </div>
               </div>
-            );
-          })}
+              <ul className="space-y-1.5 text-sm text-[#D6D3CD]">
+                {job.highlights.map((point, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#6B9E78] shrink-0 mt-0.5" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </section>
 
       {/* Technical Stack Section */}
-      <section className="space-y-6">
+      <section className="space-y-5">
         <div className="flex items-center gap-2.5">
-          <Cpu className="w-5 h-5 text-cyan-400" />
-          <h2 className="text-2xl font-bold text-[#FAFAF9] tracking-tight">
-            {id.about.techStackTitle}
+          <Cpu className="w-5 h-5 text-[#7FA1C3]" />
+          <h2 className="text-2xl font-bold text-[#F2F0EB] tracking-tight">
+            {locale.about.techStackTitle}
           </h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {developerProfile.techStack.map((group, idx) => (
+          {profile.techStack.map((group, idx) => (
             <div
               key={idx}
-              className="rounded-xl border border-stone-800 bg-stone-900/40 p-6 space-y-3"
+              className="rounded-2xl border border-[#272B35] bg-[#181B21] p-6 space-y-3"
             >
-              <h3 className="text-xs font-mono uppercase tracking-wider text-[#A8A29E]">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-[#D97757]">
                 {group.category}
               </h3>
               <div className="flex flex-wrap gap-1.5">
                 {group.items.map((item) => (
                   <span
                     key={item}
-                    className="px-2.5 py-1 rounded-lg bg-stone-900/80 border border-stone-800 text-xs font-mono text-[#E7E5E4]"
+                    className="px-2.5 py-1 rounded-lg bg-[#111317] border border-[#272B35] text-xs font-mono text-[#D6D3CD]"
                   >
                     {item}
                   </span>
@@ -120,47 +176,92 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Core Interests */}
-      <section className="space-y-6">
-        <div className="flex items-center gap-2.5">
-          <Layers className="w-5 h-5 text-cyan-400" />
-          <h2 className="text-2xl font-bold text-[#FAFAF9] tracking-tight">
-            {id.about.interestsTitle}
-          </h2>
+      {/* Philosophy & Core Interests */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-4">
+          <div className="flex items-center gap-2.5">
+            <Zap className="w-5 h-5 text-[#D97757]" />
+            <h2 className="text-xl font-bold text-[#F2F0EB]">{locale.about.philosophyTitle}</h2>
+          </div>
+          <div className="space-y-3">
+            {profile.philosophy.map((item, idx) => {
+              const [title, desc] = item.split(': ');
+              return (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-[#272B35] bg-[#181B21] p-4 space-y-1"
+                >
+                  <div className="text-sm font-semibold text-[#F2F0EB]">{title}</div>
+                  <p className="text-xs text-[#9E9B95] leading-relaxed">{desc}</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
-        <div className="rounded-xl border border-stone-800 bg-[#0f1118] p-6">
-          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#E7E5E4]">
-            {developerProfile.coreInterests.map((interest, idx) => (
-              <li key={idx} className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                <span>{interest}</span>
-              </li>
+
+        <div className="space-y-4">
+          <div className="flex items-center gap-2.5">
+            <GraduationCap className="w-5 h-5 text-[#6B9E78]" />
+            <h2 className="text-xl font-bold text-[#F2F0EB]">
+              {locale.about.educationTitle} &amp; {locale.about.interestsTitle}
+            </h2>
+          </div>
+          <div className="space-y-3">
+            {profile.education.map((edu) => (
+              <div
+                key={edu.institution}
+                className="rounded-xl border border-[#272B35] bg-[#181B21] p-4 space-y-1"
+              >
+                <div className="text-sm font-semibold text-[#F2F0EB]">{edu.institution}</div>
+                <div className="text-xs text-[#7FA1C3]">{edu.program}</div>
+                <div className="text-xs font-mono text-[#9E9B95]">{edu.status}</div>
+              </div>
             ))}
-          </ul>
+
+            <div className="rounded-xl border border-[#272B35] bg-[#181B21] p-4 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#9E9B95]">
+                <Layers className="w-3.5 h-3.5 text-[#D97757]" />
+                <span>{locale.about.interestsTitle}</span>
+              </div>
+              <ul className="space-y-1.5 text-xs text-[#D6D3CD]">
+                {profile.coreInterests.map((interest, idx) => (
+                  <li key={idx} className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#6B9E78]" />
+                    <span>{interest}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Contact Section */}
-      <section className="rounded-2xl border border-stone-800 bg-[#0f1118] p-6 sm:p-10 space-y-6">
-        <div className="flex items-center gap-2 text-[#FAFAF9]">
-          <HeartHandshake className="w-5 h-5 text-cyan-400" />
-          <h2 className="text-xl font-bold text-[#FAFAF9] tracking-tight">{id.about.contactTitle}</h2>
+      {/* Contact & External Channels Section */}
+      <section className="rounded-2xl border border-[#272B35] bg-[#181B21] p-6 sm:p-8 space-y-5">
+        <div className="flex items-center gap-2 text-[#F2F0EB]">
+          <HeartHandshake className="w-5 h-5 text-[#D97757]" />
+          <h2 className="text-xl font-bold text-[#F2F0EB] tracking-tight">{locale.about.contactTitle}</h2>
         </div>
-        <p className="text-sm text-[#E7E5E4] max-w-xl leading-relaxed">
-          {contactNote}
-        </p>
+        <p className="text-sm text-[#D6D3CD] max-w-2xl leading-relaxed">{contactNote}</p>
 
-        <div className="flex flex-wrap items-center gap-4 pt-2">
-          <Link
-            to="/projects"
-            className="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-stone-950 font-semibold text-sm shadow-sm transition-all hover:scale-[1.02]"
-          >
+        <div className="flex flex-wrap items-center gap-4 pt-1">
+          <SakugaButton to="/projects" variant="primary">
             <MessageSquare className="w-4 h-4" />
-            <span>Buka Formulir Feedback Proyek</span>
-          </Link>
-          <div className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-stone-900 border border-stone-800 text-xs font-mono text-[#E7E5E4]">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>Masukan Diteruskan Langsung ke Developer</span>
+            <span>{locale.about.contactBtn}</span>
+          </SakugaButton>
+          {releasedGames.map((game) => (
+            <SakugaButton key={game.id} href={game.playUrl} target="_blank" variant="secondary">
+              <span>Roblox: {game.name}</span>
+            </SakugaButton>
+          ))}
+          {youtubeChannels.map((ch) => (
+            <SakugaButton key={ch.id} href={ch.url} target="_blank" variant="secondary">
+              <span>YouTube {ch.handle}</span>
+            </SakugaButton>
+          ))}
+          <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111317] border border-[#272B35] text-xs font-mono text-[#D6D3CD]">
+            <ShieldCheck className="w-4 h-4 text-[#6B9E78]" />
+            <span>{lang === 'en' ? 'Privacy-First • Zero Tracking' : 'Terverifikasi Tanpa Pelacakan Invasif'}</span>
           </div>
         </div>
       </section>

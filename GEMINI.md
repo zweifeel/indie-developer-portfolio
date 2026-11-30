@@ -54,3 +54,11 @@ Pekerjaan Anda HANYA dianggap "Selesai" jika telah melalui 4 Pilar Bukti:
   Hentikan pengulangan coba-coba. Jalankan `python auto_sync.py need-decision` dan sarankan Owner untuk membuka New Chat demi menyegarkan kembali ruang memori AI.
 - **Prinsip Vertikal Tunggal:**
   Fokus pada SATU fitur sampai tuntas 100% sebelum berpindah ke fitur lainnya.
+
+
+---
+
+### 4. PROTOKOL 4: SPA LIVE QA, MOBILE 390PX ZERO-OVERFLOW & PRIVASI CV
+- **Verifikasi SPA Wajib `vite preview` + Chrome DevTools MCP:** Dilarang memverifikasi rute client-side SPA (`/about`, `/projects`, `/projects/:slug`) menggunakan `python -m http.server` (yang memunculkan 404). Wajib jalankan `npx vite preview` dan periksa via Chrome DevTools MCP / headless SPA server.
+- **Gerbang Responsif Mobile (`390×844`):** Wajib memastikan `document.documentElement.scrollWidth <= window.innerWidth` pada viewport mobile `390×844` dan desktop `1440×900` dengan 0 horizontal overflow.
+- **Pemisahan Privasi CV Publik:** Foto profil, profil CV terstruktur, dan file CV PDF unduhan ditampilkan di `/about`, sementara nomor HP mentah dan NIK dilarang ditulis di file kode sumber `src/` agar pemindai privasi (`npm run security:privacy`) tetap lulus 100%.

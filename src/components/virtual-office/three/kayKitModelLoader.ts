@@ -316,6 +316,7 @@ export async function loadKayKitFurnitureModel(type: KayKitFurnitureType): Promi
   }
 }
 
+
 /**
  * Asynchronously load and cache a Kenney CC0 Furniture / Prop model
  */
@@ -365,6 +366,7 @@ export async function loadKenneyFurnitureModel(name: string): Promise<THREE.Grou
   }
 }
 
+
 /**
  * Preload all core KayKit characters and essential office furniture
  */
@@ -410,4 +412,122 @@ export function resolveAdventurerForProject(projectSlug: string, memberIndex: nu
   }
   const roster: KayKitCharacterType[] = ['Knight', 'Mage', 'Rogue', 'Barbarian'];
   return roster[memberIndex % roster.length];
+}
+
+const blenderPropCache = new Map<string, THREE.Group>();
+
+/**
+ * Load custom Blender 5.2.2 LTS studio props (.glb) for the 3D Campus
+ */
+export async function loadBlenderStudioProp(
+  propName: 'studio_showcase_kiosk' | 'studio_planter' | 'office_desk_setup' | 'office_lounge_sofa'
+): Promise<THREE.Group> {
+  if (blenderPropCache.has(propName)) {
+    return cloneModelHierarchy(blenderPropCache.get(propName)!);
+  }
+  const modelPath = `/assets/virtual-office/blender/${propName}.glb`;
+  if (pendingLoads.has(modelPath)) {
+    const loaded = await pendingLoads.get(modelPath)!;
+    return cloneModelHierarchy(loaded);
+  }
+  const loadPromise = new Promise<THREE.Group>((resolve, reject) => {
+    const loader = getLoader();
+    loader.load(
+      modelPath,
+      (gltf) => {
+        const root = gltf.scene;
+        root.name = `blender_${propName}`;
+        root.traverse((child) => {
+          if ((child as THREE.Mesh).isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+          }
+        });
+        blenderPropCache.set(propName, root);
+        resolve(root);
+      },
+      undefined,
+      (err) => {
+        console.warn(`[BlenderPropLoader] Unable to load ${modelPath}:`, err);
+        reject(err);
+      }
+    );
+  });
+  pendingLoads.set(modelPath, loadPromise);
+  try {
+    const master = await loadPromise;
+    return cloneModelHierarchy(master);
+  } finally {
+    pendingLoads.delete(modelPath);
+  }
+}
+
+
+const blenderWorkerCache = new Map<'male' | 'female', THREE.Group>();
+
+/**
+ * Load original stylized modern office worker (.glb) crafted in Blender 5.2.2 LTS
+ * and apply per-crew office attire tinting (shirt, hair, pants, skin).
+ */
+export async function loadBlenderOfficeWorker(
+  attire: HumanAttire3D,
+  variant: 'male' | 'female' = 'male'
+): Promise<THREE.Group> {
+  const modelPath = `/assets/virtual-office/blender/office_worker_${variant}.glb`;
+  let master = blenderWorkerCache.get(variant);
+  if (!master) {
+    if (pendingLoads.has(modelPath)) {
+      master = await pendingLoads.get(modelPath)!;
+    } else {
+      const loadPromise = new Promise<THREE.Group>((resolve, reject) => {
+        const loader = getLoader();
+        loader.load(
+          modelPath,
+          (gltf) => {
+            const root = gltf.scene;
+            root.name = `blender_office_worker_${variant}`;
+            root.traverse((child) => {
+              if ((child as THREE.Mesh).isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+              }
+            });
+            blenderWorkerCache.set(variant, root);
+            resolve(root);
+          },
+          undefined,
+          (err) => {
+            reject(err);
+          }
+        );
+      });
+      pendingLoads.set(modelPath, loadPromise);
+      try {
+        master = await loadPromise;
+      } finally {
+        pendingLoads.delete(modelPath);
+      }
+    }
+  }
+
+  const clone = master.clone(true);
+  clone.traverse((child) => {
+    const mesh = child as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.material) return;
+    const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
+    const matName = mat.name || '';
+    if (matName.includes('WorkerShirt')) {
+      mat.color = new THREE.Color(attire.topColor || '#d97757');
+    } else if (matName.includes('WorkerHair')) {
+      mat.color = new THREE.Color(attire.hairColor || '#1f1a17');
+    } else if (matName.includes('WorkerPants')) {
+      mat.color = new THREE.Color(attire.pantsColor || '#1e293b');
+    } else if (matName.includes('WorkerSkin')) {
+      mat.color = new THREE.Color(attire.skinTone || '#e0ac69');
+    } else if (matName.includes('WorkerAccent')) {
+      mat.color = new THREE.Color(attire.accentColor || '#6b9e78');
+    }
+    mesh.material = mat;
+  });
+  return clone;
 }

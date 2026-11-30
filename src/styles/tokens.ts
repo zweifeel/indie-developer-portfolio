@@ -1,49 +1,53 @@
 /**
- * Dark Developer Studio Design Tokens
- * Solid typography hierarchy (no gradient text) with authentic developer studio accents (Cyan, Emerald, Amber).
+ * SleepyKoala Studio Design Tokens — Anti-Slop Warm Studio Palette
+ * Grounded Warm Charcoal (#111317), Warm Alabaster (#F2F0EB),
+ * Terracotta (#D97757), Muted Sage (#6B9E78), and Steel Blue (#7FA1C3).
+ * Zero neon glows, zero gradient text.
  */
 export const studioTokens = {
-  // Solid Typography Hierarchy (Never multi-color gradients inside words/headings)
   typography: {
-    headingPrimary: '#FFFFFF',    // Pure White: Primary headings
-    headingSecondary: '#F5F5F4',  // Stone-100: Secondary titles, card names
-    body: '#D6D3D1',              // Stone-300: High-legibility reading body text
-    secondary: '#A8A29E',         // Stone-400: Explanatory text, labels
-    metadata: '#78716C',          // Stone-500: Timestamps, tags, slugs, versions
-    disabled: '#57534E',          // Stone-600: Inactive/disabled states
+    headingPrimary: '#F2F0EB',
+    headingSecondary: '#E5E2DC',
+    body: '#D6D3CD',
+    secondary: '#9E9B95',
+    metadata: '#78756F',
+    disabled: '#57544F',
   },
 
-  // Developer Studio Accent System (Icons, Badges, Borders, Buttons, Indicators)
   accents: {
-    cyan: {
-      default: '#22D3EE',
-      hover: '#06B6D4',
-      glow: '#0891B2',
-      surface: 'rgba(8, 145, 178, 0.15)',
-      border: 'rgba(8, 145, 178, 0.4)',
+    terracotta: {
+      default: '#D97757',
+      hover: '#C56445',
+      surface: 'rgba(217, 119, 87, 0.12)',
+      border: 'rgba(217, 119, 87, 0.36)',
     },
-    emerald: {
-      default: '#34D399',
-      hover: '#10B981',
-      surface: 'rgba(5, 150, 105, 0.15)',
-      border: 'rgba(5, 150, 105, 0.4)',
+    sage: {
+      default: '#6B9E78',
+      hover: '#598A66',
+      surface: 'rgba(107, 158, 120, 0.12)',
+      border: 'rgba(107, 158, 120, 0.36)',
     },
-    amber: {
-      default: '#FBBF24',
-      hover: '#F59E0B',
-      surface: 'rgba(217, 119, 6, 0.15)',
-      border: 'rgba(217, 119, 6, 0.4)',
+    steel: {
+      default: '#7FA1C3',
+      hover: '#698EB3',
+      surface: 'rgba(127, 161, 195, 0.12)',
+      border: 'rgba(127, 161, 195, 0.36)',
+    },
+    ochre: {
+      default: '#D4A359',
+      hover: '#BF8E45',
+      surface: 'rgba(212, 163, 89, 0.12)',
+      border: 'rgba(212, 163, 89, 0.36)',
     },
   },
 
-  // Surfaces & Backgrounds
   surfaces: {
-    base: '#0B0D13',
-    card: '#0F1118',
-    cardHover: '#131622',
-    navbar: '#090B11',
-    border: '#1C1F2B',
-    borderHighlight: '#2A3042',
+    base: '#111317',
+    card: '#181B21',
+    cardHover: '#1F232B',
+    navbar: '#0F1115',
+    border: '#272B35',
+    borderHighlight: '#3A404E',
   },
 } as const;
 

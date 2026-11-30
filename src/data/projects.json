@@ -8,7 +8,10 @@
     "shortDescription": "Closed testing telah selesai dan aplikasi siap dirilis ke Google Play Store.",
     "fullDescription": "Closed testing telah selesai dan aplikasi siap dirilis ke Google Play Store.",
     "icon": "/assets/projects/dompetnalar/icon.png",
-    "screenshots": [],
+    "screenshots": [
+      "/assets/projects/finsmart/cover.png",
+      "/assets/projects/finsmart/planner.png"
+    ],
     "version": "",
     "lastUpdated": "",
     "playStoreUrl": "",
@@ -27,7 +30,9 @@
     "shortDescription": "Masih dalam tahap pengembangan.",
     "fullDescription": "Masih dalam tahap pengembangan.",
     "icon": "/assets/projects/idle-master/icon.png",
-    "screenshots": [],
+    "screenshots": [
+      "/assets/projects/ai-studio/equipment.png"
+    ],
     "version": "",
     "lastUpdated": "",
     "playStoreUrl": "",

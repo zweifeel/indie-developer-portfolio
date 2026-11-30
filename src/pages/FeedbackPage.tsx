@@ -12,19 +12,24 @@ import {
 } from 'lucide-react';
 import { useProjects } from '../services/projectService';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { id } from '../locales/id';
+import { useLanguage } from '../context/LanguageContext';
 import type { ReportType, FeedbackFormValues } from '../types/project';
 
 export const FeedbackPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
+  const { lang, locale } = useLanguage();
   const { projects: allProjects } = useProjects();
   const project = allProjects.find((p) => p.slug.toLowerCase() === slug?.toLowerCase());
 
   usePageMeta({
-    title: project ? `Feedback & Laporan Bug — ${project.name}` : 'Formulir Feedback',
+    title: project
+      ? `${lang === 'en' ? 'Feedback & Bug Report' : 'Feedback & Laporan Bug'} — ${project.name}`
+      : locale.meta.feedbackTitle,
     description: project
-      ? `Sampaikan masukan, saran fitur, atau laporan bug untuk proyek ${project.name}.`
-      : 'Formulir pelaporan bug dan umpan balik proyek SleepyKoala Studio.',
+      ? lang === 'en'
+        ? `Share feedback, feature suggestions, or bug reports for ${project.name}.`
+        : `Sampaikan masukan, saran fitur, atau laporan bug untuk proyek ${project.name}.`
+      : locale.meta.feedbackDesc,
     canonicalPath: project ? `/projects/${project.slug}/feedback` : '/projects',
   });
 
@@ -49,16 +54,16 @@ export const FeedbackPage: React.FC = () => {
         <div className="w-14 h-14 mx-auto rounded-2xl bg-stone-900 border border-stone-800 text-stone-300 flex items-center justify-center mb-4">
           <AlertTriangle className="w-7 h-7 text-stone-400" />
         </div>
-        <h1 className="text-2xl font-bold text-[#F5F5F4] mb-2">{id.errors.projectNotFound}</h1>
+        <h1 className="text-2xl font-bold text-[#F5F5F4] mb-2">{locale.errors.projectNotFound}</h1>
         <p className="text-sm text-[#A8A29E] mb-8 max-w-md mx-auto">
-          {id.errors.projectNotFoundDesc}
+          {locale.errors.projectNotFoundDesc}
         </p>
         <Link
           to="/projects"
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-white text-stone-950 text-sm font-semibold transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>{id.projectDetail.backToProjects}</span>
+          <span>{locale.projectDetail.backToProjects}</span>
         </Link>
       </div>
     );
@@ -68,30 +73,30 @@ export const FeedbackPage: React.FC = () => {
     const errs: Partial<Record<keyof FeedbackFormValues, string>> = {};
 
     if (!formData.testerName.trim()) {
-      errs.testerName = id.errors.requiredField;
+      errs.testerName = locale.errors.requiredField;
     }
 
     if (!formData.testerEmail.trim()) {
-      errs.testerEmail = id.errors.requiredField;
+      errs.testerEmail = locale.errors.requiredField;
     } else {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(formData.testerEmail.trim())) {
-        errs.testerEmail = id.errors.invalidEmail;
+        errs.testerEmail = locale.errors.invalidEmail;
       }
     }
 
     if (!formData.deviceModel.trim()) {
-      errs.deviceModel = id.errors.requiredField;
+      errs.deviceModel = locale.errors.requiredField;
     }
 
     if (!formData.androidVersion.trim()) {
-      errs.androidVersion = id.errors.requiredField;
+      errs.androidVersion = locale.errors.requiredField;
     }
 
     if (!formData.description.trim()) {
-      errs.description = id.errors.requiredField;
+      errs.description = locale.errors.requiredField;
     } else if (formData.description.trim().length < 15) {
-      errs.description = id.errors.minCharDesc;
+      errs.description = locale.errors.minCharDesc;
     }
 
     setErrors(errs);
@@ -118,17 +123,17 @@ export const FeedbackPage: React.FC = () => {
   const reportTypes: { type: ReportType; label: string; icon: React.ReactNode }[] = [
     {
       type: 'BUG_REPORT',
-      label: id.feedback.types.BUG_REPORT,
+      label: locale.feedback.types.BUG_REPORT,
       icon: <Bug className="w-4 h-4 text-rose-400" />,
     },
     {
       type: 'FEEDBACK',
-      label: id.feedback.types.FEEDBACK,
-      icon: <MessageSquare className="w-4 h-4 text-cyan-400" />,
+      label: locale.feedback.types.FEEDBACK,
+      icon: <MessageSquare className="w-4 h-4 text-[#D97757]" />,
     },
     {
       type: 'FEATURE_SUGGESTION',
-      label: id.feedback.types.FEATURE_SUGGESTION,
+      label: locale.feedback.types.FEATURE_SUGGESTION,
       icon: <Lightbulb className="w-4 h-4 text-amber-400" />,
     },
   ];
@@ -139,20 +144,20 @@ export const FeedbackPage: React.FC = () => {
       <div>
         <Link
           to={`/projects/${project.slug}`}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#A8A29E] hover:text-[#FAFAF9] transition-colors underline decoration-stone-800 hover:decoration-cyan-500 underline-offset-4"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[#A8A29E] hover:text-[#FAFAF9] transition-colors underline decoration-[#272B35] hover:decoration-[#D97757] underline-offset-4"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Kembali ke Detail {project.name}</span>
+          <span>{locale.feedback.backToDetail} {project.name}</span>
         </Link>
       </div>
 
       {/* Header */}
       <div>
         <h1 className="text-2xl sm:text-4xl font-extrabold text-[#FAFAF9] tracking-tight">
-          {id.feedback.title}
+          {locale.feedback.title}
         </h1>
         <p className="mt-2 text-sm text-[#E7E5E4]">
-          {id.feedback.subtitle} Laporan ini ditujukan langsung untuk proyek{' '}
+          {locale.feedback.subtitle}{' '}
           <strong className="text-[#FAFAF9]">{project.name}</strong>.
         </p>
       </div>
@@ -161,7 +166,7 @@ export const FeedbackPage: React.FC = () => {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="rounded-2xl border border-stone-800 bg-[#0f1118] p-6 sm:p-8 space-y-5"
+          className="rounded-2xl border border-stone-800 bg-[#181B21] p-6 sm:p-8 space-y-5"
         >
           {/* Honeypot field (hidden) */}
           <div className="hidden" aria-hidden="true">
@@ -178,14 +183,14 @@ export const FeedbackPage: React.FC = () => {
           {/* Project Info Banner (Read-only automatically derived) */}
           <div className="rounded-xl border border-stone-800 bg-stone-900/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div>
-              <span className="text-[#A8A29E]">{id.feedback.projectLabel}:</span>{' '}
+              <span className="text-[#A8A29E]">{locale.feedback.projectLabel}:</span>{' '}
               <strong className="text-[#FAFAF9] text-sm font-bold ml-1">{project.name}</strong>
               <span className="ml-2 font-mono text-[#78716C]">(ID: {project.id})</span>
             </div>
             <div className="flex items-center gap-2 text-[#A8A29E]">
               <span>Status:</span>
               <span className="px-2 py-0.5 rounded bg-stone-850 border border-stone-750 text-[#E7E5E4] font-mono">
-                {id.statusLabels[project.status]}
+                {locale.statusLabels[project.status]}
               </span>
             </div>
           </div>
@@ -193,7 +198,7 @@ export const FeedbackPage: React.FC = () => {
           {/* Report Type Selector */}
           <div>
             <label className="block text-xs font-medium text-[#E7E5E4] mb-2">
-              {id.feedback.reportTypeLabel} <span className="text-cyan-400">*</span>
+              {locale.feedback.reportTypeLabel} <span className="text-[#D97757]">*</span>
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {reportTypes.map((item) => (
@@ -203,7 +208,7 @@ export const FeedbackPage: React.FC = () => {
                   onClick={() => setFormData({ ...formData, reportType: item.type })}
                   className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-semibold text-left transition-all ${
                     formData.reportType === item.type
-                      ? 'bg-cyan-950/60 border-cyan-700/60 text-cyan-200 shadow-xs'
+                      ? 'bg-[#D97757]/15 border-[#D97757]/60 text-[#F2F0EB] shadow-xs'
                       : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200 hover:bg-stone-850'
                   }`}
                 >
@@ -218,7 +223,7 @@ export const FeedbackPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="testerName" className="block text-xs font-medium text-[#E7E5E4] mb-1.5">
-                {id.feedback.testerNameLabel} <span className="text-cyan-400">*</span>
+                {locale.feedback.testerNameLabel} <span className="text-[#D97757]">*</span>
               </label>
               <input
                 id="testerName"
@@ -228,8 +233,8 @@ export const FeedbackPage: React.FC = () => {
                   setFormData({ ...formData, testerName: e.target.value });
                   if (errors.testerName) setErrors({ ...errors, testerName: undefined });
                 }}
-                placeholder={id.feedback.testerNamePlaceholder}
-                className={`w-full rounded-xl bg-stone-900 border px-3.5 py-2.5 text-sm text-[#FAFAF9] placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-cyan-500 transition-colors ${
+                placeholder={locale.feedback.testerNamePlaceholder}
+                className={`w-full rounded-xl bg-stone-900 border px-3.5 py-2.5 text-sm text-[#FAFAF9] placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-[#D97757] transition-colors ${
                   errors.testerName ? 'border-rose-500' : 'border-stone-800'
                 }`}
                 required
@@ -241,7 +246,7 @@ export const FeedbackPage: React.FC = () => {
 
             <div>
               <label htmlFor="testerEmail" className="block text-xs font-medium text-[#E7E5E4] mb-1.5">
-                {id.feedback.testerEmailLabel} <span className="text-cyan-400">*</span>
+                {locale.feedback.testerEmailLabel} <span className="text-[#D97757]">*</span>
               </label>
               <input
                 id="testerEmail"
@@ -251,8 +256,8 @@ export const FeedbackPage: React.FC = () => {
                   setFormData({ ...formData, testerEmail: e.target.value });
                   if (errors.testerEmail) setErrors({ ...errors, testerEmail: undefined });
                 }}
-                placeholder={id.feedback.testerEmailPlaceholder}
-                className={`w-full rounded-xl bg-stone-900 border px-3.5 py-2.5 text-sm text-[#FAFAF9] placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-cyan-500 transition-colors ${
+                placeholder={locale.feedback.testerEmailPlaceholder}
+                className={`w-full rounded-xl bg-stone-900 border px-3.5 py-2.5 text-sm text-[#FAFAF9] placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-[#D97757] transition-colors ${
                   errors.testerEmail ? 'border-rose-500' : 'border-stone-800'
                 }`}
                 required
@@ -267,21 +272,21 @@ export const FeedbackPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label htmlFor="appVersion" className="block text-xs font-medium text-[#E7E5E4] mb-1.5">
-                {id.feedback.appVersionLabel}
+                {locale.feedback.appVersionLabel}
               </label>
               <input
                 id="appVersion"
                 type="text"
                 value={formData.appVersion}
                 onChange={(e) => setFormData({ ...formData, appVersion: e.target.value })}
-                placeholder="mis: 1.0.0"
-                className="w-full rounded-xl bg-stone-900 border border-stone-800 px-3.5 py-2.5 text-sm text-[#FAFAF9] font-mono placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-cyan-500"
+                placeholder={locale.feedback.appVersionPlaceholder}
+                className="w-full rounded-xl bg-stone-900 border border-stone-800 px-3.5 py-2.5 text-sm text-[#FAFAF9] font-mono placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-[#D97757]"
               />
             </div>
 
             <div>
               <label htmlFor="deviceModel" className="block text-xs font-medium text-[#E7E5E4] mb-1.5">
-                {id.feedback.deviceModelLabel} <span className="text-cyan-400">*</span>
+                {locale.feedback.deviceModelLabel} <span className="text-[#D97757]">*</span>
               </label>
               <input
                 id="deviceModel"
@@ -291,8 +296,8 @@ export const FeedbackPage: React.FC = () => {
                   setFormData({ ...formData, deviceModel: e.target.value });
                   if (errors.deviceModel) setErrors({ ...errors, deviceModel: undefined });
                 }}
-                placeholder={id.feedback.deviceModelPlaceholder}
-                className={`w-full rounded-xl bg-stone-900 border px-3.5 py-2.5 text-sm text-[#FAFAF9] placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-cyan-500 transition-colors ${
+                placeholder={locale.feedback.deviceModelPlaceholder}
+                className={`w-full rounded-xl bg-stone-900 border px-3.5 py-2.5 text-sm text-[#FAFAF9] placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-[#D97757] transition-colors ${
                   errors.deviceModel ? 'border-rose-500' : 'border-stone-800'
                 }`}
                 required
@@ -304,7 +309,7 @@ export const FeedbackPage: React.FC = () => {
 
             <div>
               <label htmlFor="androidVersion" className="block text-xs font-medium text-[#E7E5E4] mb-1.5">
-                {id.feedback.androidVersionLabel} <span className="text-cyan-400">*</span>
+                {locale.feedback.androidVersionLabel} <span className="text-[#D97757]">*</span>
               </label>
               <input
                 id="androidVersion"
@@ -314,8 +319,8 @@ export const FeedbackPage: React.FC = () => {
                   setFormData({ ...formData, androidVersion: e.target.value });
                   if (errors.androidVersion) setErrors({ ...errors, androidVersion: undefined });
                 }}
-                placeholder={id.feedback.androidVersionPlaceholder}
-                className={`w-full rounded-xl bg-stone-900 border px-3.5 py-2.5 text-sm text-[#FAFAF9] placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-cyan-500 transition-colors ${
+                placeholder={locale.feedback.androidVersionPlaceholder}
+                className={`w-full rounded-xl bg-stone-900 border px-3.5 py-2.5 text-sm text-[#FAFAF9] placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-[#D97757] transition-colors ${
                   errors.androidVersion ? 'border-rose-500' : 'border-stone-800'
                 }`}
                 required
@@ -329,7 +334,7 @@ export const FeedbackPage: React.FC = () => {
           {/* Description */}
           <div>
             <label htmlFor="description" className="block text-xs font-medium text-[#E7E5E4] mb-1.5">
-              {id.feedback.descriptionLabel} <span className="text-cyan-400">*</span>
+              {locale.feedback.descriptionLabel} <span className="text-[#D97757]">*</span>
             </label>
             <textarea
               id="description"
@@ -339,8 +344,8 @@ export const FeedbackPage: React.FC = () => {
                 setFormData({ ...formData, description: e.target.value });
                 if (errors.description) setErrors({ ...errors, description: undefined });
               }}
-              placeholder={id.feedback.descriptionPlaceholder}
-              className={`w-full rounded-xl bg-stone-900 border px-3.5 py-2.5 text-sm text-[#FAFAF9] placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-cyan-500 transition-colors ${
+              placeholder={locale.feedback.descriptionPlaceholder}
+              className={`w-full rounded-xl bg-stone-900 border px-3.5 py-2.5 text-sm text-[#FAFAF9] placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-[#D97757] transition-colors ${
                 errors.description ? 'border-rose-500' : 'border-stone-800'
               }`}
               required
@@ -352,9 +357,9 @@ export const FeedbackPage: React.FC = () => {
 
           {/* Honest info notice */}
           <div className="rounded-xl border border-stone-800 bg-stone-900/60 p-3 flex gap-2.5 items-center text-xs text-[#A8A29E]">
-            <Info className="w-4 h-4 text-cyan-400 shrink-0" />
+            <Info className="w-4 h-4 text-[#D97757] shrink-0" />
             <span>
-              * Validasi Diagnostik Frontend: Formulir ini memverifikasi format data, model perangkat, dan versi Android sebelum diteruskan ke developer.
+              {locale.feedback.infoNotice}
             </span>
           </div>
 
@@ -363,23 +368,23 @@ export const FeedbackPage: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-stone-950 text-sm font-bold shadow-xs transition-all hover:scale-[1.01] disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#D97757] hover:bg-[#C56445] text-[#111317] text-sm font-bold shadow-xs transition-all hover:scale-[1.01] disabled:opacity-50"
             >
               <Send className="w-4 h-4" />
-              <span>{isSubmitting ? id.feedback.submitting : id.feedback.submitBtn}</span>
+              <span>{isSubmitting ? locale.feedback.submitting : locale.feedback.submitBtn}</span>
             </button>
           </div>
         </form>
       ) : (
-        <div className="rounded-2xl border border-stone-800 bg-[#0f1118] p-8 sm:p-12 text-center shadow-xl space-y-4">
-          <div className="w-12 h-12 mx-auto rounded-full bg-emerald-950/70 border border-emerald-700/60 text-emerald-400 flex items-center justify-center">
-            <CheckCircle2 className="w-6 h-6 text-emerald-400" />
+        <div className="rounded-2xl border border-stone-800 bg-[#181B21] p-8 sm:p-12 text-center shadow-xl space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-full bg-[#111317] border border-[#6B9E78]/50 text-[#6B9E78] flex items-center justify-center">
+            <CheckCircle2 className="w-6 h-6 text-[#6B9E78]" />
           </div>
           <h2 className="text-xl sm:text-2xl font-bold text-[#FAFAF9] tracking-tight">
-            Laporan Umpan Balik Berhasil Dikirimkan
+            {locale.feedback.successHeading}
           </h2>
           <p className="text-sm text-[#E7E5E4] max-w-lg mx-auto leading-relaxed">
-            Terima kasih atas kontribusi Anda. Data laporan diagnostik telah tercatat dengan baik untuk membantu proses peningkatan kualitas aplikasi dan game SleepyKoala.
+            {locale.feedback.successDesc}
           </p>
           <div className="pt-4 flex justify-center gap-3">
             <button
@@ -393,13 +398,13 @@ export const FeedbackPage: React.FC = () => {
               }}
               className="px-5 py-2.5 rounded-xl border border-stone-800 bg-stone-900 hover:bg-stone-850 text-[#E7E5E4] text-xs font-semibold transition-colors"
             >
-              Tulis Laporan Lain
+              {locale.feedback.sendAnotherBtn}
             </button>
             <Link
               to={`/projects/${project.slug}`}
               className="px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-white text-stone-950 text-xs font-semibold transition-colors"
             >
-              Kembali ke Proyek
+              {locale.feedback.backToDetail} {project.name}
             </Link>
           </div>
         </div>

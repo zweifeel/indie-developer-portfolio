@@ -59,6 +59,8 @@ import {
   applyPointerZoom,
 } from './three/cameraTransitionController';
 import { VisitorCommandConsole } from './VisitorCommandConsole';
+import { playRoomFocus } from '../../services/studioAudioService';
+import { useLanguage } from '../../context/LanguageContext';
 
 export interface ThreeCampusCanvasProps {
   projects: readonly Project[] | Project[];
@@ -141,9 +143,11 @@ interface CrewAnimationController {
   const crewAnimControllersRef = useRef<Map<string, CrewAnimationController>>(new Map());
   const campusObstaclesRef = useRef<ObstacleBox3D[]>([]);
 
-  // Drag interaction refs
+  // Drag interaction refs & auto-transition override
   const isDragging = useRef<boolean>(false);
+  const isAutoTransitioning = useRef<boolean>(false);
   const previousPointer = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const { locale } = useLanguage();
 
   // Initialize scene data
   const { initialRooms, initialCrew } = useMemo(() => {
@@ -178,6 +182,8 @@ interface CrewAnimationController {
 
   // Focus on room handler
   const handleSelectRoom = useCallback((room: DynamicProjectRoom3D | null) => {
+    isAutoTransitioning.current = true;
+    playRoomFocus();
     if (!room) {
       setSelectedRoomId(null);
       desiredCameraState.current = { ...CAMPUS_OVERVIEW_PRESET };
@@ -255,28 +261,38 @@ interface CrewAnimationController {
           getCharacterAnimations,
           loadKayKitFurnitureModel,
           loadKenneyFurnitureModel,
+          loadBlenderStudioProp,
+          loadBlenderOfficeWorker,
           resolveAdventurerForProject,
         } = await import('./three/kayKitModelLoader');
 
         animationMixersRef.current = [];
         crewAnimControllersRef.current.clear();
 
-        // 1. Load Authentic KayKit Characters with Dynamic Multi-Action Animations
+        // 1. Load Original Blender 5.2.2 LTS Modern Office Workers (alternating male/female, KayKit fallback)
         for (let idx = 0; idx < assembled.crew.length; idx++) {
           const member = assembled.crew[idx];
           const charType = resolveAdventurerForProject(member.projectId, idx);
+          const workerVariant = idx % 2 === 0 ? 'male' : 'female';
           try {
-            const kayMesh = await loadKayKitCharacterModel(charType, member.attire);
+            let workerMesh: THREE.Group;
+            try {
+              workerMesh = await loadBlenderOfficeWorker(member.attire, workerVariant);
+              workerMesh.name = `blender_worker_${workerVariant}_${member.id}`;
+              workerMesh.userData.isBlenderWorker = true;
+            } catch {
+              workerMesh = await loadKayKitCharacterModel(charType, member.attire);
+              workerMesh.name = `kaykit_${charType}_${member.id}`;
+            }
             const parentGroup = assembled.crewMeshMap.get(member.id);
             if (parentGroup && sceneRef.current) {
               parentGroup.clear(); // remove placeholder
-              kayMesh.name = `kaykit_${charType}_${member.id}`;
-              parentGroup.add(kayMesh);
+              parentGroup.add(workerMesh);
 
-              // Setup AnimationMixer with all animation actions
-              const clips = getCharacterAnimations(charType);
+              // Setup AnimationMixer if clips exist
+              const clips = workerMesh.name.startsWith('kaykit_') ? getCharacterAnimations(charType) : [];
               if (clips && clips.length > 0) {
-                const mixer = new THREE.AnimationMixer(kayMesh);
+                const mixer = new THREE.AnimationMixer(workerMesh);
                 const actionsMap = new Map<string, THREE.AnimationAction>();
                 clips.forEach((clip) => {
                   actionsMap.set(clip.name, mixer.clipAction(clip));
@@ -300,7 +316,7 @@ interface CrewAnimationController {
               }
             }
           } catch (err) {
-            console.warn('[KayKit] Unable to load character:', member.name, err);
+            console.warn('[OfficeWorker] Unable to load character:', member.name, err);
           }
         }
 
@@ -312,6 +328,11 @@ interface CrewAnimationController {
           const slug = room.projectSlug.toLowerCase();
           const isWest = room.wing === 'west';
           try {
+            // Showcase custom Blender 5.2.2 LTS studio desk & monitor setup along room back wall
+            const studioDesk = await loadBlenderStudioProp('office_desk_setup');
+            studioDesk.position.set(room.centerPos[0], 0, room.bounds.minZ + 1.6);
+            roomGroup.add(studioDesk);
+
             // General decorative props for every room: Potted plant & Coat rack near door
             const plant = await loadKenneyFurnitureModel('pottedPlant');
             plant.position.set(room.bounds.minX + 1.2, 0, room.bounds.minZ + 1.2);
@@ -419,30 +440,26 @@ interface CrewAnimationController {
           }
         }
 
-        // 3. Load Collaboration Lounge Furniture (Plaza at center)
+        // 3. Load Collaboration Lounge Furniture (Blender Lounge Sofa + Coffee Table centerpiece)
         try {
-          const loungeSofaN = await loadKenneyFurnitureModel('loungeDesignSofa');
-          loungeSofaN.position.set(0, 0, -2.6);
-          assembled.scene.add(loungeSofaN);
+          const blenderLoungeSet = await loadBlenderStudioProp('office_lounge_sofa');
+          blenderLoungeSet.position.set(0, 0, -1.5);
+          assembled.scene.add(blenderLoungeSet);
 
           const loungeSofaS = await loadKenneyFurnitureModel('loungeDesignSofa');
-          loungeSofaS.position.set(0, 0, 2.6);
+          loungeSofaS.position.set(0, 0, 2.8);
           loungeSofaS.rotation.y = Math.PI;
           assembled.scene.add(loungeSofaS);
 
           const loungeChairW = await loadKenneyFurnitureModel('loungeDesignChair');
-          loungeChairW.position.set(-2.5, 0, 0);
+          loungeChairW.position.set(-2.8, 0, 0);
           loungeChairW.rotation.y = Math.PI / 2;
           assembled.scene.add(loungeChairW);
 
           const loungeChairE = await loadKenneyFurnitureModel('loungeDesignChair');
-          loungeChairE.position.set(2.5, 0, 0);
+          loungeChairE.position.set(2.8, 0, 0);
           loungeChairE.rotation.y = -Math.PI / 2;
           assembled.scene.add(loungeChairE);
-
-          const loungeTable = await loadKenneyFurnitureModel('tableCoffee');
-          loungeTable.position.set(0, 0, 0);
-          assembled.scene.add(loungeTable);
 
           const lampLounge = await loadKenneyFurnitureModel('lampRoundFloor');
           lampLounge.position.set(-4.5, 0, -4.5);
@@ -505,6 +522,33 @@ interface CrewAnimationController {
           corridorBenchE2.position.set(10, 0, 12);
           corridorBenchE2.rotation.y = -Math.PI / 2;
           assembled.scene.add(corridorBenchE2);
+
+          // 6. Custom Blender 5.2.2 LTS Studio Showcase Kiosks & Planters
+          const kioskReception = await loadBlenderStudioProp('studio_showcase_kiosk');
+          kioskReception.position.set(-4.2, 0, -20.5);
+          kioskReception.rotation.y = Math.PI / 6;
+          assembled.scene.add(kioskReception);
+
+          const kioskLounge = await loadBlenderStudioProp('studio_showcase_kiosk');
+          kioskLounge.position.set(4.5, 0, 4.2);
+          kioskLounge.rotation.y = -Math.PI / 4;
+          assembled.scene.add(kioskLounge);
+
+          const receptionDesk = await loadBlenderStudioProp('office_desk_setup');
+          receptionDesk.position.set(0, 0, -22.5);
+          assembled.scene.add(receptionDesk);
+
+          const planterCoords: Array<[number, number, number]> = [
+            [-5.2, 0, -19.5],
+            [5.2, 0, -19.5],
+            [-5.2, 0, 4.8],
+            [5.2, 0, 19.5],
+          ];
+          for (const [px, py, pz] of planterCoords) {
+            const planter = await loadBlenderStudioProp('studio_planter');
+            planter.position.set(px, py, pz);
+            assembled.scene.add(planter);
+          }
         } catch {
           // Safe fallback
         }
@@ -558,53 +602,98 @@ interface CrewAnimationController {
       const deltaSec = Math.min(deltaMs / 1000, 0.1);
       lastTime = time;
 
-      // Update KayKit AnimationMixers
+      // Update KayKit AnimationMixers & Blender Worker procedural animations
       animationMixersRef.current.forEach((mixer) => mixer.update(deltaSec));
 
-      // Dynamically blend KayKit animations based on crew state
-      crewStateRef.current.forEach((c) => {
+      // Dynamically blend animations based on crew state
+      crewStateRef.current.forEach((c, idx) => {
         const ctrl = crewAnimControllersRef.current.get(c.id);
-        if (!ctrl) return;
+        if (ctrl) {
+          let targetClip = 'Sit_Chair_Idle';
+          if (c.currentState === 'WALKING') {
+            targetClip = 'Walking_A';
+          } else if (c.currentState === 'AT_PANTRY' || c.currentState === 'INSPECTING_SCREEN') {
+            targetClip = 'Interact';
+          } else if (c.currentState === 'AT_LOUNGE') {
+            targetClip = 'Sit_Floor_Idle';
+          } else if (c.currentState === 'SLEEPING') {
+            targetClip = 'Lie_Idle';
+          } else if (c.currentState === 'CELEBRATING' || c.currentState === 'STRETCHING') {
+            targetClip = 'Cheer';
+          } else if (c.currentState === 'CHATTING') {
+            targetClip = 'Idle';
+          }
 
-        let targetClip = 'Sit_Chair_Idle';
-        if (c.currentState === 'WALKING') {
-          targetClip = 'Walking_A';
-        } else if (c.currentState === 'AT_PANTRY' || c.currentState === 'INSPECTING_SCREEN') {
-          targetClip = 'Interact';
-        } else if (c.currentState === 'AT_LOUNGE') {
-          targetClip = 'Sit_Floor_Idle';
-        } else if (c.currentState === 'SLEEPING') {
-          targetClip = 'Lie_Idle';
-        } else if (c.currentState === 'CELEBRATING' || c.currentState === 'STRETCHING') {
-          targetClip = 'Cheer';
-        } else if (c.currentState === 'CHATTING') {
-          targetClip = 'Idle';
+          if (ctrl.currentClipName !== targetClip) {
+            const nextAction =
+              ctrl.actions.get(targetClip) ||
+              ctrl.actions.get('Walking_A') ||
+              ctrl.actions.get('Idle') ||
+              ctrl.actions.get('Sit_Chair_Idle');
+
+            if (nextAction && nextAction !== ctrl.currentAction) {
+              if (ctrl.currentAction) {
+                ctrl.currentAction.fadeOut(0.2);
+              }
+              nextAction.reset().fadeIn(0.2).play();
+              ctrl.currentAction = nextAction;
+              ctrl.currentClipName = targetClip;
+            }
+          }
         }
 
-        if (ctrl.currentClipName !== targetClip) {
-          const nextAction =
-            ctrl.actions.get(targetClip) ||
-            ctrl.actions.get('Walking_A') ||
-            ctrl.actions.get('Idle') ||
-            ctrl.actions.get('Sit_Chair_Idle');
+        // Safe procedural animation for custom Blender workers (conservative mid-limb swing only, never rotate Hand_*/Shoe_*)
+        const parentGroup = crewMeshMapRef.current.get(c.id);
+        if (parentGroup) {
+          const workerRoot = parentGroup.children.find((ch) => ch.userData?.isBlenderWorker);
+          if (workerRoot) {
+            const isWalking = c.currentState === 'WALKING';
+            const isSleeping = c.currentState === 'SLEEPING';
+            const phase = time * 0.0085 + idx * 1.1;
 
-          if (nextAction && nextAction !== ctrl.currentAction) {
-            if (ctrl.currentAction) {
-              ctrl.currentAction.fadeOut(0.2);
+            if (isWalking) {
+              workerRoot.position.y = Math.abs(Math.sin(phase)) * 0.045;
+              workerRoot.rotation.z = Math.sin(phase) * 0.03;
+            } else if (isSleeping) {
+              workerRoot.position.y = 0;
+              workerRoot.rotation.z = 0;
+            } else {
+              workerRoot.position.y = Math.sin(time * 0.003 + idx) * 0.012;
+              workerRoot.rotation.z *= 0.85;
             }
-            nextAction.reset().fadeIn(0.2).play();
-            ctrl.currentAction = nextAction;
-            ctrl.currentClipName = targetClip;
+
+            workerRoot.traverse((child) => {
+              const nm = child.name;
+              if (nm === 'Arm_1' || nm === 'Arm_-1') {
+                const sign = nm === 'Arm_1' ? 1 : -1;
+                const targetRot = isWalking ? Math.sin(phase) * 0.14 * sign : 0;
+                child.rotation.x += (targetRot - child.rotation.x) * 0.25;
+              } else if (nm === 'Leg_1' || nm === 'Leg_-1') {
+                const sign = nm === 'Leg_1' ? 1 : -1;
+                const targetRot = isWalking ? -Math.sin(phase) * 0.1 * sign : 0;
+                child.rotation.x += (targetRot - child.rotation.x) * 0.25;
+              }
+            });
           }
         }
       });
 
-      // Camera lerp
+      // Camera lerp & convergence detection
       currentCameraState.current = stepCameraInterpolation(
         currentCameraState.current,
         desiredCameraState.current,
         0.08
       );
+      if (isAutoTransitioning.current) {
+        const distErr = Math.hypot(
+          desiredCameraState.current.target[0] - currentCameraState.current.target[0],
+          desiredCameraState.current.target[2] - currentCameraState.current.target[2]
+        );
+        const zoomErr = Math.abs(desiredCameraState.current.distance - currentCameraState.current.distance);
+        if (distErr < 0.08 && zoomErr < 0.15) {
+          isAutoTransitioning.current = false;
+        }
+      }
       const camPos = computeCameraPosition(currentCameraState.current);
       camera.position.set(camPos[0], camPos[1], camPos[2]);
       camera.lookAt(
@@ -671,6 +760,13 @@ interface CrewAnimationController {
 
   // Pointer Drag Handlers (Supports 360° Orbit & Ground-Plane Drag Pan)
   const handlePointerDown = (e: React.PointerEvent) => {
+    if (isAutoTransitioning.current) {
+      isAutoTransitioning.current = false;
+      desiredCameraState.current = {
+        ...currentCameraState.current,
+        target: [...currentCameraState.current.target],
+      };
+    }
     isDragging.current = true;
     previousPointer.current = { x: e.clientX, y: e.clientY };
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
@@ -682,7 +778,6 @@ interface CrewAnimationController {
     const dy = e.clientY - previousPointer.current.y;
     previousPointer.current = { x: e.clientX, y: e.clientY };
 
-    // Free Drag-to-Pan (Default) vs 360° Orbit Mode
     if (controlMode === 'pan') {
       if (e.buttons === 2 || e.shiftKey || e.altKey) {
         // Orbit rotation on right-click / shift-drag
@@ -734,6 +829,13 @@ interface CrewAnimationController {
   // Cursor-directed wheel zoom
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
+    if (isAutoTransitioning.current) {
+      isAutoTransitioning.current = false;
+      desiredCameraState.current = {
+        ...currentCameraState.current,
+        target: [...currentCameraState.current.target],
+      };
+    }
     const zoomDelta = e.deltaY * 0.04;
     desiredCameraState.current = applyPointerZoom(
       desiredCameraState.current,
@@ -757,16 +859,18 @@ interface CrewAnimationController {
     return { left: `${x}%`, top: `${y}%`, visible: true };
   };
 
+  const vo = locale.virtualOffice;
+
   // WebGL Fallback View
   if (!webglSupported) {
     return (
-      <div className="p-8 rounded-3xl border border-stone-800 bg-stone-900 text-center space-y-4">
-        <Building2 className="w-12 h-12 text-cyan-400 mx-auto" />
-        <h3 className="text-xl font-bold text-stone-100">
-          Akselerasi Grafis 3D (WebGL) Tidak Tersedia
+      <div className="p-8 rounded-3xl border border-[#272B35] bg-[#181B21] text-center space-y-4">
+        <Building2 className="w-12 h-12 text-[#D97757] mx-auto" />
+        <h3 className="text-xl font-bold text-[#F2F0EB]">
+          {vo.webglUnavailableTitle}
         </h3>
-        <p className="text-xs text-stone-300 max-w-md mx-auto">
-          Perangkat Anda belum mengaktifkan akselerasi hardware WebGL. Silakan buka halaman ini menggunakan browser modern dengan hardware acceleration aktif untuk menikmati visualisasi 3D Kampus SleepyKoala Studio.
+        <p className="text-xs text-[#D6D3CD] max-w-md mx-auto">
+          {vo.webglUnavailableDesc}
         </p>
       </div>
     );
@@ -775,7 +879,7 @@ interface CrewAnimationController {
   return (
     <div
       ref={containerRef}
-      className={`relative w-full rounded-3xl border border-stone-800 bg-slate-950 overflow-hidden select-none ${className}`}
+      className={`relative w-full rounded-3xl border border-[#272B35] bg-[#111317] overflow-hidden select-none ${className}`}
       style={{ minHeight: isMobile ? '500px' : '620px' }}
       data-testid="three-campus-canvas-container"
       onContextMenu={(e) => e.preventDefault()} // prevent default right-click context menu so right-drag pan is smooth
@@ -792,20 +896,20 @@ interface CrewAnimationController {
         data-testid="three-campus-canvas"
       />
 
-      {/* 2. Top Room Navigator Toolbar */}
-      <div className="absolute top-4 left-4 right-4 z-20 flex flex-nowrap items-center justify-between gap-2 pointer-events-none">
-        <div className="flex flex-nowrap items-center gap-1.5 pointer-events-auto bg-stone-900/90 backdrop-blur-md p-1.5 rounded-2xl border border-stone-800 shadow-xl max-w-full overflow-x-auto scrollbar-none">
+      {/* 2. Top Room Navigator Toolbar (Responsive Mobile-Safe, Zero Neon) */}
+      <div className="absolute top-3 left-3 right-3 z-20 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 pointer-events-none">
+        <div className="flex flex-nowrap items-center gap-1.5 pointer-events-auto bg-[#181B21]/95 backdrop-blur-md p-1.5 rounded-xl border border-[#272B35] min-w-0 flex-1 max-w-full overflow-x-auto scrollbar-none">
           <button
             type="button"
             onClick={() => handleSelectRoom(null)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer ${
               !selectedRoomId
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/60 shadow-xs'
-                : 'bg-stone-950 text-stone-400 hover:text-stone-200 border border-stone-800'
+                ? 'bg-[#D97757]/20 text-[#D97757] border border-[#D97757]/60'
+                : 'bg-[#111317] text-[#9E9B95] hover:text-[#F2F0EB] border border-[#272B35]'
             }`}
           >
             <Compass className="w-3.5 h-3.5" />
-            <span>Pemandangan Kampus (Overview)</span>
+            <span>{vo.overviewBtn}</span>
           </button>
 
           {initialRooms.map((r) => {
@@ -815,10 +919,10 @@ interface CrewAnimationController {
                 key={r.roomId}
                 type="button"
                 onClick={() => handleSelectRoom(r)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all shrink-0 flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer ${
                   isSelected
-                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/60 shadow-xs'
-                    : 'bg-stone-950 text-stone-400 hover:text-stone-200 border border-stone-800'
+                    ? 'bg-[#D97757]/20 text-[#D97757] border border-[#D97757]/60'
+                    : 'bg-[#111317] text-[#9E9B95] hover:text-[#F2F0EB] border border-[#272B35]'
                 }`}
               >
                 <span>{r.projectName}</span>
@@ -828,31 +932,27 @@ interface CrewAnimationController {
         </div>
 
         {/* View Mode (Orbit vs Pan), Zoom, and Reset Controls */}
-        <div className="flex items-center gap-1.5 pointer-events-auto bg-stone-900/90 backdrop-blur-md p-1.5 rounded-2xl border border-stone-800 shadow-xl">
+        <div className="flex items-center gap-1.5 pointer-events-auto bg-[#181B21]/95 backdrop-blur-md p-1.5 rounded-xl border border-[#272B35] shrink-0">
           {/* Mode Switcher: Orbit vs Pan */}
           <button
             type="button"
             onClick={() => setControlMode((prev) => (prev === 'orbit' ? 'pan' : 'orbit'))}
-            className={`px-2.5 py-1.5 rounded-xl text-xs font-mono font-bold transition-all flex items-center gap-1.5 ${
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
               controlMode === 'pan'
-                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/60 shadow-xs'
-                : 'bg-stone-950 text-stone-300 hover:text-stone-100 border border-stone-800'
+                ? 'bg-[#D4A359]/20 text-[#D4A359] border border-[#D4A359]/60'
+                : 'bg-[#111317] text-[#D6D3CD] hover:text-[#F2F0EB] border border-[#272B35]'
             }`}
-            title={
-              controlMode === 'pan'
-                ? 'Mode Geser (Pan) Aktif — Geser layar/klik tarik untuk menggeser posisi kamera'
-                : 'Mode Putar (Orbit) Aktif — Klik tarik untuk memutar sudut pandang 360°'
-            }
+            title={controlMode === 'pan' ? vo.panTitle : vo.orbitTitle}
           >
             {controlMode === 'pan' ? (
               <>
-                <Move className="w-3.5 h-3.5 text-amber-400" />
-                <span className="hidden sm:inline">Geser (Pan)</span>
+                <Move className="w-3.5 h-3.5 text-[#D4A359]" />
+                <span className="hidden sm:inline">{vo.panLabel}</span>
               </>
             ) : (
               <>
-                <RotateCw className="w-3.5 h-3.5 text-cyan-400" />
-                <span className="hidden sm:inline">Putar (Orbit)</span>
+                <RotateCw className="w-3.5 h-3.5 text-[#6B9E78]" />
+                <span className="hidden sm:inline">{vo.orbitLabel}</span>
               </>
             )}
           </button>
@@ -862,8 +962,8 @@ interface CrewAnimationController {
             onClick={() => {
               desiredCameraState.current = applyPointerZoom(desiredCameraState.current, -10);
             }}
-            className="p-1.5 rounded-xl text-stone-400 hover:text-stone-200 hover:bg-stone-800 transition-colors"
-            title="Zoom In"
+            className="p-1.5 rounded-xl text-[#9E9B95] hover:text-[#F2F0EB] hover:bg-[#1C2029] transition-colors"
+            title={vo.zoomInTitle}
           >
             <Maximize2 className="w-4 h-4" />
           </button>
@@ -873,8 +973,8 @@ interface CrewAnimationController {
             onClick={() => {
               desiredCameraState.current = applyPointerZoom(desiredCameraState.current, 10);
             }}
-            className="p-1.5 rounded-xl text-stone-400 hover:text-stone-200 hover:bg-stone-800 transition-colors"
-            title="Zoom Out"
+            className="p-1.5 rounded-xl text-[#9E9B95] hover:text-[#F2F0EB] hover:bg-[#1C2029] transition-colors"
+            title={vo.zoomOutTitle}
           >
             <Minimize2 className="w-4 h-4" />
           </button>
@@ -882,8 +982,8 @@ interface CrewAnimationController {
           <button
             type="button"
             onClick={() => handleSelectRoom(null)}
-            className="p-1.5 rounded-xl text-stone-400 hover:text-stone-200 hover:bg-stone-800 transition-colors"
-            title="Reset Sudut Pandang"
+            className="p-1.5 rounded-xl text-[#9E9B95] hover:text-[#F2F0EB] hover:bg-[#1C2029] transition-colors"
+            title={vo.resetTitle}
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -902,13 +1002,13 @@ interface CrewAnimationController {
               className="absolute -translate-x-1/2 -translate-y-full transition-all duration-200 pointer-events-none"
               style={{ left: screenPos.left, top: screenPos.top }}
             >
-              <div className="px-3 py-1.5 rounded-2xl border border-stone-700/80 bg-stone-900/95 backdrop-blur-md text-stone-100 shadow-2xl text-[11px] font-medium max-w-[220px] text-center animate-bounce">
-                <span className="text-[10px] text-cyan-400 font-bold block truncate">
+              <div className="px-3 py-1.5 rounded-2xl border border-[#272B35] bg-[#181B21]/95 backdrop-blur-md text-[#F2F0EB] shadow-2xl text-[11px] font-medium max-w-[220px] text-center animate-bounce">
+                <span className="text-[10px] text-[#D97757] font-bold block truncate">
                   {bubble.speakerName}
                 </span>
                 <span className="leading-tight block">{bubble.text}</span>
               </div>
-              <div className="w-2 h-2 bg-stone-900 border-r border-b border-stone-700/80 rotate-45 mx-auto -mt-1" />
+              <div className="w-2 h-2 bg-[#181B21] border-r border-b border-[#272B35] rotate-45 mx-auto -mt-1" />
             </div>
           );
         })}
@@ -917,45 +1017,45 @@ interface CrewAnimationController {
       {/* 4. Project Room Focus Drawer (Displays when a Room is Selected) */}
       {activeRoom && (
         <div className="absolute left-4 right-4 bottom-4 sm:left-auto sm:right-4 sm:bottom-4 sm:top-20 z-20 w-auto sm:w-80 max-h-[50vh] sm:max-h-none pointer-events-auto">
-          <div className="h-full rounded-3xl border border-stone-800 bg-stone-900/95 backdrop-blur-lg shadow-2xl p-4 sm:p-5 flex flex-col justify-between overflow-y-auto space-y-3 sm:space-y-4">
+          <div className="h-full rounded-3xl border border-[#272B35] bg-[#181B21]/95 backdrop-blur-lg shadow-2xl p-4 sm:p-5 flex flex-col justify-between overflow-y-auto space-y-3 sm:space-y-4">
             <div className="space-y-3">
-              <div className="flex items-center justify-between border-b border-stone-800 pb-3">
+              <div className="flex items-center justify-between border-b border-[#272B35] pb-3">
                 <div>
-                  <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-wider block">
+                  <span className="text-[10px] font-mono text-[#D97757] uppercase tracking-wider block">
                     {activeRoom.category}
                   </span>
-                  <h4 className="text-base font-bold text-stone-100">
+                  <h4 className="text-base font-bold text-[#F2F0EB]">
                     {activeRoom.projectName}
                   </h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleSelectRoom(null)}
-                  className="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-200 text-xs font-mono transition-colors"
-                  title="Kembali ke tampilan penuh kampus"
+                  className="px-2.5 py-1 rounded-lg bg-[#111317] hover:bg-[#1C2029] text-[#9E9B95] hover:text-[#F2F0EB] border border-[#272B35] text-xs font-mono transition-colors"
+                  title={vo.closeRoomTitle}
                 >
-                  ✕ Tutup
+                  {vo.closeRoom}
                 </button>
               </div>
 
               {/* In Room Crew */}
               <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#6B9E78]">
                   <Users className="w-3.5 h-3.5" />
-                  <span>Di Meja Kerja ({activeRoomCrew.inside.length}):</span>
+                  <span>{vo.inRoomLabel} ({activeRoomCrew.inside.length}):</span>
                 </div>
                 <div className="space-y-1.5">
                   {activeRoomCrew.inside.map((c) => (
                     <div
                       key={c.id}
-                      className="p-2 rounded-xl bg-stone-950/60 border border-stone-800/80 text-xs flex items-center justify-between"
+                      className="p-2 rounded-xl bg-[#111317] border border-[#272B35] text-xs flex items-center justify-between"
                     >
                       <div>
-                        <span className="font-semibold text-stone-200 block">{c.name}</span>
-                        <span className="text-[10px] text-stone-400">{c.deskItem}</span>
+                        <span className="font-semibold text-[#F2F0EB] block">{c.name}</span>
+                        <span className="text-[10px] text-[#9E9B95]">{c.deskItem}</span>
                       </div>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-800/60">
-                        {c.isSleeping ? '💤 Zz' : 'Fokus'}
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#6B9E78]/15 text-[#6B9E78] border border-[#6B9E78]/40">
+                        {c.isSleeping ? vo.statusSleeping : vo.statusFocus}
                       </span>
                     </div>
                   ))}
@@ -964,19 +1064,19 @@ interface CrewAnimationController {
 
               {/* Away Crew */}
               {activeRoomCrew.away.length > 0 && (
-                <div className="space-y-2 pt-2 border-t border-stone-800">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+                <div className="space-y-2 pt-2 border-t border-[#272B35]">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#D4A359]">
                     <Compass className="w-3.5 h-3.5" />
-                    <span>Sedang Keluar ({activeRoomCrew.away.length}):</span>
+                    <span>{vo.awayLabel} ({activeRoomCrew.away.length}):</span>
                   </div>
                   <div className="space-y-1.5">
                     {activeRoomCrew.away.map((c) => (
                       <div
                         key={c.id}
-                        className="p-2 rounded-xl bg-amber-950/20 border border-amber-900/40 text-xs space-y-0.5"
+                        className="p-2 rounded-xl bg-[#111317] border border-[#D4A359]/30 text-xs space-y-0.5"
                       >
-                        <span className="font-semibold text-amber-200 block">{c.name}</span>
-                        <p className="text-[11px] text-stone-300">{c.currentActivityLog}</p>
+                        <span className="font-semibold text-[#D4A359] block">{c.name}</span>
+                        <p className="text-[11px] text-[#D6D3CD]">{c.currentActivityLog}</p>
                       </div>
                     ))}
                   </div>
@@ -985,12 +1085,12 @@ interface CrewAnimationController {
             </div>
 
             {/* Room Footer Action */}
-            <div className="pt-3 border-t border-stone-800 space-y-2">
+            <div className="pt-3 border-t border-[#272B35] space-y-2">
               <Link
                 to={`/projects/${activeRoom.projectSlug}`}
-                className="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-stone-950 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md"
+                className="w-full py-2.5 rounded-xl bg-[#D97757] hover:bg-[#C26546] text-[#111317] font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md"
               >
-                <span>Halaman Detail {activeRoom.projectName}</span>
+                <span>{vo.roomDetailCta} {activeRoom.projectName}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

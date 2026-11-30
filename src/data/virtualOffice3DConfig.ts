@@ -68,12 +68,15 @@ export const CAMPUS_CORRIDOR_WAYPOINTS: Vector3Tuple[] = [
   [-12, 0, -24],
   [-12, 0, 0],
   [-12, 0, 24],
+  [-12, 0, 48],
   [0, 0, -24],
   [0, 0, 0],
   [0, 0, 24],
+  [0, 0, 48],
   [12, 0, -24],
   [12, 0, 0],
   [12, 0, 24],
+  [12, 0, 48],
 ];
 
 /**
@@ -317,8 +320,14 @@ export function buildCorridorRoute(
     route.push([isWest ? -6.5 : 6.5, 0, 0.0]);
     route.push([highwayX, 0, 0.0]);
   } else {
-    // From generic campus position, merge to Highway
-    route.push([highwayX, 0, startPos[2]]);
+    // From generic campus position, route via start wing highway and safe crossway if switching wings
+    const startHighwayX = startPos[0] < 0 ? -10.5 : 10.5;
+    route.push([startHighwayX, 0, startPos[2]]);
+    if (Math.sign(startHighwayX) !== Math.sign(highwayX)) {
+      const safeCrosswayZ = startPos[2] < 0 ? -15.0 : 15.0;
+      route.push([startHighwayX, 0, safeCrosswayZ]);
+      route.push([highwayX, 0, safeCrosswayZ]);
+    }
   }
 
   // 2. Walk along Highway Corridor to room connector row Z
@@ -336,7 +345,12 @@ export function buildCorridorRoute(
   // 7. Step into chair / seatedPos
   route.push([destPos[0], 0, destPos[2]]);
 
-  return route;
+  // Deduplicate consecutive identical waypoints
+  return route.filter((pt, idx) => {
+    if (idx === 0) return true;
+    const prev = route[idx - 1];
+    return Math.hypot(pt[0] - prev[0], pt[2] - prev[2]) >= 0.05;
+  });
 }
 
 /**

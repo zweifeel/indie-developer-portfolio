@@ -70,8 +70,10 @@ export function stepCameraInterpolation(
 ): CameraState {
   const target = lerpVector3(current.target, desired.target, alpha);
   const orbitAngleHorizontal = lerp(current.orbitAngleHorizontal, desired.orbitAngleHorizontal, alpha);
-  const orbitAngleVertical = lerp(current.orbitAngleVertical, desired.orbitAngleVertical, alpha);
-  const distance = lerp(current.distance, desired.distance, alpha);
+  const rawPitch = lerp(current.orbitAngleVertical, desired.orbitAngleVertical, alpha);
+  const orbitAngleVertical = Math.max(0.24, Math.min(Math.PI / 2.15, rawPitch));
+  const rawDistance = lerp(current.distance, desired.distance, alpha);
+  const distance = Math.max(10, Math.min(95, rawDistance));
 
   return {
     target,

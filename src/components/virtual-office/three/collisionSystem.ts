@@ -64,9 +64,9 @@ export function resolveObstacleCollision(
     }
   }
 
-  // Campus Ground Boundary Clamp (-30 to 30 on X, -30 to 30 on Z for compact campus)
-  const clampedX = Math.max(-30, Math.min(30, targetX));
-  const clampedZ = Math.max(-30, Math.min(30, targetZ));
+  // Campus Ground Boundary Clamp (supports dynamic multi-row campus up to row 4+)
+  const clampedX = Math.max(-34, Math.min(34, targetX));
+  const clampedZ = Math.max(-38, Math.min(68, targetZ));
 
   return [clampedX, targetY, clampedZ];
 }
@@ -95,7 +95,7 @@ export function getAgentLaneOffset(agentId: string): number {
  */
 export function resolveAgentCollisions(
   crewList: ProjectCrewMember3D[],
-  minDistance: number = 1.35
+  minDistance: number = 1.5
 ): ProjectCrewMember3D[] {
   const count = crewList.length;
   if (count <= 1) return crewList;
@@ -105,7 +105,7 @@ export function resolveAgentCollisions(
     currentPos: [...c.currentPos] as Vector3Tuple,
   }));
 
-  const SEATED_SAFE_DISTANCE = 1.25;
+  const SEATED_SAFE_DISTANCE = 1.45;
 
   for (let i = 0; i < count; i++) {
     const a = result[i];

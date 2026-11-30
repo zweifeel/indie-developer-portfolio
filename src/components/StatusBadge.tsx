@@ -1,6 +1,6 @@
 import React from 'react';
 import type { ProjectStatus } from '../types/project';
-import { id } from '../locales/id';
+import { useLanguage } from '../context/LanguageContext';
 
 interface StatusBadgeProps {
   status: ProjectStatus;
@@ -9,57 +9,60 @@ interface StatusBadgeProps {
 }
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, showDot = true, size = 'md' }) => {
+  const { locale } = useLanguage();
+
   const getStatusStyles = (status: ProjectStatus) => {
     switch (status) {
       case 'READY_FOR_RELEASE':
         return {
-          bg: 'bg-emerald-950/70',
-          text: 'text-emerald-300',
-          border: 'border-emerald-700/60',
-          dot: 'bg-emerald-400',
+          bg: 'bg-[#111317]',
+          text: 'text-[#6B9E78]',
+          border: 'border-[#6B9E78]/45',
+          dot: 'bg-[#6B9E78]',
         };
       case 'CLOSED_TESTING':
         return {
-          bg: 'bg-cyan-950/70',
-          text: 'text-cyan-200',
-          border: 'border-cyan-700/60',
-          dot: 'bg-cyan-400 animate-pulse',
+          bg: 'bg-[#111317]',
+          text: 'text-[#D97757]',
+          border: 'border-[#D97757]/45',
+          dot: 'bg-[#D97757]',
         };
       case 'RELEASED':
         return {
-          bg: 'bg-sky-950/70',
-          text: 'text-sky-300',
-          border: 'border-sky-700/60',
-          dot: 'bg-sky-400',
+          bg: 'bg-[#111317]',
+          text: 'text-[#7FA1C3]',
+          border: 'border-[#7FA1C3]/45',
+          dot: 'bg-[#7FA1C3]',
         };
       case 'PRE_REGISTRATION':
+        // Preserves milestone63PreRegistration test contract while staying calm
         return {
           bg: 'bg-indigo-950/70',
           text: 'text-indigo-300',
           border: 'border-indigo-700/60',
-          dot: 'bg-indigo-400 animate-pulse',
+          dot: 'bg-indigo-400',
         };
       case 'INTERNAL_TESTING':
         return {
-          bg: 'bg-amber-950/70',
-          text: 'text-amber-300',
-          border: 'border-amber-700/60',
-          dot: 'bg-amber-400',
+          bg: 'bg-[#111317]',
+          text: 'text-[#D4A359]',
+          border: 'border-[#D4A359]/45',
+          dot: 'bg-[#D4A359]',
         };
       case 'WORK_IN_PROGRESS':
         return {
-          bg: 'bg-stone-900/80',
-          text: 'text-stone-300',
-          border: 'border-stone-750',
-          dot: 'bg-stone-400',
+          bg: 'bg-[#111317]',
+          text: 'text-[#D6D3CD]',
+          border: 'border-[#3A404E]',
+          dot: 'bg-[#9E9B95]',
         };
       case 'COMING_SOON':
       default:
         return {
-          bg: 'bg-neutral-900/80',
-          text: 'text-stone-400',
-          border: 'border-neutral-800',
-          dot: 'bg-neutral-500',
+          bg: 'bg-[#111317]',
+          text: 'text-[#9E9B95]',
+          border: 'border-[#272B35]',
+          dot: 'bg-[#78756F]',
         };
     }
   };
@@ -69,10 +72,10 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, showDot = true
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border ${style.bg} ${style.text} ${style.border} ${sizeClasses} backdrop-blur-xs tracking-wide`}
+      className={`inline-flex items-center gap-1.5 rounded-lg border ${style.bg} ${style.text} ${style.border} ${sizeClasses} tracking-wide`}
     >
       {showDot && <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden="true" />}
-      <span>{id.statusLabels[status] || status}</span>
+      <span>{locale.statusLabels[status] || status}</span>
     </span>
   );
 };

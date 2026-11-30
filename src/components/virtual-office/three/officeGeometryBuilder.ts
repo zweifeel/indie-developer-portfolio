@@ -63,40 +63,40 @@ export function buildUnifiedCampusGround(): THREE.Group {
   const group = new THREE.Group();
   group.name = 'unified_campus_foundation';
 
-  // 1. Solid Foundation Slab covering the wide campus (width 84m x depth 84m)
-  const slabGeo = new THREE.BoxGeometry(84, 0.4, 84);
+  // 1. Solid Foundation Slab covering the extended campus (width 84m x depth 124m, covers row 0..3+)
+  const slabGeo = new THREE.BoxGeometry(84, 0.4, 124);
   const slabTex = createOfficeTileTexture('#f8fafc', '#cbd5e1');
   const slabMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
   if (slabTex) slabMat.map = slabTex;
   const slab = new THREE.Mesh(slabGeo, slabMat);
-  slab.position.set(0, -0.3, 0);
+  slab.position.set(0, -0.3, 14);
   slab.receiveShadow = true;
   group.add(slab);
 
   // 1b. Foundation Edge Trim
-  const borderGeo = new THREE.BoxGeometry(85, 0.15, 85);
+  const borderGeo = new THREE.BoxGeometry(85, 0.15, 125);
   const borderMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
   const border = new THREE.Mesh(borderGeo, borderMat);
-  border.position.set(0, -0.45, 0);
+  border.position.set(0, -0.45, 14);
   group.add(border);
 
-  // 2. Central Spine Corridor (North-South connecting Reception, Plaza, Pantry)
-  const spineGeo = new THREE.BoxGeometry(26, 0.04, 76);
+  // 2. Central Spine Corridor (North-South connecting Reception, Plaza, Pantry & South Wing)
+  const spineGeo = new THREE.BoxGeometry(26, 0.04, 112);
   const spineTex = createParquetFloorTexture();
   const spineMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
   if (spineTex) spineMat.map = spineTex;
   const spine = new THREE.Mesh(spineGeo, spineMat);
-  spine.position.set(0, -0.08, 0);
+  spine.position.set(0, -0.08, 12);
   spine.receiveShadow = true;
   group.add(spine);
 
   // 2b. Central Spine Inlay Accent (Refined Charcoal with subtle trim, NOT solid blue)
-  const runnerGeo = new THREE.BoxGeometry(8.0, 0.05, 74);
+  const runnerGeo = new THREE.BoxGeometry(8.0, 0.05, 110);
   const runnerTex = createCorridorRunnerTexture('#334155', '#475569');
   const runnerMat = new THREE.MeshLambertMaterial({ color: STUDIO_PALETTE.corridorRunner });
   if (runnerTex) runnerMat.map = runnerTex;
   const runner = new THREE.Mesh(runnerGeo, runnerMat);
-  runner.position.set(0, -0.06, 0);
+  runner.position.set(0, -0.06, 12);
   group.add(runner);
 
   // 3. West & East Wing Connector Walkways (Connecting Spine to Project Rooms)

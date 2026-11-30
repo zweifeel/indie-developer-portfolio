@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Search, Filter, Layers, XCircle, AlertTriangle } from 'lucide-react';
 import { useProjects } from '../services/projectService';
 import { ProjectCard } from '../components/ProjectCard';
-import { id } from '../locales/id';
+import { useLanguage } from '../context/LanguageContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import type { ProjectCategory, ProjectStatus } from '../types/project';
 
@@ -11,10 +11,11 @@ type CategoryFilter = ProjectCategory | 'ALL';
 type StatusFilter = ProjectStatus | 'ALL';
 
 export const ProjectsPage: React.FC = () => {
+  const { locale } = useLanguage();
+  const id = locale;
   usePageMeta({
-    title: 'Direktori Proyek Android',
-    description:
-      'Daftar lengkap 6 proyek aplikasi dan game Android independen SleepyKoala Studio, mencakup status Closed Testing dan kesiapan rilis Google Play.',
+    title: locale.meta.projectsTitle,
+    description: locale.meta.projectsDesc,
     canonicalPath: '/projects',
   });
 
@@ -94,20 +95,20 @@ export const ProjectsPage: React.FC = () => {
   }, [allProjects, categoryParam, statusParam, queryParam]);
 
   const categoryOptions: { key: CategoryFilter; label: string }[] = [
-    { key: 'ALL', label: id.filters.categoryAll },
-    { key: 'GAME', label: id.filters.categoryGame },
-    { key: 'APPLICATION', label: id.filters.categoryApp },
+    { key: 'ALL', label: locale.filters.categoryAll },
+    { key: 'GAME', label: locale.filters.categoryGame },
+    { key: 'APPLICATION', label: locale.filters.categoryApp },
   ];
 
   const statusOptions: { key: StatusFilter; label: string }[] = [
-    { key: 'ALL', label: id.filters.statusAll },
-    { key: 'READY_FOR_RELEASE', label: id.filters.statusReadyForRelease },
-    { key: 'RELEASED', label: id.filters.statusReleased },
+    { key: 'ALL', label: locale.filters.statusAll },
+    { key: 'READY_FOR_RELEASE', label: locale.filters.statusReadyForRelease },
+    { key: 'RELEASED', label: locale.filters.statusReleased },
     { key: 'PRE_REGISTRATION', label: id.filters.statusPreRegistration },
-    { key: 'CLOSED_TESTING', label: id.filters.statusClosedTesting },
-    { key: 'INTERNAL_TESTING', label: id.filters.statusInternalTesting },
-    { key: 'WORK_IN_PROGRESS', label: id.filters.statusWip },
-    { key: 'COMING_SOON', label: id.filters.statusComingSoon },
+    { key: 'CLOSED_TESTING', label: locale.filters.statusClosedTesting },
+    { key: 'INTERNAL_TESTING', label: locale.filters.statusInternalTesting },
+    { key: 'WORK_IN_PROGRESS', label: locale.filters.statusWip },
+    { key: 'COMING_SOON', label: locale.filters.statusComingSoon },
   ];
 
   const hasActiveFilters = categoryParam !== 'ALL' || statusParam !== 'ALL' || Boolean(queryParam);
@@ -116,26 +117,26 @@ export const ProjectsPage: React.FC = () => {
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-8">
       {/* Header */}
       <div>
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-stone-800 bg-stone-900 text-xs font-mono text-cyan-300 mb-3">
-          <Layers className="w-3.5 h-3.5 text-cyan-400" />
-          <span>Direktori Proyek Google Play & Platform</span>
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg border border-[#272B35] bg-[#181B21] text-xs font-mono text-[#D97757] mb-3">
+          <Layers className="w-3.5 h-3.5 text-[#D97757]" />
+          <span>Google Play &amp; Platform Studio Directory</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#FAFAF9] tracking-tight">
-          {id.nav.projects}
+        <h1 className="text-3xl sm:text-4xl font-bold text-[#F2F0EB] tracking-tight">
+          {locale.projectsPage.title}
         </h1>
-        <p className="mt-2 text-sm sm:text-base text-[#E7E5E4] max-w-2xl leading-relaxed">
-          Koleksi enam proyek resmi aplikasi dan game. Saring berdasarkan status kesiapan rilis atau kategori aplikasi.
+        <p className="mt-2 text-sm sm:text-base text-[#D6D3CD] max-w-2xl leading-relaxed">
+          {locale.projectsPage.subtitle}
         </p>
       </div>
 
       {/* Control Bar: Search + Filter Tabs */}
-      <div className="rounded-2xl border border-stone-800 bg-[#0f1118] p-4 sm:p-6 space-y-5">
+      <div className="rounded-2xl border border-[#272B35] bg-[#181B21] p-4 sm:p-6 space-y-5">
         {/* Search Input */}
         <form onSubmit={handleSearchSubmit} className="relative">
           <label htmlFor="search-projects" className="sr-only">
-            Cari Proyek
+            {locale.projectsPage.searchPlaceholder}
           </label>
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-500" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#78756F]" />
           <input
             id="search-projects"
             type="search"
@@ -144,8 +145,8 @@ export const ProjectsPage: React.FC = () => {
               setSearchQuery(e.target.value);
               updateFilters(undefined, undefined, e.target.value);
             }}
-            placeholder="Cari berdasarkan nama, tagline, atau kata kunci (mis: Worklume, DompetNalar, Kasir, Mining)..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-stone-900 border border-stone-800 text-sm text-[#FAFAF9] placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-cyan-500 transition-colors"
+            placeholder={locale.projectsPage.searchPlaceholder}
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111317] border border-[#272B35] text-sm text-[#F2F0EB] placeholder-[#78756F] focus:outline-hidden focus:ring-2 focus:ring-[#D97757] transition-colors"
           />
         </form>
 
@@ -153,19 +154,19 @@ export const ProjectsPage: React.FC = () => {
         <div className="space-y-3 pt-1">
           {/* Category Filter */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-mono text-[#A8A29E] mr-1 flex items-center gap-1.5">
-              <Filter className="w-3 h-3 text-cyan-400" />
-              Kategori:
+            <span className="text-xs font-mono text-[#9E9B95] mr-1 flex items-center gap-1.5">
+              <Filter className="w-3 h-3 text-[#D97757]" />
+              {locale.projectsPage.categoryLabel}:
             </span>
             {categoryOptions.map((opt) => (
               <button
                 key={opt.key}
                 type="button"
                 onClick={() => updateFilters(opt.key, undefined, undefined)}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   categoryParam === opt.key
-                    ? 'bg-stone-100 text-stone-950 font-semibold shadow-xs'
-                    : 'bg-stone-900 border border-stone-850 text-[#A8A29E] hover:text-[#FAFAF9] hover:bg-stone-850'
+                    ? 'bg-[#F2F0EB] text-[#111317] font-semibold'
+                    : 'bg-[#111317] border border-[#272B35] text-[#9E9B95] hover:text-[#F2F0EB] hover:bg-[#1C2029]'
                 }`}
               >
                 {opt.label}
@@ -175,16 +176,16 @@ export const ProjectsPage: React.FC = () => {
 
           {/* Status Filter */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-mono text-[#A8A29E] mr-1">Status:</span>
+            <span className="text-xs font-mono text-[#9E9B95] mr-1">{locale.projectsPage.statusLabel}:</span>
             {statusOptions.map((opt) => (
               <button
                 key={opt.key}
                 type="button"
                 onClick={() => updateFilters(undefined, opt.key, undefined)}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   statusParam === opt.key
-                    ? 'bg-stone-100 text-stone-950 font-semibold shadow-xs'
-                    : 'bg-stone-900 border border-stone-850 text-[#A8A29E] hover:text-[#FAFAF9] hover:bg-stone-850'
+                    ? 'bg-[#F2F0EB] text-[#111317] font-semibold'
+                    : 'bg-[#111317] border border-[#272B35] text-[#9E9B95] hover:text-[#F2F0EB] hover:bg-[#1C2029]'
                 }`}
               >
                 {opt.label}
@@ -195,18 +196,18 @@ export const ProjectsPage: React.FC = () => {
 
         {/* Active Filter Clear Info */}
         {hasActiveFilters && (
-          <div className="pt-2 border-t border-stone-850 flex items-center justify-between text-xs text-[#A8A29E]">
+          <div className="pt-2 border-t border-[#272B35] flex items-center justify-between text-xs text-[#9E9B95]">
             <span>
-              Menampilkan <strong className="text-[#FAFAF9]">{filteredProjects.length}</strong> dari{' '}
-              {allProjects.length} proyek
+              {locale.projectsPage.showingCount} <strong className="text-[#F2F0EB]">{filteredProjects.length}</strong> {locale.projectsPage.ofTotal}{' '}
+              {allProjects.length} {locale.projectsPage.projectsUnit}
             </span>
             <button
               type="button"
               onClick={clearAllFilters}
-              className="inline-flex items-center gap-1 text-[#67E8F9] hover:text-[#A5F3FC] font-medium underline decoration-cyan-800/60 underline-offset-4"
+              className="inline-flex items-center gap-1 text-[#D97757] hover:text-[#F2F0EB] font-medium underline decoration-[#D97757]/50 underline-offset-4 cursor-pointer"
             >
               <XCircle className="w-3.5 h-3.5" />
-              <span>Reset Semua Filter</span>
+              <span>{locale.projectsPage.resetFilter}</span>
             </button>
           </div>
         )}
@@ -243,18 +244,18 @@ export const ProjectsPage: React.FC = () => {
           </p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-stone-800 bg-[#0f1118] py-16 px-6 text-center">
-          <Layers className="w-10 h-10 mx-auto text-stone-600 mb-3" />
-          <h2 className="text-lg font-bold text-[#F5F5F4] mb-1">Tidak Ada Proyek yang Cocok</h2>
-          <p className="text-sm text-[#A8A29E] max-w-md mx-auto mb-6">
-            Tidak ditemukan proyek dengan kombinasi kriteria pencarian atau filter yang dipilih.
+        <div className="rounded-2xl border border-dashed border-[#272B35] bg-[#181B21] py-16 px-6 text-center">
+          <Layers className="w-10 h-10 mx-auto text-[#78756F] mb-3" />
+          <h2 className="text-lg font-bold text-[#F2F0EB] mb-1">{locale.projectsPage.emptyTitle}</h2>
+          <p className="text-sm text-[#9E9B95] max-w-md mx-auto mb-6">
+            {locale.projectsPage.emptyDesc}
           </p>
           <button
             type="button"
             onClick={clearAllFilters}
-            className="px-4 py-2 rounded-xl bg-stone-100 hover:bg-white text-stone-950 text-xs font-semibold transition-colors"
+            className="px-4 py-2 rounded-xl bg-[#F2F0EB] hover:bg-white text-[#111317] text-xs font-semibold transition-colors"
           >
-            Hapus Semua Filter
+            {locale.projectsPage.resetFilter}
           </button>
         </div>
       )}

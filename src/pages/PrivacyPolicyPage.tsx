@@ -125,7 +125,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <Mail className="w-3.5 h-3.5 mr-1.5 text-slate-500" />
               Kontak: {privacyPolicy.contactEmail}
             </span>
-            <span className="inline-flex items-center text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/80">
+            <span className="inline-flex items-center text-[#6B9E78] bg-[#6B9E78]/15 px-2 py-0.5 rounded border border-[#6B9E78]/40">
               <CheckCircle className="w-3 h-3 mr-1" />
               Terverifikasi & Aktif
             </span>

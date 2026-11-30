@@ -11,6 +11,7 @@ import { AdminPage } from './pages/AdminPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { DeleteAccountPage } from './pages/DeleteAccountPage';
 import { B343VisualPrototype } from './prototypes/virtual-office-b343/B343VisualPrototype';
+import { LanguageProvider } from './context/LanguageContext';
 
 // Scroll to top helper on route change
 const ScrollToTop: React.FC = () => {
@@ -25,10 +26,11 @@ const ScrollToTop: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <div className="flex flex-col min-h-screen bg-[#090a0f] text-slate-100 selection:bg-violet-600 selection:text-white overflow-x-hidden">
-        <Navbar />
+    <LanguageProvider>
+      <BrowserRouter>
+        <ScrollToTop />
+        <div className="flex flex-col min-h-screen bg-[#111317] text-[#F2F0EB] selection:bg-[#D97757] selection:text-[#111317] overflow-x-hidden">
+          <Navbar />
         <main className="flex-1">
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -49,6 +51,7 @@ export const App: React.FC = () => {
         <Footer />
       </div>
     </BrowserRouter>
+    </LanguageProvider>
   );
 };
 

@@ -30,7 +30,7 @@ describe('Milestone 6.6 — Website Content & Play Console Compliance Manager', 
       expect(DEFAULT_SITE_SETTINGS.status).toBe('published');
       expect(DEFAULT_SITE_SETTINGS.branding.studioName).toBe('SleepyKoala Studio');
       expect(DEFAULT_SITE_SETTINGS.branding.supportEmail).toBe('contact@sleepykoalastudio.com');
-      expect(DEFAULT_SITE_SETTINGS.homepage.headline).toBe('Crafting Digital Experiences That Delight');
+      expect(DEFAULT_SITE_SETTINGS.homepage.headline).toBe('Game Indie, Aplikasi Mobile & Sistem Otomasi');
       expect(DEFAULT_SITE_SETTINGS.about.developerName).toBe('SleepyKoala');
       expect(Array.isArray(DEFAULT_SITE_SETTINGS.navigation)).toBe(true);
       expect(DEFAULT_SITE_SETTINGS.navigation.length).toBeGreaterThan(0);
