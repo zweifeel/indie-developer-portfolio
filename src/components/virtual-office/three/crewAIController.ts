@@ -17,6 +17,10 @@ import {
 } from '../../../types/virtualOffice3D';
 import {
   SHARED_FACILITIES,
+  LOUNGE_SEAT_SLOTS,
+  SPORT_ACTIVITY_SLOTS,
+  POOL_ACTIVITY_SLOTS,
+  FacilitySeatSlot,
   getInRoomWanderTargets,
   buildCorridorRoute,
 } from '../../../data/virtualOffice3DConfig';
@@ -109,11 +113,15 @@ export function stepCrewMovement(
       let finalPos = arrivedPos;
 
       if (crew.currentState === 'WALKING') {
-        // Check if returned home to chair behind desk
         const targetChair = crew.seatedPos || [crew.homeDeskPos[0], 0, crew.homeDeskPos[2] + 0.78];
         const distToChair = calculateGroundDistance(arrivedPos, targetChair);
 
-        if (distToChair < 0.85) {
+        if (crew.pendingSeat) {
+          nextState = crew.pendingSeat.targetState;
+          finalPos = [...crew.pendingSeat.pos];
+          finalFacing = crew.pendingSeat.facingAngleY;
+          logMsg = crew.pendingSeat.logMsg;
+        } else if (distToChair < 0.85) {
           nextState = 'WORKING_AT_DESK';
           finalPos = [...targetChair];
           finalFacing = Math.PI; // Face forward towards computer screen
@@ -126,53 +134,44 @@ export function stepCrewMovement(
           const distToLounge = calculateGroundDistance(arrivedPos, SHARED_FACILITIES[1].centerPos);
 
           if (distToSport < 6.2 && arrivedPos[2] < -7.5 && arrivedPos[2] > -17.0) {
-            if (arrivedPos[0] < -0.5) {
-              nextState = 'PLAYING_BILLIARD';
-              finalPos = [-2.4, 0, -13.65];
-              finalFacing = 0;
-              logMsg = `Bermain biliar santai di Zona Rekreasi.`;
-            } else {
-              nextState = 'EXERCISING';
-              const hashSeed = Math.abs(crew.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0));
-              if (hashSeed % 2 === 0) {
-                finalPos = [1.5, 0, -13.05];
-                finalFacing = Math.PI;
-                logMsg = `Berolahraga di treadmill area Gym.`;
-              } else {
-                finalPos = [3.3, 0, -11.9];
-                finalFacing = 0;
-                logMsg = `Melakukan olahraga kebugaran di matras Gym.`;
-              }
-            }
+            const sp =
+              arrivedPos[0] < -0.5
+                ? SPORT_ACTIVITY_SLOTS[0]
+                : Math.abs(arrivedPos[0] - 1.5) < 1.0
+                  ? SPORT_ACTIVITY_SLOTS[1]
+                  : SPORT_ACTIVITY_SLOTS[2];
+            nextState = sp.state;
+            finalPos = [...sp.pos];
+            finalFacing = sp.facingAngleY;
+            logMsg = sp.logMsg;
           } else if (distToPool < 6.2 && arrivedPos[2] > 7.5 && arrivedPos[2] < 17.0) {
-            const loungers: Array<{ pos: Vector3Tuple; facing: number }> = [
-              { pos: [3.1, 0, 10.6], facing: -Math.PI / 2 },
-              { pos: [3.1, 0, 12.5], facing: -Math.PI / 2 },
-              { pos: [3.1, 0, 14.4], facing: -Math.PI / 2 },
-            ];
-            const seatIdx = Math.abs(crew.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0)) % loungers.length;
-            nextState = 'POOL_RELAXING';
-            finalPos = [...loungers[seatIdx].pos];
-            finalFacing = loungers[seatIdx].facing;
-            logMsg = `Bersantai menikmati pemandangan di Pool Terrace.`;
+            const seatIdx = Math.abs(crew.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0)) % POOL_ACTIVITY_SLOTS.length;
+            const ps = POOL_ACTIVITY_SLOTS[seatIdx];
+            nextState = ps.state;
+            finalPos = [...ps.pos];
+            finalFacing = ps.facingAngleY;
+            logMsg = ps.logMsg;
           } else if (distToPantry < 5) {
             nextState = 'AT_PANTRY';
             logMsg = `Tiba di Artisan Cafe untuk menikmati espresso hangat.`;
-          } else if (distToLounge < 5) {
-            const loungeSeats: Array<{ pos: Vector3Tuple; facing: number }> = [
-              { pos: [-0.8, 0, -2.55], facing: 0 },
-              { pos: [0.8, 0, -2.55], facing: 0 },
-              { pos: [-0.8, 0, 2.55], facing: Math.PI },
-              { pos: [0.8, 0, 2.55], facing: Math.PI },
-              { pos: [-2.45, 0, 0], facing: Math.PI / 2 },
-              { pos: [2.45, 0, 0], facing: -Math.PI / 2 },
-            ];
-            const seatIdx = Math.abs(crew.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0)) % loungeSeats.length;
-            const seat = loungeSeats[seatIdx];
-            nextState = 'AT_LOUNGE';
-            finalPos = [...seat.pos];
-            finalFacing = seat.facing;
-            logMsg = `Duduk di Sofa Lounge untuk mengobrol & beristirahat.`;
+          } else if (distToLounge < 5.5) {
+            // Find nearest seat in LOUNGE_SEAT_SLOTS matching approach point
+            let closestSeat = LOUNGE_SEAT_SLOTS[0];
+            let bestD = Infinity;
+            for (const sl of LOUNGE_SEAT_SLOTS) {
+              const d = Math.min(
+                calculateGroundDistance(arrivedPos, sl.approachPos),
+                calculateGroundDistance(arrivedPos, sl.pos)
+              );
+              if (d < bestD) {
+                bestD = d;
+                closestSeat = sl;
+              }
+            }
+            nextState = closestSeat.state;
+            finalPos = [...closestSeat.pos];
+            finalFacing = closestSeat.facingAngleY;
+            logMsg = closestSeat.logMsg;
           } else {
             // In-room activity
             const dice = Math.random();
@@ -207,6 +206,7 @@ export function stepCrewMovement(
         currentPos: finalPos,
         targetPos: null,
         pathQueue: [],
+        pendingSeat: null,
         currentState: nextState,
         facingAngleY: finalFacing,
         activityHoldUntil: nextState !== 'WORKING_AT_DESK' ? now + 16000 : undefined,
@@ -269,27 +269,40 @@ export function stepCrewMovement(
           lastTargetDist: calculateGroundDistance(current, nextWaypoint),
         };
       } else {
-        // 2. Clear blocked target and redirect into open aisle / highway
-        const escapeTarget: Vector3Tuple = [
-          current[0] > 0 ? (current[0] > 13 ? current[0] - 1.5 : 10.5) : (current[0] < -13 ? current[0] + 1.5 : -10.5),
-          0,
-          current[2] + (dz >= 0 ? 1.5 : -1.5),
-        ];
-        arrivedLogs.push({
-          id: `log_unstuck_${now}_${crew.id}`,
-          timestamp,
-          projectId: crew.projectId,
-          projectName: crew.projectName,
-          crewName: crew.name,
-          message: `${crew.name} mengambil jalan memutar alternatif di ${crew.projectName}.`,
-          type: 'movement',
-        });
+        // 2. Cleanly settle into pendingSeat / safe idle state instead of walking blindly through walls!
+        if (crew.pendingSeat && calculateGroundDistance(current, target) < 2.2) {
+          const settled = crew.pendingSeat;
+          return {
+            ...crew,
+            currentPos: [...settled.pos],
+            targetPos: null,
+            pathQueue: [],
+            pendingSeat: null,
+            currentState: settled.targetState,
+            facingAngleY: settled.facingAngleY,
+            activityHoldUntil: now + 16000,
+            currentActivityLog: settled.logMsg,
+            stuckCounter: 0,
+            lastPosSnapshot: [...settled.pos],
+            lastTargetDist: undefined,
+          };
+        }
+        const safeFallbackState: CrewAIState =
+          Math.abs(current[0]) <= 6.5 && Math.abs(current[2]) <= 6.5
+            ? 'CHATTING'
+            : current[2] >= 17.0 && Math.abs(current[0]) <= 6.5
+              ? 'AT_PANTRY'
+              : 'STRETCHING';
         return {
           ...crew,
-          targetPos: escapeTarget,
+          targetPos: null,
+          pathQueue: [],
+          pendingSeat: null,
+          currentState: safeFallbackState,
           stuckCounter: 0,
           lastPosSnapshot: [...current],
-          lastTargetDist: calculateGroundDistance(current, escapeTarget),
+          lastTargetDist: undefined,
+          currentActivityLog: `${crew.name} berhenti sejenak mengobrol santai.`,
         };
       }
     }
@@ -400,21 +413,44 @@ export function evaluateRandomDecisions(
           type: 'movement',
         });
       } else if (dice < 0.65) {
-        // Rotate across Lounge, Cafe, Sport/Gym/Billiard, and Pool Terrace!
-        const destinations = [
-          SHARED_FACILITIES[1], // Lounge
-          SHARED_FACILITIES[2], // Cafe Bar
-          SHARED_FACILITIES[3] || SHARED_FACILITIES[1], // Sport & Billiard
-          SHARED_FACILITIES[4] || SHARED_FACILITIES[1], // Pool Terrace
-        ];
-        const destination = destinations[Math.floor(Math.random() * destinations.length)];
-        const waypoints = destination.waypoints;
-        const targetPoint = waypoints[Math.floor(Math.random() * waypoints.length)];
+        // Pick an UNOCCUPIED activity slot across Lounge, Cafe, Sport/Gym/Billiard, or Pool Terrace!
+        const isSlotTaken = (slotPos: Vector3Tuple): boolean =>
+          updatedCrew.some(
+            (other) =>
+              other.id !== candidate.id &&
+              (calculateGroundDistance(other.currentPos, slotPos) < 0.85 ||
+                (other.pendingSeat && calculateGroundDistance(other.pendingSeat.pos, slotPos) < 0.85))
+          );
 
-        const route = buildCorridorRoute(candidate.currentPos, targetPoint, matchingRoom);
+        const freeSlots: Array<{ destId: string; slot?: FacilitySeatSlot; target: Vector3Tuple }> = [];
+        LOUNGE_SEAT_SLOTS.filter((s) => !isSlotTaken(s.pos)).forEach((s) =>
+          freeSlots.push({ destId: 'collaboration_plaza', slot: s, target: s.approachPos })
+        );
+        SPORT_ACTIVITY_SLOTS.filter((s) => !isSlotTaken(s.pos)).forEach((s) =>
+          freeSlots.push({ destId: 'sport_recreation', slot: s, target: s.approachPos })
+        );
+        POOL_ACTIVITY_SLOTS.filter((s) => !isSlotTaken(s.pos)).forEach((s) =>
+          freeSlots.push({ destId: 'pool_terrace', slot: s, target: s.approachPos })
+        );
+        const pantryWps = SHARED_FACILITIES[2].waypoints;
+        freeSlots.push({
+          destId: 'pantry_coffee_bar',
+          target: pantryWps[Math.floor(Math.random() * pantryWps.length)],
+        });
+
+        const chosen = freeSlots[Math.floor(Math.random() * freeSlots.length)];
+        const route = buildCorridorRoute(candidate.currentPos, chosen.target, matchingRoom);
         candidate.currentState = 'WALKING';
         candidate.targetPos = [...route[0]];
         candidate.pathQueue = route.slice(1);
+        candidate.pendingSeat = chosen.slot
+          ? {
+              pos: [...chosen.slot.pos],
+              facingAngleY: chosen.slot.facingAngleY,
+              targetState: chosen.slot.state,
+              logMsg: chosen.slot.logMsg,
+            }
+          : null;
         candidate.isSleeping = false;
         const destLabels: Record<string, string> = {
           pantry_coffee_bar: 'Artisan Cafe Bar',
@@ -422,7 +458,7 @@ export function evaluateRandomDecisions(
           sport_recreation: 'Zona Gym & Biliar',
           pool_terrace: 'Teras Kolam Renang',
         };
-        const destName = destLabels[destination.facilityId] || 'Collaboration Lounge';
+        const destName = destLabels[chosen.destId] || 'Collaboration Lounge';
         candidate.currentActivityLog = `Berjalan menuju ${destName}`;
 
         decisionLogs.push({

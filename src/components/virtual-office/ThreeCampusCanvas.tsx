@@ -161,9 +161,20 @@ interface CrewAnimationController {
   const campusObstaclesRef = useRef<ObstacleBox3D[]>([]);
   const choreographyRef = useRef<ChoreographyState>(createInitialChoreographyState());
   const courierActorMeshesRef = useRef<
-    Map<string, { group: THREE.Group; mixer: THREE.AnimationMixer; propMesh: THREE.Group }>
+    Map<
+      string,
+      {
+        group: THREE.Group;
+        mixer: THREE.AnimationMixer;
+        propMesh: THREE.Group;
+        actions: Map<string, THREE.AnimationAction>;
+        currentClip: string;
+        currentAction: THREE.AnimationAction | null;
+      }
+    >
   >(new Map());
   const crewCarryMeshesRef = useRef<Map<string, { pizza: THREE.Group; coffee: THREE.Group }>>(new Map());
+  const crewMotionCheckRef = useRef<Map<string, { x: number; z: number; stalledSec: number }>>(new Map());
   const loungeTableServeGroupRef = useRef<THREE.Group | null>(null);
   const poolWaterMeshRef = useRef<THREE.Mesh | null>(null);
 
@@ -350,11 +361,13 @@ interface CrewAnimationController {
           if (loungeTableServeGroupRef.current && masterPizzaProp) {
             const tablePizza = masterPizzaProp.clone(true);
             tablePizza.name = 'table_pizza_box';
+            tablePizza.scale.setScalar(1.85);
             loungeTableServeGroupRef.current.add(tablePizza);
           }
           if (loungeTableServeGroupRef.current && masterCoffeeProp) {
             const tableCoffee = masterCoffeeProp.clone(true);
             tableCoffee.name = 'table_coffee_tray';
+            tableCoffee.scale.setScalar(1.85);
             tableCoffee.visible = false;
             loungeTableServeGroupRef.current.add(tableCoffee);
           }
@@ -369,13 +382,15 @@ interface CrewAnimationController {
           }
           switch (member.currentState) {
             case 'WALKING':
+              if (member.carryingProp && isBlender) return 'Walk_Carry';
               return isBlender ? 'Walk_Cycle' : 'Walking_A';
             case 'EXERCISING':
               return isBlender ? 'Exercise_Workout' : 'Cheer';
             case 'PLAYING_BILLIARD':
               return isBlender ? 'Play_Billiard' : 'Interact';
-            case 'AT_LOUNGE':
             case 'POOL_RELAXING':
+              return isBlender ? 'Lie_Lounger_Relax' : 'Sit_Floor_Idle';
+            case 'AT_LOUNGE':
               return isBlender ? 'Sit_Sofa_Relax' : 'Sit_Floor_Idle';
             case 'SLEEPING':
               return isBlender ? 'Sleep_Nap' : 'Lie_Idle';
@@ -414,13 +429,15 @@ interface CrewAnimationController {
               parentGroup.clear(); // remove placeholder
               parentGroup.add(workerMesh);
 
-              // Attach hidden carry props for pizza / coffee runner animations
+              // Attach hidden carry props for pizza / coffee runner animations (held cleanly in both hands!)
               if (masterPizzaProp || masterCoffeeProp) {
                 const carryPizza = (masterPizzaProp ? masterPizzaProp.clone(true) : new THREE.Group());
                 carryPizza.position.set(0, 0.94, 0.36);
+                carryPizza.scale.setScalar(1.38);
                 carryPizza.visible = false;
                 const carryCoffee = (masterCoffeeProp ? masterCoffeeProp.clone(true) : new THREE.Group());
                 carryCoffee.position.set(0, 0.94, 0.36);
+                carryCoffee.scale.setScalar(1.38);
                 carryCoffee.visible = false;
                 parentGroup.add(carryPizza);
                 parentGroup.add(carryCoffee);
@@ -715,13 +732,35 @@ interface CrewAnimationController {
 
           // 8. Pre-create reusable Courier NPC actors for /pizza and /kopi choreography
           try {
+            const registerCourierActor = (
+              key: 'pizza' | 'coffee',
+              mesh: THREE.Group,
+              propGroup: THREE.Group,
+              variant: 'male' | 'female'
+            ) => {
+              const clips = getBlenderWorkerAnimations(variant);
+              const mixer = new THREE.AnimationMixer(mesh);
+              const actions = new Map<string, THREE.AnimationAction>();
+              clips.forEach((cl) => actions.set(cl.name, mixer.clipAction(cl)));
+              const initClip = actions.get('Walk_Carry') || actions.get('Walk_Cycle') || mixer.clipAction(clips[0]);
+              if (initClip) initClip.play();
+              courierActorMeshesRef.current.set(key, {
+                group: propGroup,
+                mixer,
+                propMesh: propGroup.children.find((ch) => ch.name === 'courier_prop') as THREE.Group,
+                actions,
+                currentClip: actions.has('Walk_Carry') ? 'Walk_Carry' : 'Walk_Cycle',
+                currentAction: initClip || null,
+              });
+            };
+
             const pizzaCourierMesh = await loadBlenderOfficeWorker(
               {
                 skinTone: '#e0ac69',
                 hairColor: '#1f1a17',
                 hairStyle: 'short_neat',
                 topType: 'polo_cardigan',
-                topColor: '#dc2626', // Bright courier red uniform
+                topColor: '#dc2626',
                 accentColor: '#fef3c7',
                 pantsColor: '#1e293b',
                 shoesColor: '#f8fafc',
@@ -729,22 +768,16 @@ interface CrewAnimationController {
               'male'
             );
             const pizzaBoxClone = masterPizzaProp ? masterPizzaProp.clone(true) : new THREE.Group();
-            pizzaBoxClone.position.set(0, 0.96, 0.38);
+            pizzaBoxClone.name = 'courier_prop';
+            pizzaBoxClone.position.set(0, 0.94, 0.38);
+            pizzaBoxClone.scale.setScalar(1.42);
             const pizzaGroup = new THREE.Group();
             pizzaGroup.name = 'npc_pizza_courier';
             pizzaGroup.visible = false;
             pizzaGroup.add(pizzaCourierMesh);
             pizzaGroup.add(pizzaBoxClone);
             assembled.scene.add(pizzaGroup);
-            const pizzaClips = getBlenderWorkerAnimations('male');
-            const pizzaMixer = new THREE.AnimationMixer(pizzaCourierMesh);
-            const walkClip = pizzaClips.find((cl) => cl.name === 'Walk_Cycle') || pizzaClips[0];
-            if (walkClip) pizzaMixer.clipAction(walkClip).play();
-            courierActorMeshesRef.current.set('pizza', {
-              group: pizzaGroup,
-              mixer: pizzaMixer,
-              propMesh: pizzaBoxClone,
-            });
+            registerCourierActor('pizza', pizzaCourierMesh, pizzaGroup, 'male');
 
             const baristaMesh = await loadBlenderOfficeWorker(
               {
@@ -752,7 +785,7 @@ interface CrewAnimationController {
                 hairColor: '#2b1d14',
                 hairStyle: 'bob_cut',
                 topType: 'vest_formal',
-                topColor: '#78350f', // Barista espresso apron brown
+                topColor: '#78350f',
                 accentColor: '#f59e0b',
                 pantsColor: '#18181b',
                 shoesColor: '#f8fafc',
@@ -760,22 +793,16 @@ interface CrewAnimationController {
               'female'
             );
             const coffeeTrayClone = masterCoffeeProp ? masterCoffeeProp.clone(true) : new THREE.Group();
-            coffeeTrayClone.position.set(0, 0.96, 0.38);
+            coffeeTrayClone.name = 'courier_prop';
+            coffeeTrayClone.position.set(0, 0.94, 0.38);
+            coffeeTrayClone.scale.setScalar(1.42);
             const baristaGroup = new THREE.Group();
             baristaGroup.name = 'npc_coffee_barista';
             baristaGroup.visible = false;
             baristaGroup.add(baristaMesh);
             baristaGroup.add(coffeeTrayClone);
             assembled.scene.add(baristaGroup);
-            const baristaClips = getBlenderWorkerAnimations('female');
-            const baristaMixer = new THREE.AnimationMixer(baristaMesh);
-            const baristaWalk = baristaClips.find((cl) => cl.name === 'Walk_Cycle') || baristaClips[0];
-            if (baristaWalk) baristaMixer.clipAction(baristaWalk).play();
-            courierActorMeshesRef.current.set('coffee', {
-              group: baristaGroup,
-              mixer: baristaMixer,
-              propMesh: coffeeTrayClone,
-            });
+            registerCourierActor('coffee', baristaMesh, baristaGroup, 'female');
           } catch {
             // Headless fallback
           }
@@ -846,22 +873,45 @@ interface CrewAnimationController {
         poolWaterMeshRef.current.position.y = 0.045 + Math.sin(time * 0.002) * 0.006;
       }
 
-      // Dynamically blend rigged Blender (10 NLA clips) or KayKit fallback animations based on crew state
+      // Dynamically blend rigged Blender (12 NLA clips) or KayKit fallback animations based on crew state
       crewStateRef.current.forEach((c) => {
         const ctrl = crewAnimControllersRef.current.get(c.id);
         if (ctrl) {
+          // Track actual ground displacement so temporarily paused walking crew never tread in place!
+          const prevMotion = crewMotionCheckRef.current.get(c.id);
+          const movedDist = prevMotion
+            ? Math.hypot(c.currentPos[0] - prevMotion.x, c.currentPos[2] - prevMotion.z)
+            : 1.0;
+          const nextStallSec =
+            c.currentState === 'WALKING' && movedDist < 0.004
+              ? (prevMotion?.stalledSec || 0) + deltaSec
+              : 0;
+          crewMotionCheckRef.current.set(c.id, {
+            x: c.currentPos[0],
+            z: c.currentPos[2],
+            stalledSec: nextStallSec,
+          });
+
           let targetClip = ctrl.isBlender ? 'Sit_Chair_Work' : 'Sit_Chair_Idle';
           if (c.startleUntil && wallNow < c.startleUntil) {
             targetClip = ctrl.isBlender ? 'Wake_Startle' : 'Cheer';
           } else if (c.currentState === 'WALKING') {
-            targetClip = ctrl.isBlender ? 'Walk_Cycle' : 'Walking_A';
+            if (nextStallSec > 0.25) {
+              targetClip = ctrl.isBlender ? 'Idle_Stand' : 'Idle';
+            } else if (c.carryingProp && ctrl.isBlender) {
+              targetClip = 'Walk_Carry';
+            } else {
+              targetClip = ctrl.isBlender ? 'Walk_Cycle' : 'Walking_A';
+            }
           } else if (c.currentState === 'EXERCISING') {
             targetClip = ctrl.isBlender ? 'Exercise_Workout' : 'Cheer';
           } else if (c.currentState === 'PLAYING_BILLIARD') {
             targetClip = ctrl.isBlender ? 'Play_Billiard' : 'Interact';
           } else if (c.currentState === 'AT_PANTRY' || c.currentState === 'INSPECTING_SCREEN') {
             targetClip = ctrl.isBlender ? 'Idle_Stand' : 'Interact';
-          } else if (c.currentState === 'AT_LOUNGE' || c.currentState === 'POOL_RELAXING') {
+          } else if (c.currentState === 'POOL_RELAXING') {
+            targetClip = ctrl.isBlender ? 'Lie_Lounger_Relax' : 'Sit_Floor_Idle';
+          } else if (c.currentState === 'AT_LOUNGE') {
             targetClip = ctrl.isBlender ? 'Sit_Sofa_Relax' : 'Sit_Floor_Idle';
           } else if (c.currentState === 'SLEEPING') {
             targetClip = ctrl.isBlender ? 'Sleep_Nap' : 'Lie_Idle';
@@ -926,37 +976,40 @@ interface CrewAnimationController {
       choreographyRef.current = choreoStep.nextState;
       crewStateRef.current = choreoStep.nextCrew;
 
-      // Sync Courier Actor Meshes & Props
+      // Sync Courier Actor Meshes, Animations (Walk_Carry / Idle_Stand / Walk_Cycle) & Props
+      const syncCourierVisual = (
+        key: 'pizza' | 'coffee',
+        deliv: typeof choreographyRef.current.deliveries[number] | undefined
+      ) => {
+        const actor = courierActorMeshesRef.current.get(key);
+        if (!actor) return;
+        actor.group.visible = Boolean(deliv && !deliv.courierGone);
+        if (deliv && !deliv.courierGone) {
+          actor.group.position.set(deliv.courierPos[0], deliv.courierPos[1], deliv.courierPos[2]);
+          actor.group.rotation.y = deliv.courierFacingY;
+          if (actor.propMesh) actor.propMesh.visible = deliv.courierCarrying;
+          const desiredClip = deliv.courierWaiting
+            ? 'Idle_Stand'
+            : deliv.courierCarrying
+              ? 'Walk_Carry'
+              : 'Walk_Cycle';
+          if (actor.currentClip !== desiredClip) {
+            const nextAct = actor.actions.get(desiredClip) || actor.actions.get('Walk_Cycle');
+            if (nextAct && nextAct !== actor.currentAction) {
+              if (actor.currentAction) actor.currentAction.fadeOut(0.18);
+              nextAct.reset().fadeIn(0.18).play();
+              actor.currentAction = nextAct;
+              actor.currentClip = desiredClip;
+            }
+          }
+          actor.mixer.update(deltaSec);
+        }
+      };
+
       const activePizzaDeliv = choreographyRef.current.deliveries.find((d) => d.kind === 'pizza');
       const activeCoffeeDeliv = choreographyRef.current.deliveries.find((d) => d.kind === 'coffee');
-      const pizzaActor = courierActorMeshesRef.current.get('pizza');
-      if (pizzaActor) {
-        pizzaActor.group.visible = Boolean(activePizzaDeliv);
-        if (activePizzaDeliv) {
-          pizzaActor.group.position.set(
-            activePizzaDeliv.courierPos[0],
-            activePizzaDeliv.courierPos[1],
-            activePizzaDeliv.courierPos[2]
-          );
-          pizzaActor.group.rotation.y = activePizzaDeliv.courierFacingY;
-          pizzaActor.propMesh.visible = activePizzaDeliv.courierCarrying;
-          pizzaActor.mixer.update(deltaSec);
-        }
-      }
-      const coffeeActor = courierActorMeshesRef.current.get('coffee');
-      if (coffeeActor) {
-        coffeeActor.group.visible = Boolean(activeCoffeeDeliv);
-        if (activeCoffeeDeliv) {
-          coffeeActor.group.position.set(
-            activeCoffeeDeliv.courierPos[0],
-            activeCoffeeDeliv.courierPos[1],
-            activeCoffeeDeliv.courierPos[2]
-          );
-          coffeeActor.group.rotation.y = activeCoffeeDeliv.courierFacingY;
-          coffeeActor.propMesh.visible = activeCoffeeDeliv.courierCarrying;
-          coffeeActor.mixer.update(deltaSec);
-        }
-      }
+      syncCourierVisual('pizza', activePizzaDeliv);
+      syncCourierVisual('coffee', activeCoffeeDeliv);
 
       // Sync Runner Carry Props & Lounge Coffee Table Prop
       crewStateRef.current.forEach((c) => {
@@ -1009,8 +1062,16 @@ interface CrewAnimationController {
       // Clean expired bubbles
       crewStateRef.current = updateBubbleExpirations(crewStateRef.current, wallNow);
 
-      // Sync 3D Mesh positions
+      // Sync 3D Mesh positions & elevation adjustments (treadmill belt + yoga mat surface)
       syncCrewMeshes(crewStateRef.current, crewMeshMapRef.current);
+      crewStateRef.current.forEach((c) => {
+        if (c.currentState === 'EXERCISING') {
+          const mesh = crewMeshMapRef.current.get(c.id);
+          if (mesh) {
+            mesh.position.y = Math.abs(c.currentPos[0] - 1.5) < 0.7 ? 0.14 : 0.05;
+          }
+        }
+      });
 
       // Update HUD Name Pills, Bubbles & Debug Snapshot (~8Hz throttle to keep React ultra crisp)
       overlaySyncTimer += deltaMs;
@@ -1084,16 +1145,31 @@ interface CrewAnimationController {
             });
           }
         });
+        let stalledWalkers = 0;
+        crewMotionCheckRef.current.forEach((m) => {
+          if (m.stalledSec > 0.35) stalledWalkers++;
+        });
         (window as unknown as Record<string, unknown>).__sleepyKoalaOfficeDebug = {
           crewCount: crewStateRef.current.length,
           stateCounts,
           sampleClips,
+          stalledWalkers,
           boneSignature: Number(boneSig.toFixed(4)),
-          deliveries: choreographyRef.current.deliveries.map((d) => ({
-            kind: d.kind,
-            phase: d.phase,
-            courierPos: d.courierPos,
-          })),
+          deliveries: choreographyRef.current.deliveries.map((d) => {
+            const runner = crewStateRef.current.find((c) => c.id === d.runnerCrewId);
+            return {
+              kind: d.kind,
+              phase: d.phase,
+              courierPos: d.courierPos,
+              courierWaiting: Boolean(d.courierWaiting),
+              courierCarrying: d.courierCarrying,
+              courierGone: Boolean(d.courierGone),
+              runnerName: runner?.name || d.runnerCrewId,
+              runnerCarry: runner?.carryingProp || null,
+              runnerPos: runner?.currentPos || null,
+              tablePropPos: d.tablePropPos,
+            };
+          }),
         };
       }
 

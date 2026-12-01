@@ -682,10 +682,42 @@ describe('Virtual Office 3D — Suite (Lapis 1 & 2)', () => {
         simCrew = cStep.nextCrew;
       }
 
-      const loungeOrTableServed =
-        choreoState.deliveries.length === 0 ||
-        choreoState.deliveries.some((d) => d.tablePropPos !== null);
-      expect(loungeOrTableServed).toBe(true);
+      // Step with FULL campus obstacles enabled: runner MUST reach courier face-to-face, carry pizza, and serve to table!
+      const obstacles = generateCampusObstacles(rooms, crew);
+      let livingSimCrew = seedInitialLivingCampusDistribution(crew, rooms);
+      const parsedWithObstacles = executeVisitorCommand('/pizza', livingSimCrew);
+      let choreoWithObs = createInitialChoreographyState();
+      const startedObs = startVisitorChoreography(
+        parsedWithObstacles.choreographyTrigger!,
+        choreoWithObs,
+        parsedWithObstacles.updatedCrew,
+        rooms,
+        1000
+      );
+      choreoWithObs = startedObs.nextState;
+      livingSimCrew = startedObs.nextCrew;
+      const runnerId = choreoWithObs.deliveries[0].runnerCrewId;
+      let sawHandoff = false;
+      let sawRunnerCarry = false;
+      let sawTableServed = false;
+
+      for (let t = 1100; t <= 16000; t += 100) {
+        const res = stepCrewMovement(livingSimCrew, 0.1, t, obstacles);
+        livingSimCrew = res.updatedCrew;
+        const cStep = stepVisitorChoreography(choreoWithObs, livingSimCrew, 0.1, t);
+        choreoWithObs = cStep.nextState;
+        livingSimCrew = cStep.nextCrew;
+        if (choreoWithObs.deliveries.some((d) => d.phase === 'HANDOFF' || d.phase === 'SERVING_TO_TABLE')) {
+          sawHandoff = true;
+        }
+        const r = livingSimCrew.find((c) => c.id === runnerId);
+        if (r?.carryingProp === 'pizza') sawRunnerCarry = true;
+        if (choreoWithObs.deliveries.some((d) => d.tablePropPos !== null)) sawTableServed = true;
+      }
+
+      expect(sawHandoff).toBe(true);
+      expect(sawRunnerCarry).toBe(true);
+      expect(sawTableServed).toBe(true);
     });
 
     it('choreographs /bangunkan startle and /lembur brisk return to chairs', () => {

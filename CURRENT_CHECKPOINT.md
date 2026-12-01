@@ -7,15 +7,15 @@
 
 ## 📌 Identitas Proyek & Status
 - **Nama Proyek:** SleepyKoala Studio — Indie Developer Portfolio
-- **Tanggal Diperbarui:** 2026-12-01 19:24:00
-- **Status Terakhir:** Siap Dilanjutkan (Plan v5: Living Isometric Diorama Kantor + Zona Sport/Biliar & Kolam Renang, Crew AI Organik 10-Klip Rigged Blender, Zero Desk Clipping, Koreografi Kurir/Barista & Zero FinSmart — Commit Lokal Tanpa Push)
+- **Tanggal Diperbarui:** 2026-12-01 20:50:00
+- **Status Terakhir:** Siap Dilanjutkan (Plan v5 + Fix Navigasi/Duduk 12-Klip/Handoff Pizza Meja Lounge — Server Preview `127.0.0.1:4173` Aktif, Commit Lokal Tanpa Push)
 - **Fitur Aktif Berikutnya:**
-  1. Tinjau hasil redesain Diorama Kantor 3D + Crew AI 10-Klip, koreografi perintah pengunjung (`/pizza`, `/kopi`, `/bangunkan`, `/lembur`), dan bebas "FinSmart" (DompetNalar); jalankan `git push` atau `npm run deploy:live` hanya jika Owner memberikan instruksi rilis publik.
+  1. Tinjau langsung hasil di Chrome (`http://127.0.0.1:4173/`) — uji `/pizza`, `/kopi`, `/bangunkan`, `/lembur`, Pool Terrace, Sofa Lounge, Gym & Biliar; jalankan `git push` atau `npm run deploy:live` hanya jika Owner memberikan instruksi rilis publik.
 - **Kondisi Kesehatan Sistem:**
-  - 🧪 Pengujian Otomatis: **821 / 821 Lulus (100% PASS across 45 Test Suites)**
+  - 🧪 Pengujian Otomatis: **36 / 36 Virtual Office 3D (`virtualOffice3D.test.ts`), 44 / 44 Non-Git Suites (`816` tests under `maxWorkers=2`), & 33 / 33 `gitAutomation.test.ts` Lulus (`45/45` Total Files)**
   - 🔍 Pengecekan Kode: **0 Error TypeScript, 0 Error Linter (`npm run lint`, 32 warnings), Build Vite Selesai (`FINSMART_VISIBLE_BUNDLE_HITS=0`)**
-  - 🌐 Verifikasi Live Chrome (`vite preview`): **Diorama Isometrik `#0B1120` Hidup (Sport/Biliar, Pool Terrace, Lounge Sofa, Café), 30 Crew AI Organik 10-Klip + `Wake_Startle` + Kurir Pizza & Barista, 20 Kartu Proyek (`/projects`), 0 Teks FinSmart (`/`, `/projects`, `/about`), Desktop `1440×900` & Mobile `390×844` (`scrollWidth: 390 <= 390`, 0 console error) PASS**
-  - 🛡️ Keamanan & Privasi: **0 Secrets Bocor, 0 PII (No HP/NIK) Bocor (`security:scan`, `security:privacy`, `security:files` 2747/2747, `security:test` 31/31 PASS)**
+  - 🌐 Verifikasi Live Chrome (`vite preview`): **`stalledWalkers: 0`, 12 Klip Rigged (`Lie_Lounger_Relax` Pool + `Sit_Sofa_Relax` Lounge + `Sit_Chair_Work` + `Walk_Carry`), `/pizza` Handoff -> Carry -> Meja Kopi Lounge (`tablePropPos`), 20 Kartu Proyek (`/projects`), 0 Teks FinSmart, Mobile `390×844` (`scrollWidth: 390 <= 390`, 0 console error) PASS**
+  - 🛡️ Keamanan & Privasi: **0 Secrets Bocor, 0 PII (No HP/NIK) Bocor (`security:scan`, `security:privacy`, `security:files` 2753/2753, `security:test` 31/31 PASS)**
   - 💰 Biaya Operasional: **Rp 0 / $0.00 (100% FOSS: Blender 5.2.2 LTS, Three.js MIT, Vite, Vitest)**
 
 ---
@@ -41,6 +41,7 @@
 ---
 
 ## 📜 Log Riwayat Selesai (Verified E2E)
+- [2026-12-01 20:50:00] Verified E2E: Fix Crew AI Walk-in-Place, Align 12-Clip Sitting/Lounger Poses (`Lie_Lounger_Relax` + `Walk_Carry`), Clear Lounge Doorway Collider & Face-to-Face Pizza/Coffee Table Handoff (Commit Lokal, Preview Live)
 - [2026-12-01 19:24:00] Verified E2E: Plan v5 — Living Isometric Diorama (Sport/Billiard + Pool Terrace), Organic 10-Clip Rigged Crew AI, Zero Desk Clipping, Interactive Command Choreography (/pizza, /kopi, /bangunkan, /lembur), & Zero Visible FinSmart (Commit Lokal, Tanpa Push)
 - [2026-12-01 18:05:00] Verified E2E: Plan v4 — Full Workspace Catalog (20 Projects), DompetNalar Play Store Link, Zero FinSmart, Concept Art, & Blender 3D Office + Rigged 7-Clip Crew AI (Commit Lokal, Tanpa Push)
 - [2026-12-01 07:37:25] Verified E2E: Dynamic Light/Dark Theme Toggle, Monochrome Cobalt Accent, & Native Dialog Modal

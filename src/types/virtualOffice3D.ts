@@ -102,6 +102,12 @@ export interface ProjectCrewMember3D {
   activityHoldUntil?: number; // Dwell timer before leaving Gym/Billiard/Sofa/Pool
   chatPartnerId?: string | null; // Paired crew partner ID for face-to-face chatting
   carryingProp?: 'pizza' | 'coffee' | null; // Live prop carried during delivery handoff
+  pendingSeat?: {
+    pos: Vector3Tuple;
+    facingAngleY: number;
+    targetState: CrewAIState;
+    logMsg: string;
+  } | null;
 }
 
 /**

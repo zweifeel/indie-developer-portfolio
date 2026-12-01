@@ -3,10 +3,11 @@
  * SLEEPYKOALA STUDIO — VISITOR COMMAND CHOREOGRAPHY ENGINE (LAPIS 2)
  *
  * Drives full multi-actor 3D animations for Visitor Commands:
- * - /pizza: Spawns Pizza Courier NPC arriving at Lounge handoff -> runner crew
- *   picks up pizza box -> carries & serves on Lounge coffee table to team!
- * - /kopi: Spawns Barista NPC from Cafe Bar -> runner crew delivers Coffee Tray
- *   to team table / room & boosts team speed!
+ * - /pizza: Spawns Pizza Courier NPC arriving at Lounge North door -> waits cleanly ->
+ *   runner crew picks up pizza box face-to-face -> carries (Walk_Carry) & serves onto
+ *   Lounge coffee table while teammates gather & sit cleanly on open sofas!
+ * - /kopi: Spawns Barista NPC from Cafe Bar -> runner crew picks up Coffee Tray ->
+ *   serves to Lounge table & triggers energetic team speed buff!
  * - /bangunkan: Plays Wake_Startle jump animation & "!" alert on sleepy crew.
  * - /lembur: Routes every away crew briskly back to their chairs via corridors.
  * ============================================================================
@@ -17,7 +18,10 @@ import {
   ProjectCrewMember3D,
   Vector3Tuple,
 } from '../../../types/virtualOffice3D';
-import { buildCorridorRoute } from '../../../data/virtualOffice3DConfig';
+import {
+  LOUNGE_SEAT_SLOTS,
+  buildCorridorRoute,
+} from '../../../data/virtualOffice3DConfig';
 import type { ChoreographyTrigger } from './visitorCommandParser';
 
 export type DeliveryKind = 'pizza' | 'coffee';
@@ -31,8 +35,11 @@ export interface ActiveDeliverySequence {
   courierTarget: Vector3Tuple;
   courierFacingY: number;
   courierCarrying: boolean;
+  courierWaiting?: boolean;
+  courierGone?: boolean;
   runnerCrewId: string;
   handoffPos: Vector3Tuple;
+  runnerMeetPos: Vector3Tuple;
   tableServePos: Vector3Tuple;
   tablePropPos: Vector3Tuple | null;
   startedAt: number;
@@ -68,6 +75,92 @@ function moveTowards(pos: Vector3Tuple, target: Vector3Tuple, speed: number, dt:
   };
 }
 
+function pickNearestAvailableReceiver(
+  crewList: ProjectCrewMember3D[],
+  meetPos: Vector3Tuple,
+  preferredId?: string | null
+): ProjectCrewMember3D | undefined {
+  const isPhysicallyInLounge = (c: ProjectCrewMember3D): boolean =>
+    Math.abs(c.currentPos[0]) <= 5.5 && Math.abs(c.currentPos[2]) <= 5.5;
+
+  // Strongly prefer non-sleeping crew physically inside Central Lounge or nearest to doorway!
+  const candidates = crewList.filter((c) => !c.isSleeping && !c.carryingProp);
+  const pool = candidates.length > 0 ? candidates : crewList;
+  const sorted = [...pool].sort((a, b) => {
+    const bonusA = isPhysicallyInLounge(a) ? -12 : a.id === preferredId ? -3 : 0;
+    const bonusB = isPhysicallyInLounge(b) ? -12 : b.id === preferredId ? -3 : 0;
+    const dA = Math.hypot(a.currentPos[0] - meetPos[0], a.currentPos[2] - meetPos[2]) + bonusA;
+    const dB = Math.hypot(b.currentPos[0] - meetPos[0], b.currentPos[2] - meetPos[2]) + bonusB;
+    return dA - dB;
+  });
+  return sorted[0];
+}
+
+function summonFreeTeammatesToLounge(
+  nextCrew: ProjectCrewMember3D[],
+  rooms: DynamicProjectRoom3D[],
+  runnerId: string,
+  targetProjectId: string | null | undefined,
+  now: number,
+  logMessage: string,
+  keepBusyBonusMs: number = 0
+): void {
+  const isPhysicallyInLounge = (c: ProjectCrewMember3D): boolean =>
+    Math.abs(c.currentPos[0]) <= 5.5 && Math.abs(c.currentPos[2]) <= 5.5;
+
+  const freeSeats = LOUNGE_SEAT_SLOTS.filter(
+    (slot) =>
+      !nextCrew.some(
+        (other) =>
+          other.id !== runnerId &&
+          (Math.hypot(other.currentPos[0] - slot.pos[0], other.currentPos[2] - slot.pos[2]) < 0.85 ||
+            (other.pendingSeat &&
+              Math.hypot(other.pendingSeat.pos[0] - slot.pos[0], other.pendingSeat.pos[2] - slot.pos[2]) < 0.85))
+      )
+  );
+
+  let seatIdx = 0;
+  let invited = 0;
+  // Already physically seated Lounge crew stay seated & excited!
+  for (const mate of nextCrew) {
+    if (mate.id !== runnerId && isPhysicallyInLounge(mate) && mate.currentState === 'AT_LOUNGE') {
+      mate.activityHoldUntil = Math.max(mate.activityHoldUntil || 0, now + 18000);
+      if (keepBusyBonusMs > 0) mate.speedBuffUntil = Math.max(mate.speedBuffUntil, now + keepBusyBonusMs);
+      invited++;
+    }
+  }
+
+  for (const mate of nextCrew) {
+    if (
+      mate.id === runnerId ||
+      mate.isSleeping ||
+      (isPhysicallyInLounge(mate) && mate.currentState === 'AT_LOUNGE') ||
+      seatIdx >= freeSeats.length ||
+      invited >= 4
+    ) {
+      continue;
+    }
+    if (targetProjectId && mate.projectId !== targetProjectId && invited >= 2) continue;
+
+    const slot = freeSeats[seatIdx++];
+    invited++;
+    const mRoom = rooms.find((r) => r.projectId === mate.projectId);
+    const mRoute = buildCorridorRoute(mate.currentPos, slot.approachPos, mRoom);
+    mate.currentState = 'WALKING';
+    mate.targetPos = [...mRoute[0]];
+    mate.pathQueue = mRoute.slice(1);
+    mate.pendingSeat = {
+      pos: [...slot.pos],
+      facingAngleY: slot.facingAngleY,
+      targetState: 'AT_LOUNGE',
+      logMsg: logMessage,
+    };
+    mate.speedBuffUntil = Math.max(mate.speedBuffUntil, now + Math.max(14000, keepBusyBonusMs));
+    mate.activityHoldUntil = now + 20000;
+    mate.currentActivityLog = logMessage;
+  }
+}
+
 /**
  * Trigger a 3D choreographed reaction from a Visitor Command.
  * Note: Returns updated crew + updated choreography state cleanly (pure function).
@@ -84,88 +177,94 @@ export function startVisitorChoreography(
   let crunchHighlightUntil = state.crunchHighlightUntil;
 
   if (trigger.type === 'PIZZA_DELIVERY') {
-    const runner =
-      nextCrew.find((c) => c.id === trigger.targetCrewId) ||
-      nextCrew.find((c) => c.currentState === 'AT_LOUNGE') ||
-      nextCrew[0];
-    const handoffPos: Vector3Tuple = [0, 0, -6.2];
-    const courierStart: Vector3Tuple = [0, 0, -25.5];
+    const courierMeetWaitPos: Vector3Tuple = [0, 0, -7.8];
+    const runnerMeetPos: Vector3Tuple = [0, 0, -6.2];
+    const courierStart: Vector3Tuple = [0, 0, -24.5];
+    const runner = pickNearestAvailableReceiver(nextCrew, runnerMeetPos, trigger.targetCrewId);
 
     if (runner) {
       const runnerRoom = rooms.find((r) => r.projectId === runner.projectId);
-      const route = buildCorridorRoute(runner.currentPos, [0, 0, -5.2], runnerRoom);
+      const route = buildCorridorRoute(runner.currentPos, runnerMeetPos, runnerRoom);
       runner.currentState = 'WALKING';
       runner.targetPos = [...route[0]];
       runner.pathQueue = route.slice(1);
-      runner.speedBuffUntil = now + 15000;
+      runner.pendingSeat = null;
+      runner.speedBuffUntil = now + 18000;
+      runner.activityHoldUntil = now + 22000;
       runner.isSleeping = false;
-      runner.currentActivityLog = 'Berjalan menjemput kurir Pizza untuk dibagikan ke tim!';
+      runner.currentActivityLog = 'Berjalan menjemput kurir Pizza di pintu Lounge!';
 
-      // Summon 3 teammates onto Lounge sofas to enjoy pizza together
-      const loungeSeats: Array<{ pos: Vector3Tuple; facing: number }> = [
-        { pos: [-0.8, 0, -2.55], facing: 0 },
-        { pos: [0.8, 0, -2.55], facing: 0 },
-        { pos: [-0.8, 0, 2.55], facing: Math.PI },
-        { pos: [0.8, 0, 2.55], facing: Math.PI },
-      ];
-      let invited = 0;
-      for (const mate of nextCrew) {
-        if (mate.id === runner.id || invited >= 3) continue;
-        if (trigger.targetProjectId && mate.projectId !== trigger.targetProjectId && invited >= 1) continue;
-        const seat = loungeSeats[invited++];
-        const mRoom = rooms.find((r) => r.projectId === mate.projectId);
-        const mRoute = buildCorridorRoute(mate.currentPos, seat.pos, mRoom);
-        mate.currentState = 'WALKING';
-        mate.targetPos = [...mRoute[0]];
-        mate.pathQueue = mRoute.slice(1);
-        mate.speedBuffUntil = now + 14000;
-        mate.currentActivityLog = 'Menuju Sofa Lounge untuk menikmati pizza tim!';
-      }
+      summonFreeTeammatesToLounge(
+        nextCrew,
+        rooms,
+        runner.id,
+        trigger.targetProjectId,
+        now,
+        'Duduk di Sofa Lounge untuk menikmati pizza tim!',
+        0
+      );
 
       nextDeliveries.push({
         id: `deliv_pizza_${now}`,
         kind: 'pizza',
         phase: 'ARRIVING',
         courierPos: courierStart,
-        courierTarget: handoffPos,
+        courierTarget: courierMeetWaitPos,
         courierFacingY: 0,
         courierCarrying: true,
+        courierWaiting: false,
+        courierGone: false,
         runnerCrewId: runner.id,
-        handoffPos,
-        tableServePos: [0, 0, -1.35],
+        handoffPos: courierMeetWaitPos,
+        runnerMeetPos,
+        tableServePos: [0, 0, -1.38],
         tablePropPos: null,
         startedAt: now,
         phaseStartedAt: now,
       });
     }
   } else if (trigger.type === 'COFFEE_DELIVERY') {
-    const runner =
-      nextCrew.find((c) => c.id === trigger.targetCrewId) ||
-      nextCrew[0];
-    const handoffPos: Vector3Tuple = [0, 0, 6.2];
-    const baristaStart: Vector3Tuple = [0, 0, 23.0];
+    const baristaMeetWaitPos: Vector3Tuple = [0, 0, 7.8];
+    const runnerMeetPos: Vector3Tuple = [0, 0, 6.2];
+    const baristaStart: Vector3Tuple = [0, 0, 22.0];
+    const runner = pickNearestAvailableReceiver(nextCrew, runnerMeetPos, trigger.targetCrewId);
 
     if (runner) {
       const rRoom = rooms.find((r) => r.projectId === runner.projectId);
-      const route = buildCorridorRoute(runner.currentPos, [0, 0, 5.2], rRoom);
+      const route = buildCorridorRoute(runner.currentPos, runnerMeetPos, rRoom);
       runner.currentState = 'WALKING';
       runner.targetPos = [...route[0]];
       runner.pathQueue = route.slice(1);
-      runner.speedBuffUntil = now + 22000;
+      runner.pendingSeat = null;
+      runner.speedBuffUntil = now + 24000;
+      runner.activityHoldUntil = now + 24000;
       runner.isSleeping = false;
-      runner.currentActivityLog = 'Mengambil nampan Kopi Spesial dari Barista untuk tim!';
+      runner.currentActivityLog = 'Menjemput nampan Kopi Spesial dari Barista!';
+
+      summonFreeTeammatesToLounge(
+        nextCrew,
+        rooms,
+        runner.id,
+        trigger.targetProjectId,
+        now,
+        'Menikmati traktiran kopi espresso hangat di Lounge!',
+        22000
+      );
 
       nextDeliveries.push({
         id: `deliv_coffee_${now}`,
         kind: 'coffee',
         phase: 'ARRIVING',
         courierPos: baristaStart,
-        courierTarget: handoffPos,
+        courierTarget: baristaMeetWaitPos,
         courierFacingY: Math.PI,
         courierCarrying: true,
+        courierWaiting: false,
+        courierGone: false,
         runnerCrewId: runner.id,
-        handoffPos,
-        tableServePos: [0, 0, 1.35],
+        handoffPos: baristaMeetWaitPos,
+        runnerMeetPos,
+        tableServePos: [0, 0, 1.38],
         tablePropPos: null,
         startedAt: now,
         phaseStartedAt: now,
@@ -180,6 +279,7 @@ export function startVisitorChoreography(
       sleeper.currentPos = [...seat];
       sleeper.targetPos = null;
       sleeper.pathQueue = [];
+      sleeper.pendingSeat = null;
       sleeper.facingAngleY = Math.PI;
       sleeper.startleUntil = now + 2200;
     }
@@ -192,6 +292,7 @@ export function startVisitorChoreography(
       c.isSleeping = false;
       c.carryingProp = null;
       c.startleUntil = undefined;
+      c.activityHoldUntil = undefined;
       c.speedBuffUntil = now + 18000;
       if (dist > 0.75) {
         const room = rooms.find((r) => r.projectId === c.projectId);
@@ -199,11 +300,18 @@ export function startVisitorChoreography(
         c.currentState = 'WALKING';
         c.targetPos = [...route[0]];
         c.pathQueue = route.slice(1);
+        c.pendingSeat = {
+          pos: [...seat],
+          facingAngleY: Math.PI,
+          targetState: 'WORKING_AT_DESK',
+          logMsg: `Mode lembur aktif: fokus mengetik di meja kerja!`,
+        };
         c.currentActivityLog = 'Mode lembur: bergegas kembali ke meja kerja!';
       } else {
         c.currentPos = [...seat];
         c.targetPos = null;
         c.pathQueue = [];
+        c.pendingSeat = null;
         c.facingAngleY = Math.PI;
         c.currentState = 'WORKING_AT_DESK';
         c.currentActivityLog = 'Mode lembur aktif: fokus mengetik di meja kerja!';
@@ -241,30 +349,48 @@ export function stepVisitorChoreography(
     const runner = nextCrew.find((c) => c.id === d.runnerCrewId);
 
     if (d.phase === 'ARRIVING') {
-      const m = moveTowards(d.courierPos, d.handoffPos, 3.6, dt);
+      const m = moveTowards(d.courierPos, d.handoffPos, 3.8, dt);
       d.courierPos = m.pos;
-      d.courierFacingY = m.facing;
-      const runnerClose = runner
-        ? Math.hypot(runner.currentPos[0] - d.handoffPos[0], runner.currentPos[2] - d.handoffPos[2]) < 1.8
-        : true;
-      if (m.arrived && (runnerClose || now - d.phaseStartedAt > 6500)) {
+      d.courierWaiting = m.arrived;
+      d.courierFacingY = m.arrived
+        ? (d.kind === 'pizza' ? 0 : Math.PI) // Face waiting runner cleanly at doorway!
+        : m.facing;
+
+      const runnerDist = runner
+        ? Math.hypot(runner.currentPos[0] - d.runnerMeetPos[0], runner.currentPos[2] - d.runnerMeetPos[2])
+        : 0;
+      const runnerClose = runnerDist < 1.9;
+      const runnerTimedOut = now - d.phaseStartedAt > 14000;
+
+      if (m.arrived && (runnerClose || runnerTimedOut)) {
         d.phase = 'HANDOFF';
         d.phaseStartedAt = now;
+        d.courierWaiting = false;
         d.courierCarrying = false;
         if (runner) {
+          // Ensure runner is standing right at doorway for clean face-to-face handoff if timed out
+          if (runnerTimedOut && !runnerClose) {
+            runner.currentPos = [...d.runnerMeetPos];
+          }
+          // Route cleanly around Sofa_North / Sofa_South ends (X = 2.35) straight to Coffee Table!
+          const skirtZ1 = d.kind === 'pizza' ? -4.2 : 4.2;
+          const skirtZ2 = d.kind === 'pizza' ? -1.42 : 1.42;
           runner.carryingProp = d.kind;
           runner.currentState = 'WALKING';
-          runner.targetPos = [...d.tableServePos];
-          runner.pathQueue = [];
+          runner.facingAngleY = d.kind === 'pizza' ? Math.PI : 0; // Face courier at handoff!
+          runner.targetPos = [2.35, 0, skirtZ1];
+          runner.pathQueue = [[2.35, 0, skirtZ2], [...d.tableServePos]];
+          runner.pendingSeat = null;
+          runner.activityHoldUntil = now + 22000;
           runner.currentActivityLog = d.kind === 'pizza'
-            ? 'Membawa kotak pizza ke meja Collaboration Lounge!'
-            : 'Membawa nampan kopi untuk dibagikan ke tim!';
+            ? 'Menerima kotak pizza dari kurir & membawanya ke meja Lounge!'
+            : 'Menerima nampan kopi dari Barista untuk tim!';
           runner.activeChatBubble = {
             id: `handoff_${now}_${runner.id}`,
             speakerId: runner.id,
             speakerName: runner.name,
             text: d.kind === 'pizza'
-              ? '🍕 Pizzanya sudah saya ambil! Ayo kumpul di Lounge!'
+              ? '🍕 Makasih Mas Kurir! Pizzanya saya bawa ke meja tim!'
               : '☕ Kopinya sudah kuambil dari Barista! Semangat tim!',
             type: 'speech',
             createdAt: now,
@@ -274,40 +400,87 @@ export function stepVisitorChoreography(
         }
       }
     } else if (d.phase === 'HANDOFF') {
-      if (now - d.phaseStartedAt > 750) {
+      // Brief pause while face-to-face handoff occurs cleanly
+      d.courierWaiting = true;
+      if (now - d.phaseStartedAt > 850) {
         d.phase = 'SERVING_TO_TABLE';
         d.phaseStartedAt = now;
-        d.courierTarget = d.kind === 'pizza' ? [0, 0, -28.0] : [0, 0, 24.5];
+        d.courierWaiting = false;
+        d.courierTarget = d.kind === 'pizza' ? [0, 0, -26.5] : [0, 0, 23.5];
       }
     } else if (d.phase === 'SERVING_TO_TABLE') {
-      // Courier walks back while runner reaches Lounge Coffee Table
-      const exitMove = moveTowards(d.courierPos, d.courierTarget, 3.4, dt);
-      d.courierPos = exitMove.pos;
-      d.courierFacingY = exitMove.facing;
+      if (!d.courierGone) {
+        const exitMove = moveTowards(d.courierPos, d.courierTarget, 3.8, dt);
+        d.courierPos = exitMove.pos;
+        d.courierFacingY = exitMove.facing;
+        if (exitMove.arrived) d.courierGone = true;
+      }
 
       const runnerAtTable = runner
-        ? Math.hypot(runner.currentPos[0] - d.tableServePos[0], runner.currentPos[2] - d.tableServePos[2]) < 1.1
+        ? Math.hypot(runner.currentPos[0] - d.tableServePos[0], runner.currentPos[2] - d.tableServePos[2]) < 1.05
         : true;
-      if (runnerAtTable || now - d.phaseStartedAt > 4500) {
+      if (runnerAtTable || now - d.phaseStartedAt > 6500) {
         d.phase = 'DEPARTING';
         d.phaseStartedAt = now;
-        d.tablePropPos = [0, 0.48, 0];
+        d.tablePropPos = [0, 0.465, 0];
+
+        // Runner sets prop onto table cleanly and either claims open sofa seat or cheers facing table!
         if (runner) {
           runner.carryingProp = null;
-          runner.currentState = 'AT_LOUNGE';
-          runner.targetPos = null;
-          runner.pathQueue = [];
-          runner.facingAngleY = d.kind === 'pizza' ? 0 : Math.PI;
+          const freeSlot = LOUNGE_SEAT_SLOTS.find(
+            (slot) =>
+              !nextCrew.some(
+                (other) =>
+                  other.id !== runner.id &&
+                  Math.hypot(other.currentPos[0] - slot.pos[0], other.currentPos[2] - slot.pos[2]) < 0.85
+              )
+          );
+          if (freeSlot) {
+            runner.currentState = 'WALKING';
+            runner.targetPos = [...freeSlot.approachPos];
+            runner.pathQueue = [];
+            runner.pendingSeat = {
+              pos: [...freeSlot.pos],
+              facingAngleY: freeSlot.facingAngleY,
+              targetState: 'AT_LOUNGE',
+              logMsg:
+                d.kind === 'pizza'
+                  ? 'Menikmati pizza hangat bersama rekan tim di Lounge!'
+                  : 'Menikmati kopi bersama tim di Lounge!',
+            };
+          } else {
+            runner.currentState = 'CELEBRATING';
+            runner.targetPos = null;
+            runner.pathQueue = [];
+            runner.facingAngleY = d.kind === 'pizza' ? 0 : Math.PI;
+          }
+          runner.activityHoldUntil = now + 18000;
           runner.currentActivityLog = d.kind === 'pizza'
-            ? 'Menikmati pizza hangat bersama rekan tim di Lounge!'
-            : 'Membagikan & menikmati kopi bersama tim!';
+            ? 'Pizza sudah disajikan di meja Lounge! Ayo makan bareng!'
+            : 'Kopi hangat sudah disajikan di meja Lounge! Semangat!';
+          runner.activeChatBubble = {
+            id: `served_${now}_${runner.id}`,
+            speakerId: runner.id,
+            speakerName: runner.name,
+            text: d.kind === 'pizza'
+              ? '🍕 Pizzanya sudah siap di meja Lounge! Yuk merapat!'
+              : '☕ Kopinya sudah di meja! Biar makin ngebut kerjanya!',
+            type: 'speech',
+            createdAt: now,
+            durationMs: 4200,
+            worldPos: [...runner.currentPos],
+          };
         }
       }
     } else if (d.phase === 'DEPARTING') {
-      const exitMove = moveTowards(d.courierPos, d.courierTarget, 3.8, dt);
-      d.courierPos = exitMove.pos;
-      d.courierFacingY = exitMove.facing;
-      if (exitMove.arrived && now - d.phaseStartedAt > 6500) {
+      if (!d.courierGone) {
+        const exitMove = moveTowards(d.courierPos, d.courierTarget, 3.8, dt);
+        d.courierPos = exitMove.pos;
+        d.courierFacingY = exitMove.facing;
+        if (exitMove.arrived) d.courierGone = true;
+      }
+      // Keep pizza/coffee visibly served on Coffee Table for 22 seconds while crew gather!
+      if (d.courierGone && now - d.phaseStartedAt > 22000) {
         d.phase = 'DONE';
       }
     }

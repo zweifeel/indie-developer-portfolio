@@ -18,8 +18,109 @@ import {
 import type { Project } from '../types/project';
 import { CANONICAL_PROJECT_SEEDS } from './virtualOfficePresets';
 
+export interface FacilitySeatSlot {
+  pos: Vector3Tuple;
+  approachPos: Vector3Tuple;
+  facingAngleY: number;
+  state: 'AT_LOUNGE' | 'POOL_RELAXING' | 'PLAYING_BILLIARD' | 'EXERCISING';
+  logMsg: string;
+}
+
+export const LOUNGE_SEAT_SLOTS: FacilitySeatSlot[] = [
+  {
+    pos: [-0.75, 0, -2.58],
+    approachPos: [-0.75, 0, -1.42],
+    facingAngleY: 0,
+    state: 'AT_LOUNGE',
+    logMsg: 'Duduk di Sofa Lounge & berdiskusi santai dengan tim.',
+  },
+  {
+    pos: [0.75, 0, -2.58],
+    approachPos: [0.75, 0, -1.42],
+    facingAngleY: 0,
+    state: 'AT_LOUNGE',
+    logMsg: 'Duduk di Sofa Lounge & berdiskusi santai dengan tim.',
+  },
+  {
+    pos: [-0.75, 0, 2.58],
+    approachPos: [-0.75, 0, 1.42],
+    facingAngleY: Math.PI,
+    state: 'AT_LOUNGE',
+    logMsg: 'Duduk di Sofa Lounge & berdiskusi santai dengan tim.',
+  },
+  {
+    pos: [0.75, 0, 2.58],
+    approachPos: [0.75, 0, 1.42],
+    facingAngleY: Math.PI,
+    state: 'AT_LOUNGE',
+    logMsg: 'Duduk di Sofa Lounge & berdiskusi santai dengan tim.',
+  },
+  {
+    pos: [-2.52, 0, 0],
+    approachPos: [-1.52, 0, 0],
+    facingAngleY: Math.PI / 2,
+    state: 'AT_LOUNGE',
+    logMsg: 'Duduk santai di Armchair Lounge bersama rekan tim.',
+  },
+  {
+    pos: [2.52, 0, 0],
+    approachPos: [1.52, 0, 0],
+    facingAngleY: -Math.PI / 2,
+    state: 'AT_LOUNGE',
+    logMsg: 'Duduk santai di Armchair Lounge bersama rekan tim.',
+  },
+];
+
+export const SPORT_ACTIVITY_SLOTS: FacilitySeatSlot[] = [
+  {
+    pos: [-2.4, 0, -13.68],
+    approachPos: [-2.4, 0, -13.75],
+    facingAngleY: 0,
+    state: 'PLAYING_BILLIARD',
+    logMsg: 'Bermain biliar santai setelah sprint selesai.',
+  },
+  {
+    pos: [1.5, 0, -14.02],
+    approachPos: [1.5, 0, -12.95],
+    facingAngleY: Math.PI,
+    state: 'EXERCISING',
+    logMsg: 'Berolahraga joging di treadmill Gym.',
+  },
+  {
+    pos: [3.3, 0, -11.9],
+    approachPos: [3.3, 0, -11.9],
+    facingAngleY: 0,
+    state: 'EXERCISING',
+    logMsg: 'Latihan peregangan & kekuatan di matras Gym.',
+  },
+];
+
+export const POOL_ACTIVITY_SLOTS: FacilitySeatSlot[] = [
+  {
+    pos: [3.22, 0, 10.6],
+    approachPos: [1.96, 0, 10.6],
+    facingAngleY: -Math.PI / 2,
+    state: 'POOL_RELAXING',
+    logMsg: 'Bersantai menikmati udara segar di Pool Terrace.',
+  },
+  {
+    pos: [3.22, 0, 12.5],
+    approachPos: [1.96, 0, 12.5],
+    facingAngleY: -Math.PI / 2,
+    state: 'POOL_RELAXING',
+    logMsg: 'Istirahat sejenak di kursi santai kolam renang.',
+  },
+  {
+    pos: [3.22, 0, 14.4],
+    approachPos: [1.96, 0, 14.4],
+    facingAngleY: -Math.PI / 2,
+    state: 'POOL_RELAXING',
+    logMsg: 'Menikmati angin sore di tepi kolam renang.',
+  },
+];
+
 /**
- * 3 Shared Facilities in Center & Amenities Wings
+ * 5 Shared Facilities in Center & Amenities Wings
  */
 export const SHARED_FACILITIES: SharedFacility3D[] = [
   {
@@ -39,13 +140,7 @@ export const SHARED_FACILITIES: SharedFacility3D[] = [
     name: 'Collaboration Lounge & Sofa Diskusi',
     centerPos: [0, 0, 0],
     bounds: { minX: -6.5, maxX: 6.5, minZ: -6.5, maxZ: 6.5 },
-    waypoints: [
-      [-2.5, 0, -2.5],
-      [2.5, 0, -2.5],
-      [-2.5, 0, 2.5],
-      [2.5, 0, 2.5],
-      [0, 0, 0],
-    ],
+    waypoints: LOUNGE_SEAT_SLOTS.map((slot) => slot.approachPos),
   },
   {
     facilityId: 'pantry_coffee_bar',
@@ -64,24 +159,14 @@ export const SHARED_FACILITIES: SharedFacility3D[] = [
     name: 'Zona Olahraga, Gym & Meja Biliar',
     centerPos: [0, 0, -12.5],
     bounds: { minX: -6.0, maxX: 6.0, minZ: -16.2, maxZ: -8.8 },
-    waypoints: [
-      [-2.4, 0, -13.6], // Billiard spot
-      [1.5, 0, -13.1],  // Treadmill spot
-      [3.3, 0, -11.9],  // Yoga exercise mat spot
-      [4.2, 0, -13.6],  // Dumbbell rack spot
-    ],
+    waypoints: SPORT_ACTIVITY_SLOTS.map((slot) => slot.approachPos),
   },
   {
     facilityId: 'pool_terrace',
     name: 'Teras Kolam Renang & Sun Deck',
     centerPos: [0, 0, 12.5],
     bounds: { minX: -6.0, maxX: 6.0, minZ: 8.8, maxZ: 16.2 },
-    waypoints: [
-      [3.1, 0, 10.6],   // Sun Lounger 1
-      [3.1, 0, 12.5],   // Sun Lounger 2
-      [3.1, 0, 14.4],   // Sun Lounger 3
-      [-4.2, 0, 12.5],  // Pool West Deck view
-    ],
+    waypoints: POOL_ACTIVITY_SLOTS.map((slot) => slot.approachPos),
   },
 ];
 
@@ -215,6 +300,25 @@ export const PERSONAL_COLLISION_DISTANCE = 1.15;
  * - South Crossway: Z = +15.0m (connecting West & East highways to Pantry North Entrance at [0, 0, 18])
  * - Center Crossway: Z = 0.0m (connecting to Collaboration Lounge West & East doors at X = ±6.5)
  */
+export function resolveWalkableStandOffPoint(pos: Vector3Tuple): Vector3Tuple | null {
+  // Pool loungers (X > 2.2 in Pool Terrace Z [8.8..16.2]) -> step onto open teak aisle at X = 1.96
+  if (pos[2] >= 8.8 && pos[2] <= 16.2 && pos[0] > 2.2) {
+    return [1.96, 0, pos[2]];
+  }
+  // Gym Treadmill standing on running belt (X [0.8..2.2], Z [-15.2..-13.2]) -> step south to [-12.95]
+  if (pos[0] >= 0.8 && pos[0] <= 2.2 && pos[2] >= -15.2 && pos[2] <= -13.2) {
+    return [1.5, 0, -12.95];
+  }
+  // Lounge North / South sofas & Armchairs -> step into clear rug aisle before routing!
+  if (Math.abs(pos[0]) <= 3.6 && Math.abs(pos[2]) <= 3.6) {
+    if (pos[2] < -1.8) return [pos[0], 0, -1.42];
+    if (pos[2] > 1.8) return [pos[0], 0, 1.42];
+    if (pos[0] < -1.8) return [-1.52, 0, pos[2]];
+    if (pos[0] > 1.8) return [1.52, 0, pos[2]];
+  }
+  return null;
+}
+
 export function buildCorridorRoute(
   startPos: Vector3Tuple,
   destPos: Vector3Tuple,
@@ -223,45 +327,77 @@ export function buildCorridorRoute(
   const dx = destPos[0] - startPos[0];
   const dz = destPos[2] - startPos[2];
   const dist = Math.sqrt(dx * dx + dz * dz);
-  if (!room || dist < 0.5) {
+  if (dist < 0.5) {
     return [[destPos[0], 0, destPos[2]]];
+  }
+
+  const route: Vector3Tuple[] = [];
+  const standOff = resolveWalkableStandOffPoint(startPos);
+  const safeStart: Vector3Tuple = standOff || startPos;
+  if (standOff) {
+    route.push([...standOff]);
+  }
+
+  // Facility detection
+  const isDestPantry = destPos[2] >= 17.0 && Math.abs(destPos[0]) <= 6.5;
+  const isDestReception = destPos[2] <= -17.0 && Math.abs(destPos[0]) <= 6.5;
+  const isDestSport = destPos[2] < -7.5 && destPos[2] > -17.0 && Math.abs(destPos[0]) <= 6.2;
+  const isDestPool = destPos[2] > 7.5 && destPos[2] < 17.0 && Math.abs(destPos[0]) <= 6.2;
+  const isDestLounge = Math.abs(destPos[0]) <= 6.5 && Math.abs(destPos[2]) <= 6.5;
+  const isDestAnyCentral = isDestPantry || isDestReception || isDestSport || isDestPool || isDestLounge;
+
+  const isStartPantry = safeStart[2] >= 17.0 && Math.abs(safeStart[0]) <= 6.5;
+  const isStartReception = safeStart[2] <= -17.0 && Math.abs(safeStart[0]) <= 6.5;
+  const isStartSport = safeStart[2] < -7.5 && safeStart[2] > -17.0 && Math.abs(safeStart[0]) <= 6.2;
+  const isStartPool = safeStart[2] > 7.5 && safeStart[2] < 17.0 && Math.abs(safeStart[0]) <= 6.2;
+  const isStartLounge = Math.abs(safeStart[0]) <= 6.5 && Math.abs(safeStart[2]) <= 6.5;
+
+  const dedupeRoute = (pts: Vector3Tuple[]): Vector3Tuple[] =>
+    pts.filter((pt, idx) => {
+      if (idx === 0) return true;
+      const prev = pts[idx - 1];
+      return Math.hypot(pt[0] - prev[0], pt[2] - prev[2]) >= 0.05;
+    });
+
+  if (!room) {
+    if (isStartLounge && !isDestLounge && Math.abs(destPos[0]) <= 6.5) {
+      const doorZ = destPos[2] < 0 ? -6.5 : 6.5;
+      const skirtX = safeStart[0] >= 0 ? 2.35 : -2.35;
+      route.push([skirtX, 0, doorZ < 0 ? -1.45 : 1.45]);
+      route.push([skirtX, 0, doorZ < 0 ? -4.2 : 4.2]);
+      route.push([0, 0, doorZ]);
+    }
+    route.push([destPos[0], 0, destPos[2]]);
+    return dedupeRoute(route);
   }
 
   const [cx, , cz] = room.centerPos;
   const isWest = room.wing === 'west';
-  // Doorway is on the corridor wall side (inner edge of the room)
   const insideDoorX = isWest ? cx + 7.5 : cx - 7.5;
   const outsideDoorX = isWest ? cx + 9.5 : cx - 9.5;
   const highwayX = isWest ? -10.5 : 10.5;
 
-  const isInsideRoom = isWest ? startPos[0] < cx + 7.8 : startPos[0] > cx - 7.8;
+  const isInsideRoom = isWest ? safeStart[0] < cx + 7.8 : safeStart[0] > cx - 7.8;
   const isDestInsideRoom = (isWest ? destPos[0] < cx + 7.8 : destPos[0] > cx - 7.8) &&
     Math.abs(destPos[2] - cz) < 6.5;
 
-  // Directional pedestrian lane assignment along connector walkway
   const connectorZ_outbound = isWest ? cz - 0.45 : cz + 0.45;
   const connectorZ_inbound = isWest ? cz + 0.45 : cz - 0.45;
 
-  const route: Vector3Tuple[] = [];
-
-  // Helper: Safe departure waypoint from workstation chair into room clear central aisle (cz)
-  const isAtDeskRow = Math.abs(startPos[2] - cz) > 1.0;
+  const isAtDeskRow = Math.abs(safeStart[2] - cz) > 1.0;
   const pushDepartureFromDesk = () => {
-    // Back row (z < cz): chair is already in central aisle side -> step directly into cz
-    if (startPos[2] < cz) {
-      route.push([startPos[0], 0, cz]);
+    if (safeStart[2] < cz) {
+      route.push([safeStart[0], 0, cz]);
       return;
     }
-    // Front row (z > cz + 2): step behind chair -> center open column cx -> cz (never crosses desk tabletop!)
-    if (startPos[2] > cz + 2.0 && Math.abs(startPos[0] - cx) > 1.0) {
-      const rearZ = Math.min(cz + 4.3, startPos[2] + 0.65);
-      route.push([startPos[0], 0, rearZ]);
+    if (safeStart[2] > cz + 2.0 && Math.abs(safeStart[0] - cx) > 1.0) {
+      const rearZ = Math.min(cz + 4.3, safeStart[2] + 0.65);
+      route.push([safeStart[0], 0, rearZ]);
       route.push([cx, 0, rearZ]);
     }
     route.push([cx, 0, cz]);
   };
   const pushArrivalToRoomTarget = () => {
-    // Back row or central targets: approach straight from cz
     if (destPos[2] <= cz + 2.0) {
       if (Math.abs(destPos[0] - cx) > 1.0) {
         route.push([destPos[0], 0, cz]);
@@ -269,7 +405,6 @@ export function buildCorridorRoute(
       route.push([destPos[0], 0, destPos[2]]);
       return;
     }
-    // Front row chairs (z > cz + 2): walk down clear center column cx -> behind chair -> step into chair
     const rearZ = Math.min(cz + 4.3, destPos[2] + 0.65);
     route.push([cx, 0, rearZ]);
     if (Math.abs(destPos[0] - cx) > 1.0) {
@@ -278,144 +413,208 @@ export function buildCorridorRoute(
     route.push([destPos[0], 0, destPos[2]]);
   };
 
-  // Facility detection
-  const isDestPantry = destPos[2] >= 17.0 && Math.abs(destPos[0]) <= 6.5;
-  const isDestReception = destPos[2] <= -17.0 && Math.abs(destPos[0]) <= 6.5;
-  const isDestSport = destPos[2] < -7.5 && destPos[2] > -17.0 && Math.abs(destPos[0]) <= 6.2;
-  const isDestPool = destPos[2] > 7.5 && destPos[2] < 17.0 && Math.abs(destPos[0]) <= 6.2;
-  const isDestLounge = Math.abs(destPos[0]) <= 6.5 && Math.abs(destPos[2]) <= 6.5;
-
-  const isStartPantry = startPos[2] >= 17.0 && Math.abs(startPos[0]) <= 6.5;
-  const isStartReception = startPos[2] <= -17.0 && Math.abs(startPos[0]) <= 6.5;
-  const isStartSport = startPos[2] < -7.5 && startPos[2] > -17.0 && Math.abs(startPos[0]) <= 6.2;
-  const isStartPool = startPos[2] > 7.5 && startPos[2] < 17.0 && Math.abs(startPos[0]) <= 6.2;
-  const isStartLounge = Math.abs(startPos[0]) <= 6.5 && Math.abs(startPos[2]) <= 6.5;
-
-  // CASE 1: Navigating entirely inside the same room (e.g. from desk to whiteboard, or returning to chair)
+  // CASE 1: Navigating entirely inside the same room
   if (isInsideRoom && isDestInsideRoom) {
     if (isAtDeskRow) {
       pushDepartureFromDesk();
     }
     route.push([cx, 0, cz]);
     pushArrivalToRoomTarget();
-    return route;
+    return dedupeRoute(route);
   }
 
-  // CASE 2: Leaving room towards common facilities (Lounge, Pantry, Reception, or Campus Highway)
+  // CASE 2: Leaving project room towards common facilities
   if (isInsideRoom) {
-    // 1. Step safely out of desk into room central aisle
     if (isAtDeskRow) {
       pushDepartureFromDesk();
     }
-    // 2. Move to room center nexus
     route.push([cx, 0, cz]);
-    // 3. Move to inside doorway
     route.push([insideDoorX, 0, connectorZ_outbound]);
-    // 4. Step outside door onto connector walkway
     route.push([outsideDoorX, 0, connectorZ_outbound]);
-    // 5. Merge onto Highway Corridor (X = ±10.5)
     route.push([highwayX, 0, connectorZ_outbound]);
 
-    // Destination routing via Campus Highway Network:
     if (isDestPantry) {
-      // Highway -> South Crossway (Z = 15) -> Pantry North Entrance (Z = 18) -> Inside Pantry
       route.push([highwayX, 0, 15.0]);
       route.push([0, 0, 15.0]);
       route.push([0, 0, 18.0]);
       route.push([destPos[0], 0, destPos[2]]);
-      return route;
+      return dedupeRoute(route);
     }
-
     if (isDestReception) {
-      // Highway -> North Crossway (Z = -15) -> Reception South Entrance (Z = -18) -> Inside Reception
       route.push([highwayX, 0, -15.0]);
       route.push([0, 0, -15.0]);
       route.push([0, 0, -18.0]);
       route.push([destPos[0], 0, destPos[2]]);
-      return route;
+      return dedupeRoute(route);
     }
-
     if (isDestLounge) {
-      // Highway -> Lounge Door (Z = 0, X = ±6.5) -> Inside Lounge
+      const sideX = isWest ? -4.2 : 4.2;
+      const skirtX = isWest ? -2.35 : 2.35;
+      const aisleZ = destPos[2] >= 0 ? 1.45 : -1.45;
       route.push([highwayX, 0, 0.0]);
       route.push([isWest ? -6.5 : 6.5, 0, 0.0]);
-      route.push([isWest ? -3.0 : 3.0, 0, 0.0]);
+      route.push([sideX, 0, aisleZ]);
+      if (destPos[2] < -3.2) {
+        route.push([skirtX, 0, -4.2]);
+      } else if (destPos[2] > 3.2) {
+        route.push([skirtX, 0, 4.2]);
+      }
       route.push([destPos[0], 0, destPos[2]]);
-      return route;
+      return dedupeRoute(route);
     }
-
     if (isDestSport) {
-      // Highway -> Sport & Recreation Deck (Z = -12.5, open West/East approach around side rails)
       route.push([highwayX, 0, -9.2]);
-      route.push([isWest ? -5.0 : 5.0, 0, -9.2]);
+      route.push([isWest ? -4.8 : 4.8, 0, -9.2]);
       route.push([destPos[0], 0, destPos[2]]);
-      return route;
+      return dedupeRoute(route);
     }
-
     if (isDestPool) {
-      // Highway -> Pool Deck Terrace (Z = +12.5)
       route.push([highwayX, 0, 9.2]);
-      route.push([destPos[0] >= 0 ? 4.8 : -4.8, 0, 9.2]);
+      route.push([isWest ? -4.8 : 4.8, 0, 9.2]);
+      if (isWest) {
+        route.push([1.96, 0, 9.2]);
+      }
       route.push([destPos[0], 0, destPos[2]]);
-      return route;
+      return dedupeRoute(route);
     }
 
-    // Generic campus corridor navigation
     route.push([highwayX, 0, destPos[2]]);
     route.push([destPos[0], 0, destPos[2]]);
-    return route;
+    return dedupeRoute(route);
+  }
+
+  // CASE 2b: Outside room -> another central/campus point (NEVER backtrack through home project room!)
+  if (!isDestInsideRoom && isDestAnyCentral) {
+    if (isStartLounge && isDestLounge) {
+      const skirtX = safeStart[0] >= 0 ? 2.35 : -2.35;
+      const startInNorthZone = safeStart[2] < -3.2;
+      const destInNorthZone = destPos[2] < -3.2;
+      const startInSouthZone = safeStart[2] > 3.2;
+      const destInSouthZone = destPos[2] > 3.2;
+
+      if (startInNorthZone !== destInNorthZone || startInSouthZone !== destInSouthZone) {
+        if (startInNorthZone) {
+          route.push([skirtX, 0, -4.2]);
+          route.push([skirtX, 0, -1.42]);
+        } else if (startInSouthZone) {
+          route.push([skirtX, 0, 4.2]);
+          route.push([skirtX, 0, 1.42]);
+        } else {
+          route.push([skirtX, 0, safeStart[2] >= 0 ? 1.42 : -1.42]);
+        }
+        if (destInNorthZone) {
+          route.push([skirtX, 0, -4.2]);
+        } else if (destInSouthZone) {
+          route.push([skirtX, 0, 4.2]);
+        }
+      } else {
+        const startSideZ = safeStart[2] >= 0 ? 1.42 : -1.42;
+        const destSideZ = destPos[2] >= 0 ? 1.42 : -1.42;
+        if (Math.sign(safeStart[2]) !== Math.sign(destPos[2]) && Math.abs(safeStart[0]) < 1.3) {
+          const detourX = safeStart[0] >= 0 ? 3.8 : -3.8;
+          route.push([detourX, 0, startSideZ]);
+          route.push([detourX, 0, destSideZ]);
+        }
+      }
+      route.push([destPos[0], 0, destPos[2]]);
+      return dedupeRoute(route);
+    }
+    if (isStartLounge && (isDestSport || isDestReception)) {
+      const skirtX = safeStart[0] >= 0 ? 2.35 : -2.35;
+      route.push([skirtX, 0, -1.45]);
+      route.push([skirtX, 0, -4.2]);
+      route.push([0, 0, -6.5]);
+      route.push([destPos[0], 0, destPos[2]]);
+      return dedupeRoute(route);
+    }
+    if (isStartLounge && (isDestPool || isDestPantry)) {
+      const skirtX = safeStart[0] >= 0 ? 2.35 : -2.35;
+      route.push([skirtX, 0, 1.45]);
+      route.push([skirtX, 0, 4.2]);
+      route.push([0, 0, 6.5]);
+      route.push([destPos[0], 0, destPos[2]]);
+      return dedupeRoute(route);
+    }
+    if ((isStartSport || isStartReception) && isDestLounge) {
+      const skirtX = destPos[0] >= 0 ? 2.35 : -2.35;
+      route.push([0, 0, -6.5]);
+      route.push([skirtX, 0, -4.2]);
+      if (destPos[2] > -3.2) {
+        route.push([skirtX, 0, -1.45]);
+      }
+      route.push([destPos[0], 0, destPos[2]]);
+      return dedupeRoute(route);
+    }
+    if ((isStartPool || isStartPantry) && isDestLounge) {
+      const skirtX = destPos[0] >= 0 ? 2.35 : -2.35;
+      route.push([0, 0, 6.5]);
+      route.push([skirtX, 0, 4.2]);
+      if (destPos[2] < 3.2) {
+        route.push([skirtX, 0, 1.45]);
+      }
+      route.push([destPos[0], 0, destPos[2]]);
+      return dedupeRoute(route);
+    }
+    if (Math.abs(safeStart[0]) <= 6.5 && Math.abs(destPos[0]) <= 6.5) {
+      if ((safeStart[2] < 0 && destPos[2] > 0) || (safeStart[2] > 0 && destPos[2] < 0)) {
+        const doorInZ = safeStart[2] < 0 ? -6.5 : 6.5;
+        const doorOutZ = destPos[2] > 0 ? 6.5 : -6.5;
+        route.push([0, 0, doorInZ]);
+        route.push([3.8, 0, 0.0]);
+        route.push([0, 0, doorOutZ]);
+      }
+      route.push([destPos[0], 0, destPos[2]]);
+      return dedupeRoute(route);
+    }
   }
 
   // CASE 3: Returning from outside facility back into room
-  // 1. Exit shared facility safely onto Highway Network
   if (isStartPantry) {
-    // Exit Pantry via North entrance (Z = 18) -> South Crossway (Z = 15) -> Highway
     route.push([0, 0, 18.0]);
     route.push([0, 0, 15.0]);
     route.push([highwayX, 0, 15.0]);
   } else if (isStartReception) {
-    // Exit Reception via South entrance (Z = -18) -> North Crossway (Z = -15) -> Highway
     route.push([0, 0, -18.0]);
     route.push([0, 0, -15.0]);
     route.push([highwayX, 0, -15.0]);
   } else if (isStartLounge) {
-    // Exit Lounge via West or East door -> Highway
+    const sideX = isWest ? -4.2 : 4.2;
+    const exitAisleZ = safeStart[2] >= 0 ? 1.45 : -1.45;
+    route.push([sideX, 0, exitAisleZ]);
     route.push([isWest ? -6.5 : 6.5, 0, 0.0]);
     route.push([highwayX, 0, 0.0]);
   } else if (isStartSport) {
-    route.push([isWest ? -5.0 : 5.0, 0, -9.2]);
+    route.push([isWest ? -4.8 : 4.8, 0, -9.2]);
     route.push([highwayX, 0, -9.2]);
   } else if (isStartPool) {
-    route.push([startPos[0] >= 0 ? 4.8 : -4.8, 0, 9.2]);
+    if (safeStart[0] > 0) {
+      route.push([1.96, 0, 9.2]);
+    }
+    route.push([isWest ? -4.8 : 4.8, 0, 9.2]);
     route.push([highwayX, 0, 9.2]);
   } else {
-    // From generic campus position, route via start wing highway and safe crossway if switching wings
-    const startHighwayX = startPos[0] < 0 ? -10.5 : 10.5;
-    route.push([startHighwayX, 0, startPos[2]]);
+    const startHighwayX = safeStart[0] < 0 ? -10.5 : 10.5;
+    route.push([startHighwayX, 0, safeStart[2]]);
     if (Math.sign(startHighwayX) !== Math.sign(highwayX)) {
-      const safeCrosswayZ = startPos[2] < 0 ? -15.0 : 15.0;
+      const safeCrosswayZ = safeStart[2] < 0 ? -15.0 : 15.0;
       route.push([startHighwayX, 0, safeCrosswayZ]);
       route.push([highwayX, 0, safeCrosswayZ]);
     }
   }
 
-  // 2. Walk along Highway Corridor to room connector row Z
+  if (!isDestInsideRoom) {
+    route.push([highwayX, 0, destPos[2]]);
+    route.push([destPos[0], 0, destPos[2]]);
+    return dedupeRoute(route);
+  }
+
   route.push([highwayX, 0, connectorZ_inbound]);
-  // 3. Move along connector walkway to outside doorway
   route.push([outsideDoorX, 0, connectorZ_inbound]);
-  // 4. Step through doorway into room
   route.push([insideDoorX, 0, connectorZ_inbound]);
-  // 5. Move to room center nexus
   route.push([cx, 0, cz]);
-  // 6-7. Approach chair cleanly (behind chair for front row, direct for back row)
   pushArrivalToRoomTarget();
 
-  // Deduplicate consecutive identical waypoints
-  return route.filter((pt, idx) => {
-    if (idx === 0) return true;
-    const prev = route[idx - 1];
-    return Math.hypot(pt[0] - prev[0], pt[2] - prev[2]) >= 0.05;
-  });
+  return dedupeRoute(route);
 }
 
 /**
@@ -463,9 +662,9 @@ export function generateCampusObstacles(
     });
   });
 
-  // Sport & Pool Zone Obstacles (keep billiard table, treadmill, dumbbells, and pool basin solid!)
+  // Sport & Pool Zone Obstacles (exact physical GLB footprints leaving walkable aisles clean!)
   obstacles.push({ id: 'sport_billiard_table', minX: -3.65, maxX: -1.15, minZ: -13.20, maxZ: -11.80 });
-  obstacles.push({ id: 'sport_treadmill', minX: 1.05, maxX: 1.95, minZ: -15.0, maxZ: -13.3 });
+  obstacles.push({ id: 'sport_treadmill', minX: 1.05, maxX: 1.95, minZ: -15.05, maxZ: -14.40 });
   obstacles.push({ id: 'pool_water_basin', minX: -3.05, maxX: 1.45, minZ: 10.65, maxZ: 14.35 });
 
   // 2. Room Back, Front, and Outer Walls (with doorway opening at center Z)
@@ -565,17 +764,14 @@ export function generateCampusObstacles(
   obstacles.push({ id: 'lounge_wall_e1', minX: 6.3, maxX: 6.7, minZ: -6.5, maxZ: -1.8 });
   obstacles.push({ id: 'lounge_wall_e2', minX: 6.3, maxX: 6.7, minZ: 1.8, maxZ: 6.5 });
 
-  // Lounge Furniture Obstacles:
-  // Coffee Table in center
-  obstacles.push({ id: 'lounge_coffee_table', minX: -1.1, maxX: 1.1, minZ: -0.8, maxZ: 0.8 });
-  // Sofas (North & South)
-  obstacles.push({ id: 'lounge_sofa_n', minX: -1.8, maxX: 1.8, minZ: -3.5, maxZ: -1.7 });
-  obstacles.push({ id: 'lounge_sofa_s', minX: -1.8, maxX: 1.8, minZ: 1.7, maxZ: 3.5 });
-  // Armchairs (West & East)
-  obstacles.push({ id: 'lounge_chair_w', minX: -3.4, maxX: -1.6, minZ: -0.9, maxZ: 0.9 });
-  obstacles.push({ id: 'lounge_chair_e', minX: 1.6, maxX: 3.4, minZ: -0.9, maxZ: 0.9 });
-  // TV unit (North wall)
-  obstacles.push({ id: 'lounge_tv_unit', minX: -1.5, maxX: 1.5, minZ: -5.7, maxZ: -4.7 });
+  // Lounge Furniture Obstacles (exact physical Blender dimensions so 1.68m aisles around table stay unobstructed!)
+  obstacles.push({ id: 'lounge_coffee_table', minX: -0.92, maxX: 0.92, minZ: -0.52, maxZ: 0.52 });
+  obstacles.push({ id: 'lounge_sofa_n', minX: -1.50, maxX: 1.50, minZ: -3.10, maxZ: -2.20 });
+  obstacles.push({ id: 'lounge_sofa_s', minX: -1.50, maxX: 1.50, minZ: 2.20, maxZ: 3.10 });
+  obstacles.push({ id: 'lounge_chair_w', minX: -2.98, maxX: -2.12, minZ: -0.44, maxZ: 0.44 });
+  obstacles.push({ id: 'lounge_chair_e', minX: 2.12, maxX: 2.98, minZ: -0.44, maxZ: 0.44 });
+  // Floor lamp / media console against North-West lounge wall (keeps [X=-1.8..+1.8] doorway 100% open!)
+  obstacles.push({ id: 'lounge_tv_unit', minX: -4.8, maxX: -3.6, minZ: -5.6, maxZ: -4.6 });
 
   // 4. Pantry Furniture & Enclosure Walls (center: [0, 0, 24])
   obstacles.push({ id: 'pantry_wall_back', minX: -6.5, maxX: 6.5, minZ: 29.7, maxZ: 30.3 });
@@ -757,21 +953,6 @@ export function seedInitialLivingCampusDistribution(
   rooms: DynamicProjectRoom3D[]
 ): ProjectCrewMember3D[] {
   const result = crew.map((c) => ({ ...c, currentPos: [...c.currentPos] as Vector3Tuple }));
-  const loungeSeats: Array<{ pos: Vector3Tuple; facing: number }> = [
-    { pos: [-0.75, 0, -2.55], facing: 0 },
-    { pos: [0.75, 0, 2.55], facing: Math.PI },
-    { pos: [-2.45, 0, 0], facing: Math.PI / 2 },
-    { pos: [2.45, 0, 0], facing: -Math.PI / 2 },
-  ];
-  const sportSlots: Array<{ pos: Vector3Tuple; facing: number; state: 'PLAYING_BILLIARD' | 'EXERCISING'; msg: string }> = [
-    { pos: [-2.4, 0, -13.65], facing: 0, state: 'PLAYING_BILLIARD', msg: 'Bermain biliar santai setelah sprint selesai.' },
-    { pos: [1.5, 0, -13.05], facing: Math.PI, state: 'EXERCISING', msg: 'Berolahraga joging di treadmill Gym.' },
-    { pos: [3.3, 0, -11.9], facing: 0, state: 'EXERCISING', msg: 'Latihan peregangan & kekuatan di matras Gym.' },
-  ];
-  const poolSlots: Array<{ pos: Vector3Tuple; facing: number; msg: string }> = [
-    { pos: [3.1, 0, 10.6], facing: -Math.PI / 2, msg: 'Bersantai menikmati udara segar di Pool Terrace.' },
-    { pos: [3.1, 0, 12.5], facing: -Math.PI / 2, msg: 'Istirahat sejenak di kursi santai kolam renang.' },
-  ];
 
   let loungeIdx = 0;
   let sportIdx = 0;
@@ -783,7 +964,6 @@ export function seedInitialLivingCampusDistribution(
     const roomCrew = result.filter((c) => c.projectId === room.projectId);
     // Desk indices 0, 1, 2 (3 of 5 = 60%) remain seated at desks; indices 3 & 4 populate live zones
     if (roomCrew[0] && !sleeperPlaced) {
-      // One realistic snoozer at desk 0 so /bangunkan has an immediate sleepy candidate
       roomCrew[0].currentState = 'SLEEPING';
       roomCrew[0].isSleeping = true;
       roomCrew[0].currentActivityLog = 'Tertidur sejenak menunggu proses build...';
@@ -794,31 +974,31 @@ export function seedInitialLivingCampusDistribution(
     const activeRestB = roomCrew[4];
 
     if (activeRestA) {
-      if (loungeIdx < loungeSeats.length) {
-        const seat = loungeSeats[loungeIdx++];
+      if (loungeIdx < 4 && loungeIdx < LOUNGE_SEAT_SLOTS.length) {
+        const seat = LOUNGE_SEAT_SLOTS[loungeIdx++];
         activeRestA.currentPos = [...seat.pos];
-        activeRestA.facingAngleY = seat.facing;
-        activeRestA.currentState = 'AT_LOUNGE';
+        activeRestA.facingAngleY = seat.facingAngleY;
+        activeRestA.currentState = seat.state;
         activeRestA.activityHoldUntil = now + 20000;
-        activeRestA.currentActivityLog = 'Duduk di Sofa Lounge & berdiskusi santai dengan tim.';
-      } else if (poolIdx < poolSlots.length) {
-        const ps = poolSlots[poolIdx++];
+        activeRestA.currentActivityLog = seat.logMsg;
+      } else if (poolIdx < POOL_ACTIVITY_SLOTS.length) {
+        const ps = POOL_ACTIVITY_SLOTS[poolIdx++];
         activeRestA.currentPos = [...ps.pos];
-        activeRestA.facingAngleY = ps.facing;
-        activeRestA.currentState = 'POOL_RELAXING';
+        activeRestA.facingAngleY = ps.facingAngleY;
+        activeRestA.currentState = ps.state;
         activeRestA.activityHoldUntil = now + 22000;
-        activeRestA.currentActivityLog = ps.msg;
+        activeRestA.currentActivityLog = ps.logMsg;
       }
     }
 
     if (activeRestB) {
-      if (sportIdx < sportSlots.length) {
-        const sp = sportSlots[sportIdx++];
+      if (sportIdx < SPORT_ACTIVITY_SLOTS.length) {
+        const sp = SPORT_ACTIVITY_SLOTS[sportIdx++];
         activeRestB.currentPos = [...sp.pos];
-        activeRestB.facingAngleY = sp.facing;
+        activeRestB.facingAngleY = sp.facingAngleY;
         activeRestB.currentState = sp.state;
         activeRestB.activityHoldUntil = now + 22000;
-        activeRestB.currentActivityLog = sp.msg;
+        activeRestB.currentActivityLog = sp.logMsg;
       } else if (rIdx % 2 === 0) {
         activeRestB.currentPos = [-1.4 + (rIdx % 3) * 1.4, 0, 23.4];
         activeRestB.facingAngleY = 0;

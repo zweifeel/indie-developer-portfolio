@@ -105,7 +105,7 @@ export function resolveAgentCollisions(
     currentPos: [...c.currentPos] as Vector3Tuple,
   }));
 
-  const SEATED_SAFE_DISTANCE = 1.45;
+  const SEATED_SAFE_DISTANCE = 0.85;
 
   for (let i = 0; i < count; i++) {
     const a = result[i];
@@ -129,27 +129,28 @@ export function resolveAgentCollisions(
       const dz = a.currentPos[2] - b.currentPos[2];
       const distSq = dx * dx + dz * dz;
 
-      // Interaction with seated/occupied agent: walking agent receives 100% of deflection force
+      // Interaction with seated/occupied agent: gentle personal clearance without pushing out of aisle
       if (
         b.currentState === 'WORKING_AT_DESK' ||
         b.currentState === 'SLEEPING' ||
         b.currentState === 'AT_LOUNGE' ||
-        b.currentState === 'POOL_RELAXING'
+        b.currentState === 'POOL_RELAXING' ||
+        b.currentState === 'EXERCISING' ||
+        b.currentState === 'PLAYING_BILLIARD'
       ) {
         if (distSq < SEATED_SAFE_DISTANCE * SEATED_SAFE_DISTANCE && distSq > 0.0001) {
           const dist = Math.sqrt(distSq);
-          const push = SEATED_SAFE_DISTANCE - dist;
+          const push = (SEATED_SAFE_DISTANCE - dist) * 0.6;
           a.currentPos[0] += (dx / dist) * push;
           a.currentPos[2] += (dz / dist) * push;
         }
         continue;
       }
 
-      // Determine effective personal space distance:
-      // Inside project rooms (Math.abs(x) > 13), use gentle personal space (0.95m)
-      // to prevent bouncing agents into desk colliders.
+      // Inside rooms keep gentle personal space (0.68m); in corridors keep 1.25m to avoid gridlocks
       const isInRoom = Math.abs(a.currentPos[0]) > 13.0 || Math.abs(b.currentPos[0]) > 13.0;
-      const effectiveMinDist = isInRoom ? 0.95 : minDistance;
+      const isInsideLounge = Math.abs(a.currentPos[0]) < 6.5 && Math.abs(a.currentPos[2]) < 6.5;
+      const effectiveMinDist = isInRoom || isInsideLounge ? 0.68 : Math.min(minDistance, 1.25);
 
       // Interaction between two walking agents (i < j to avoid duplicate processing)
       if (i < j && distSq < effectiveMinDist * effectiveMinDist && distSq > 0.0001) {
