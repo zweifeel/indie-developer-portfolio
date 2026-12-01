@@ -1,18 +1,20 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, Filter, Layers, XCircle, AlertTriangle } from 'lucide-react';
+import { Search, Filter, Layers, XCircle, AlertTriangle, ExternalLink, FolderGit2 } from 'lucide-react';
 import { useProjects } from '../services/projectService';
 import { ProjectCard } from '../components/ProjectCard';
 import { useLanguage } from '../context/LanguageContext';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { getLocalizedWorkspaceCatalog, type WorkspaceDomain } from '../data/workspaceCatalog';
 import type { ProjectCategory, ProjectStatus } from '../types/project';
 
-type CategoryFilter = ProjectCategory | 'ALL';
+type CategoryFilter = ProjectCategory | WorkspaceDomain | 'ALL';
 type StatusFilter = ProjectStatus | 'ALL';
 
 export const ProjectsPage: React.FC = () => {
-  const { locale } = useLanguage();
+  const { lang, locale } = useLanguage();
   const id = locale;
+  const workspaceProjects = useMemo(() => getLocalizedWorkspaceCatalog(lang), [lang]);
   usePageMeta({
     title: locale.meta.projectsTitle,
     description: locale.meta.projectsDesc,
@@ -65,8 +67,12 @@ export const ProjectsPage: React.FC = () => {
 
   const filteredProjects = useMemo(() => {
     return allProjects.filter((project) => {
-      if (categoryParam !== 'ALL' && project.category !== categoryParam) {
-        return false;
+      if (categoryParam !== 'ALL') {
+        if (categoryParam === 'GAME' || categoryParam === 'APPLICATION') {
+          if (project.category !== categoryParam) return false;
+        } else {
+          return false;
+        }
       }
 
       if (statusParam !== 'ALL' && project.status !== statusParam) {
@@ -88,10 +94,43 @@ export const ProjectsPage: React.FC = () => {
     });
   }, [allProjects, categoryParam, statusParam, queryParam]);
 
+  const filteredWorkspaceProjects = useMemo(() => {
+    return workspaceProjects.filter((item) => {
+      if (categoryParam !== 'ALL') {
+        if (categoryParam === 'APPLICATION') {
+          if (item.domain !== 'APPLICATION' && item.domain !== 'DESKTOP_WEB') return false;
+        } else if (item.domain !== categoryParam) {
+          return false;
+        }
+      }
+
+      if (statusParam !== 'ALL') {
+        if (statusParam === 'RELEASED') {
+          if (!item.externalUrl) return false;
+        } else {
+          return false;
+        }
+      }
+
+      if (queryParam) {
+        const q = queryParam.toLowerCase();
+        const inName = item.name.toLowerCase().includes(q);
+        const inSummary = item.summary.toLowerCase().includes(q);
+        const inStack = item.engineOrStack.toLowerCase().includes(q);
+        if (!inName && !inSummary && !inStack) return false;
+      }
+
+      return true;
+    });
+  }, [workspaceProjects, categoryParam, statusParam, queryParam]);
+
   const categoryOptions: { key: CategoryFilter; label: string }[] = [
     { key: 'ALL', label: locale.filters.categoryAll },
     { key: 'GAME', label: locale.filters.categoryGame },
     { key: 'APPLICATION', label: locale.filters.categoryApp },
+    { key: 'MEDIA_YT', label: lang === 'en' ? 'YouTube & 3D Shorts' : 'YouTube & Animasi 3D' },
+    { key: 'DIGITAL_PRODUCT', label: lang === 'en' ? 'Digital Products' : 'Produk Digital' },
+    { key: 'AI_TOOLING', label: lang === 'en' ? 'AI & Studio Tools' : 'AI & Sistem Otomasi' },
   ];
 
   const statusOptions: { key: StatusFilter; label: string }[] = [
@@ -190,8 +229,11 @@ export const ProjectsPage: React.FC = () => {
         {hasActiveFilters && (
           <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-secondary)]">
             <span>
-              {locale.projectsPage.showingCount} <strong className="text-[var(--text-heading-primary)]">{filteredProjects.length}</strong> {locale.projectsPage.ofTotal}{' '}
-              {allProjects.length} {locale.projectsPage.projectsUnit}
+              {locale.projectsPage.showingCount}{' '}
+              <strong className="text-[var(--text-heading-primary)]">
+                {filteredProjects.length + filteredWorkspaceProjects.length}
+              </strong>{' '}
+              {locale.projectsPage.ofTotal} {allProjects.length + workspaceProjects.length} {locale.projectsPage.projectsUnit}
             </span>
             <button
               type="button"
@@ -221,11 +263,107 @@ export const ProjectsPage: React.FC = () => {
             Coba Lagi
           </button>
         </div>
-      ) : filteredProjects.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))}
+      ) : filteredProjects.length > 0 || filteredWorkspaceProjects.length > 0 ? (
+        <div className="space-y-12">
+          {filteredProjects.length > 0 && (
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-[var(--text-heading-primary)]">
+                  {lang === 'en'
+                    ? `Core Studio & Google Play Projects (${filteredProjects.length})`
+                    : `Proyek Inti Google Play & Studio (${filteredProjects.length})`}
+                </h2>
+                <span className="text-xs font-mono text-[var(--text-metadata)]">
+                  {lang === 'en' ? 'Interactive Detail, CMS & Closed Testing' : 'Detail Interaktif, CMS & Closed Testing'}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {filteredProjects.map((project) => (
+                  <ProjectCard key={project.id} project={project} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {filteredWorkspaceProjects.length > 0 && (
+            <section className="space-y-4" data-testid="workspace-catalog-section">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-[var(--text-heading-primary)] flex items-center gap-2">
+                  <FolderGit2 className="w-4 h-4 text-[var(--accent-text)]" />
+                  <span>
+                    {lang === 'en'
+                      ? `Full Studio Workspace Catalog (${filteredWorkspaceProjects.length})`
+                      : `Katalog Lengkap Proyek Workspace (${filteredWorkspaceProjects.length})`}
+                  </span>
+                </h2>
+                <span className="text-xs font-mono text-[var(--text-metadata)]">
+                  {lang === 'en'
+                    ? `${allProjects.length + workspaceProjects.length} total verified projects`
+                    : `Total ${allProjects.length + workspaceProjects.length} proyek terverifikasi`}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {filteredWorkspaceProjects.map((item) => (
+                  <article
+                    key={item.id}
+                    className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--border-highlight)] hover:bg-[var(--bg-card-hover)] p-6 transition-colors"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-3 mb-3">
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={item.icon}
+                            alt={item.name}
+                            className="w-12 h-12 rounded-xl object-cover border border-[var(--border-default)] bg-[var(--bg-surface)] shrink-0"
+                            loading="lazy"
+                          />
+                          <div>
+                            <h3 className="text-base font-bold text-[var(--text-heading-primary)] leading-snug">
+                              {item.name}
+                            </h3>
+                            <p className="text-[11px] font-mono text-[var(--text-metadata)] mt-0.5">
+                              {item.engineOrStack}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mb-3">
+                        <span className="inline-flex items-center rounded-md bg-[var(--accent-soft)] border border-[var(--accent-border)] px-2 py-0.5 text-[10px] font-mono font-semibold text-[var(--accent-text)]">
+                          {item.statusLabel}
+                        </span>
+                      </div>
+
+                      <p className="text-sm text-[var(--text-body)] leading-relaxed mb-3">{item.summary}</p>
+
+                      <ul className="space-y-1 text-xs text-[var(--text-secondary)] mb-4">
+                        {item.highlights.map((hl) => (
+                          <li key={hl} className="flex items-start gap-1.5">
+                            <span className="text-[var(--accent-text)] font-bold">•</span>
+                            <span>{hl}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {item.externalUrl && (
+                      <div className="pt-3 border-t border-[var(--border-subtle)]">
+                        <a
+                          href={item.externalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-text)] hover:underline underline-offset-4"
+                        >
+                          <span>{lang === 'en' ? 'Open Public Link' : 'Buka Tautan Publik'}</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       ) : allProjects.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[var(--border-default)] bg-[var(--bg-card)] py-16 px-6 text-center">

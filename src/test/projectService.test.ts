@@ -33,13 +33,15 @@ describe('Project Service & Official Projects Verification', () => {
     expect(ids).not.toContain('sound-craft-studio');
   });
 
-  it('validates DompetNalar has status READY_FOR_RELEASE and empty PlayStoreUrl', () => {
+  it('validates DompetNalar has status READY_FOR_RELEASE and live PlayStoreUrl', () => {
     const dompetNalar = getProjectBySlug('dompetnalar');
     expect(dompetNalar).toBeDefined();
     expect(dompetNalar?.name).toBe('DompetNalar');
     expect(dompetNalar?.category).toBe('APPLICATION');
     expect(dompetNalar?.status).toBe('READY_FOR_RELEASE');
-    expect(dompetNalar?.playStoreUrl).toBe('');
+    expect(dompetNalar?.playStoreUrl).toBe(
+      'https://play.google.com/store/apps/details?id=com.aistudio.finsmart.kptxvw'
+    );
     expect(dompetNalar?.registrationOpen).toBe(false);
   });
 

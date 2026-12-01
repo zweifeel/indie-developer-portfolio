@@ -23,6 +23,7 @@ import { SakugaButton } from '../components/SakugaButton';
 import { InteractiveStudioBackground } from '../components/InteractiveStudioBackground';
 import { useLanguage } from '../context/LanguageContext';
 import { getLocalizedShowcaseCatalog } from '../data/showcaseCatalog';
+import { getLocalizedWorkspaceCatalog } from '../data/workspaceCatalog';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useSiteSettings } from '../services/cmsSettingsService';
 import type { Project } from '../types/project';
@@ -33,6 +34,7 @@ export const HomePage: React.FC = () => {
   const { lang, locale } = useLanguage();
   const profile = getLocalizedDeveloperProfile(lang);
   const { releasedGames, screenshots, youtubeChannels } = getLocalizedShowcaseCatalog(lang);
+  const workspaceProjects = useMemo(() => getLocalizedWorkspaceCatalog(lang), [lang]);
 
   usePageMeta({
     title: locale.meta.homeTitle,
@@ -125,10 +127,12 @@ export const HomePage: React.FC = () => {
               <Layers className="w-4 h-4 text-[var(--text-metadata)]" />
             </div>
             <div className="text-2xl sm:text-3xl font-bold text-[var(--text-heading-primary)] tracking-tight">
-              {stats.totalProjects}
+              {stats.totalProjects + workspaceProjects.length}
             </div>
             <div className="mt-1 text-xs text-[var(--text-metadata)]">
-              {lang === 'en' ? 'Active studio projects' : 'Proyek aktif studio'}
+              {lang === 'en'
+                ? `${stats.totalProjects} Core + ${workspaceProjects.length} Workspace`
+                : `${stats.totalProjects} Inti + ${workspaceProjects.length} Workspace`}
             </div>
           </div>
 
@@ -255,16 +259,24 @@ export const HomePage: React.FC = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+                {dompetNalar.playStoreUrl && (
+                  <a
+                    href={dompetNalar.playStoreUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-sm transition-colors"
+                  >
+                    <span>{locale.projectDetail.playStoreAction}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
+                )}
                 <Link
                   to={`/projects/${dompetNalar.slug}`}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[var(--text-heading-primary)] text-[var(--bg-main)] hover:opacity-90 font-semibold text-sm transition-opacity"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-card-hover)] text-[var(--text-heading-primary)] font-semibold text-sm transition-colors"
                 >
                   <span>{lang === 'en' ? `${dompetNalar.name} Details` : `Detail ${dompetNalar.name}`}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 text-[var(--accent-text)]" />
                 </Link>
-                <span className="text-xs text-center text-[var(--text-metadata)]">
-                  {lang === 'en' ? 'Play Store URL available upon release' : 'URL Play Store segera tersedia saat rilis'}
-                </span>
               </div>
             </div>
           </div>
@@ -397,13 +409,13 @@ export const HomePage: React.FC = () => {
           <div>
             <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-heading-primary)] tracking-tight mb-1.5">
               {lang === 'en'
-                ? `All Studio Projects (${allProjects.length})`
-                : `Seluruh Proyek Studio (${allProjects.length})`}
+                ? `Core Studio Projects (${allProjects.length}) & ${workspaceProjects.length} Workspace Works`
+                : `Proyek Inti Studio (${allProjects.length}) & ${workspaceProjects.length} Karya Workspace`}
             </h2>
             <p className="text-sm text-[var(--text-secondary)]">
               {lang === 'en'
-                ? 'Complete list of six official projects across the Google Play & Platform lifecycle.'
-                : 'Daftar lengkap enam proyek resmi dalam siklus hidup Google Play & Platform.'}
+                ? `Showing ${allProjects.length} core Google Play projects below. Explore all ${allProjects.length + workspaceProjects.length} real studio & workspace projects in the catalog.`
+                : `Menampilkan ${allProjects.length} proyek inti Google Play di bawah. Jelajahi seluruh ${allProjects.length + workspaceProjects.length} proyek nyata studio & workspace di katalog.`}
             </p>
           </div>
           <Link

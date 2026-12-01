@@ -114,10 +114,22 @@ export function stepCrewMovement(
             nextState = 'AT_PANTRY';
             logMsg = `Tiba di Pantry untuk mengambil kopi / air minum.`;
           } else {
-            // Check if arrived at Lounge
+            // Check if arrived at Lounge -> align neatly onto sofa/armchair cushion facing center coffee table
             const distToLounge = calculateGroundDistance(arrivedPos, SHARED_FACILITIES[1].centerPos);
             if (distToLounge < 5) {
+              const loungeSeats: Array<{ pos: Vector3Tuple; facing: number }> = [
+                { pos: [-0.8, 0, -2.55], facing: 0 },
+                { pos: [0.8, 0, -2.55], facing: 0 },
+                { pos: [-0.8, 0, 2.55], facing: Math.PI },
+                { pos: [0.8, 0, 2.55], facing: Math.PI },
+                { pos: [-2.45, 0, 0], facing: Math.PI / 2 },
+                { pos: [2.45, 0, 0], facing: -Math.PI / 2 },
+              ];
+              const seatIdx = Math.abs(crew.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0)) % loungeSeats.length;
+              const seat = loungeSeats[seatIdx];
               nextState = 'AT_LOUNGE';
+              finalPos = [...seat.pos];
+              finalFacing = seat.facing;
               logMsg = `Duduk di Collaboration Lounge untuk beristirahat.`;
             } else {
               // In-room activity

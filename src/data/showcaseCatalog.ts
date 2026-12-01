@@ -102,17 +102,17 @@ export const RELEASED_ROBLOX_GAMES: readonly ReleasedGameShowcase[] = [
 
 export const STUDIO_SCREENSHOT_HIGHLIGHTS: readonly StudioScreenshotHighlight[] = [
   {
-    id: 'finsmart-app',
-    title: 'FinSmart — Debt & Cashflow Planner',
+    id: 'dompetnalar-app',
+    title: 'DompetNalar — Debt & Cashflow Planner',
     category: 'Mobile App',
-    image: '/assets/projects/finsmart/cover.png',
+    image: '/assets/projects/dompetnalar/cover.png',
     summary: 'Aplikasi perencana pelunasan utang dan pencatatan kas pribadi dengan antarmuka bersih.',
   },
   {
-    id: 'finsmart-planner',
-    title: 'FinSmart — Simulasi Jadwal Bayar',
+    id: 'dompetnalar-planner',
+    title: 'DompetNalar — Simulasi Jadwal Bayar',
     category: 'Mobile App',
-    image: '/assets/projects/finsmart/planner.png',
+    image: '/assets/projects/dompetnalar/planner.png',
     summary: 'Tampilan kalkulasi cicilan otomatis berbasis Data-First & offline-ready.',
   },
   {
@@ -207,7 +207,7 @@ export const STUDIO_SCREENSHOT_HIGHLIGHTS_EN: readonly StudioScreenshotHighlight
   },
   {
     ...STUDIO_SCREENSHOT_HIGHLIGHTS[1],
-    title: 'FinSmart — Payment Schedule Simulator',
+    title: 'DompetNalar — Payment Schedule Simulator',
     summary: 'Offline-ready installment calculation dashboard powered by Data-First logic.',
   },
   {

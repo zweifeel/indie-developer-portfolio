@@ -103,6 +103,7 @@ interface CrewAnimationController {
   actions: Map<string, THREE.AnimationAction>;
   currentAction: THREE.AnimationAction | null;
   currentClipName: string;
+  isBlender: boolean;
 }
 
   // Simulation & State
@@ -263,23 +264,26 @@ interface CrewAnimationController {
           loadKenneyFurnitureModel,
           loadBlenderStudioProp,
           loadBlenderOfficeWorker,
+          getBlenderWorkerAnimations,
           resolveAdventurerForProject,
         } = await import('./three/kayKitModelLoader');
 
         animationMixersRef.current = [];
         crewAnimControllersRef.current.clear();
 
-        // 1. Load Original Blender 5.2.2 LTS Modern Office Workers (alternating male/female, KayKit fallback)
+        // 1. Load Rigged & 7-Clip Animated Blender 5.2.2 LTS Office Workers (KayKit fallback)
         for (let idx = 0; idx < assembled.crew.length; idx++) {
           const member = assembled.crew[idx];
           const charType = resolveAdventurerForProject(member.projectId, idx);
           const workerVariant = idx % 2 === 0 ? 'male' : 'female';
           try {
             let workerMesh: THREE.Group;
+            let isBlender = false;
             try {
               workerMesh = await loadBlenderOfficeWorker(member.attire, workerVariant);
               workerMesh.name = `blender_worker_${workerVariant}_${member.id}`;
               workerMesh.userData.isBlenderWorker = true;
+              isBlender = true;
             } catch {
               workerMesh = await loadKayKitCharacterModel(charType, member.attire);
               workerMesh.name = `kaykit_${charType}_${member.id}`;
@@ -289,8 +293,10 @@ interface CrewAnimationController {
               parentGroup.clear(); // remove placeholder
               parentGroup.add(workerMesh);
 
-              // Setup AnimationMixer if clips exist
-              const clips = workerMesh.name.startsWith('kaykit_') ? getCharacterAnimations(charType) : [];
+              // Setup AnimationMixer for BOTH rigged Blender workers (7 clips) and KayKit fallback
+              const clips = isBlender
+                ? getBlenderWorkerAnimations(workerVariant)
+                : getCharacterAnimations(charType);
               if (clips && clips.length > 0) {
                 const mixer = new THREE.AnimationMixer(workerMesh);
                 const actionsMap = new Map<string, THREE.AnimationAction>();
@@ -298,9 +304,11 @@ interface CrewAnimationController {
                   actionsMap.set(clip.name, mixer.clipAction(clip));
                 });
 
+                const initialClipName = isBlender ? 'Sit_Chair_Work' : 'Sit_Chair_Idle';
                 const sitClipAction =
+                  actionsMap.get(initialClipName) ||
                   actionsMap.get('Sit_Chair_Idle') ||
-                  actionsMap.get('Sit_Chair_Pose') ||
+                  actionsMap.get('Idle_Stand') ||
                   actionsMap.get('Idle') ||
                   mixer.clipAction(clips[0]);
 
@@ -310,7 +318,8 @@ interface CrewAnimationController {
                   mixer,
                   actions: actionsMap,
                   currentAction: sitClipAction,
-                  currentClipName: 'Sit_Chair_Idle',
+                  currentClipName: initialClipName,
+                  isBlender,
                 });
                 animationMixersRef.current.push(mixer);
               }
@@ -320,7 +329,7 @@ interface CrewAnimationController {
           }
         }
 
-        // 2. Load Authentic Thematic KayKit & Kenney CC0 Furniture into Rooms
+        // 2. Replace boxy procedural room shells & desks with Blender 5.2.2 LTS architectural kit
         for (const room of assembled.rooms) {
           const roomGroup = assembled.roomMeshMap.get(room.projectId);
           if (!roomGroup || !sceneRef.current) continue;
@@ -328,10 +337,23 @@ interface CrewAnimationController {
           const slug = room.projectSlug.toLowerCase();
           const isWest = room.wing === 'west';
           try {
-            // Showcase custom Blender 5.2.2 LTS studio desk & monitor setup along room back wall
-            const studioDesk = await loadBlenderStudioProp('office_desk_setup');
-            studioDesk.position.set(room.centerPos[0], 0, room.bounds.minZ + 1.6);
-            roomGroup.add(studioDesk);
+            const roomShellModule = isWest ? 'env_room_west' : 'env_room_east';
+            const blenderRoomShell = await loadBlenderStudioProp(roomShellModule);
+            blenderRoomShell.position.set(room.centerPos[0], 0, room.centerPos[2]);
+            roomGroup.add(blenderRoomShell);
+            roomGroup.children.forEach((ch) => {
+              if (ch.userData?.isProceduralShell) {
+                ch.visible = false;
+              }
+            });
+
+            // Replace procedural workstations in this room with redesigned Blender desk+chair setup
+            const roomCrew = assembled.crew.filter((c) => c.projectId === room.projectId);
+            for (const c of roomCrew) {
+              const deskUnit = await loadBlenderStudioProp('office_desk_setup');
+              deskUnit.position.set(c.homeDeskPos[0], 0, c.homeDeskPos[2]);
+              roomGroup.add(deskUnit);
+            }
 
             // General decorative props for every room: Potted plant & Coat rack near door
             const plant = await loadKenneyFurnitureModel('pottedPlant');
@@ -440,60 +462,42 @@ interface CrewAnimationController {
           }
         }
 
-        // 3. Load Collaboration Lounge Furniture (Blender Lounge Sofa + Coffee Table centerpiece)
+        // Hide procedural workstations now that Blender office_desk_setup units are mounted
+        assembled.scene.traverse((obj) => {
+          if (obj.userData?.isProceduralWorkstation) {
+            obj.visible = false;
+          }
+        });
+
+        // 3. Load Redesigned Blender Glass Collaboration Lounge Pavilion (Center [0, 0, 0])
         try {
-          const blenderLoungeSet = await loadBlenderStudioProp('office_lounge_sofa');
-          blenderLoungeSet.position.set(0, 0, -1.5);
-          assembled.scene.add(blenderLoungeSet);
-
-          const loungeSofaS = await loadKenneyFurnitureModel('loungeDesignSofa');
-          loungeSofaS.position.set(0, 0, 2.8);
-          loungeSofaS.rotation.y = Math.PI;
-          assembled.scene.add(loungeSofaS);
-
-          const loungeChairW = await loadKenneyFurnitureModel('loungeDesignChair');
-          loungeChairW.position.set(-2.8, 0, 0);
-          loungeChairW.rotation.y = Math.PI / 2;
-          assembled.scene.add(loungeChairW);
-
-          const loungeChairE = await loadKenneyFurnitureModel('loungeDesignChair');
-          loungeChairE.position.set(2.8, 0, 0);
-          loungeChairE.rotation.y = -Math.PI / 2;
-          assembled.scene.add(loungeChairE);
-
-          const lampLounge = await loadKenneyFurnitureModel('lampRoundFloor');
-          lampLounge.position.set(-4.5, 0, -4.5);
-          assembled.scene.add(lampLounge);
-
-          const plantLounge = await loadKenneyFurnitureModel('pottedPlant');
-          plantLounge.position.set(4.5, 0, -4.5);
-          assembled.scene.add(plantLounge);
-
-          const tvLounge = await loadKenneyFurnitureModel('television');
-          tvLounge.position.set(0, 0, -5.2);
-          assembled.scene.add(tvLounge);
+          const blenderLoungePavilion = await loadBlenderStudioProp('env_lounge_pavilion');
+          blenderLoungePavilion.position.set(0, 0, 0);
+          assembled.scene.add(blenderLoungePavilion);
+          assembled.scene.traverse((obj) => {
+            if (obj.userData?.isProceduralFacilityProp && obj.userData?.facilityId === 'collaboration_plaza') {
+              obj.visible = false;
+            }
+          });
         } catch {
           // Safe fallback
         }
 
-        // 4. Load Pantry Facilities Furniture
+        // 4. Load Redesigned Blender Pantry Espresso Bar & Bistro ([0, 0, 24])
         try {
-          const counter = await loadKayKitFurnitureModel('kitchencounter_straight_A_decorated');
-          counter.position.set(-2, 0, 24);
-          assembled.scene.add(counter);
-
-          const sink = await loadKayKitFurnitureModel('kitchencounter_sink');
-          sink.position.set(2, 0, 24);
-          assembled.scene.add(sink);
-
-          const cafeTable = await loadKayKitFurnitureModel('table_round_A_decorated');
-          cafeTable.position.set(0, 0, 20);
-          assembled.scene.add(cafeTable);
+          const blenderPantryBar = await loadBlenderStudioProp('env_pantry_bar');
+          blenderPantryBar.position.set(0, 0, 25.2);
+          assembled.scene.add(blenderPantryBar);
+          assembled.scene.traverse((obj) => {
+            if (obj.userData?.isProceduralFacilityProp && obj.userData?.facilityId === 'pantry_coffee_bar') {
+              obj.visible = false;
+            }
+          });
         } catch {
           // Safe fallback
         }
 
-        // 5. Load Corridor Rest Zones & Planters (Lively campus amenities along wide walkway)
+        // 5. Load Corridor Rest Zones, Planters & Blender Reception Desk
         try {
           const corridorBenchW1 = await loadKayKitFurnitureModel('bench');
           corridorBenchW1.position.set(-10, 0, -12);
@@ -523,20 +527,25 @@ interface CrewAnimationController {
           corridorBenchE2.rotation.y = -Math.PI / 2;
           assembled.scene.add(corridorBenchE2);
 
-          // 6. Custom Blender 5.2.2 LTS Studio Showcase Kiosks & Planters
+          // 6. Custom Blender 5.2.2 LTS Studio Showcase Kiosks, Reception & Planters
           const kioskReception = await loadBlenderStudioProp('studio_showcase_kiosk');
           kioskReception.position.set(-4.2, 0, -20.5);
           kioskReception.rotation.y = Math.PI / 6;
           assembled.scene.add(kioskReception);
 
           const kioskLounge = await loadBlenderStudioProp('studio_showcase_kiosk');
-          kioskLounge.position.set(4.5, 0, 4.2);
+          kioskLounge.position.set(5.4, 0, 5.4);
           kioskLounge.rotation.y = -Math.PI / 4;
           assembled.scene.add(kioskLounge);
 
-          const receptionDesk = await loadBlenderStudioProp('office_desk_setup');
-          receptionDesk.position.set(0, 0, -22.5);
+          const receptionDesk = await loadBlenderStudioProp('env_reception_desk');
+          receptionDesk.position.set(0, 0, -25.0);
           assembled.scene.add(receptionDesk);
+          assembled.scene.traverse((obj) => {
+            if (obj.userData?.isProceduralFacilityProp && obj.userData?.facilityId === 'reception') {
+              obj.visible = false;
+            }
+          });
 
           const planterCoords: Array<[number, number, number]> = [
             [-5.2, 0, -19.5],
@@ -605,75 +614,42 @@ interface CrewAnimationController {
       // Update KayKit AnimationMixers & Blender Worker procedural animations
       animationMixersRef.current.forEach((mixer) => mixer.update(deltaSec));
 
-      // Dynamically blend animations based on crew state
-      crewStateRef.current.forEach((c, idx) => {
+      // Dynamically blend rigged Blender (7 NLA clips) or KayKit fallback animations based on crew state
+      crewStateRef.current.forEach((c) => {
         const ctrl = crewAnimControllersRef.current.get(c.id);
         if (ctrl) {
-          let targetClip = 'Sit_Chair_Idle';
+          let targetClip = ctrl.isBlender ? 'Sit_Chair_Work' : 'Sit_Chair_Idle';
           if (c.currentState === 'WALKING') {
-            targetClip = 'Walking_A';
+            targetClip = ctrl.isBlender ? 'Walk_Cycle' : 'Walking_A';
           } else if (c.currentState === 'AT_PANTRY' || c.currentState === 'INSPECTING_SCREEN') {
-            targetClip = 'Interact';
+            targetClip = ctrl.isBlender ? 'Idle_Stand' : 'Interact';
           } else if (c.currentState === 'AT_LOUNGE') {
-            targetClip = 'Sit_Floor_Idle';
+            targetClip = ctrl.isBlender ? 'Sit_Sofa_Relax' : 'Sit_Floor_Idle';
           } else if (c.currentState === 'SLEEPING') {
-            targetClip = 'Lie_Idle';
+            targetClip = ctrl.isBlender ? 'Sleep_Nap' : 'Lie_Idle';
           } else if (c.currentState === 'CELEBRATING' || c.currentState === 'STRETCHING') {
-            targetClip = 'Cheer';
+            targetClip = ctrl.isBlender ? 'Stretch_Cheer' : 'Cheer';
           } else if (c.currentState === 'CHATTING') {
-            targetClip = 'Idle';
+            targetClip = ctrl.isBlender ? 'Talk_Chat' : 'Idle';
           }
 
           if (ctrl.currentClipName !== targetClip) {
             const nextAction =
               ctrl.actions.get(targetClip) ||
+              ctrl.actions.get('Idle_Stand') ||
+              ctrl.actions.get('Walk_Cycle') ||
               ctrl.actions.get('Walking_A') ||
               ctrl.actions.get('Idle') ||
               ctrl.actions.get('Sit_Chair_Idle');
 
             if (nextAction && nextAction !== ctrl.currentAction) {
               if (ctrl.currentAction) {
-                ctrl.currentAction.fadeOut(0.2);
+                ctrl.currentAction.fadeOut(0.25);
               }
-              nextAction.reset().fadeIn(0.2).play();
+              nextAction.reset().fadeIn(0.25).play();
               ctrl.currentAction = nextAction;
               ctrl.currentClipName = targetClip;
             }
-          }
-        }
-
-        // Safe procedural animation for custom Blender workers (conservative mid-limb swing only, never rotate Hand_*/Shoe_*)
-        const parentGroup = crewMeshMapRef.current.get(c.id);
-        if (parentGroup) {
-          const workerRoot = parentGroup.children.find((ch) => ch.userData?.isBlenderWorker);
-          if (workerRoot) {
-            const isWalking = c.currentState === 'WALKING';
-            const isSleeping = c.currentState === 'SLEEPING';
-            const phase = time * 0.0085 + idx * 1.1;
-
-            if (isWalking) {
-              workerRoot.position.y = Math.abs(Math.sin(phase)) * 0.045;
-              workerRoot.rotation.z = Math.sin(phase) * 0.03;
-            } else if (isSleeping) {
-              workerRoot.position.y = 0;
-              workerRoot.rotation.z = 0;
-            } else {
-              workerRoot.position.y = Math.sin(time * 0.003 + idx) * 0.012;
-              workerRoot.rotation.z *= 0.85;
-            }
-
-            workerRoot.traverse((child) => {
-              const nm = child.name;
-              if (nm === 'Arm_1' || nm === 'Arm_-1') {
-                const sign = nm === 'Arm_1' ? 1 : -1;
-                const targetRot = isWalking ? Math.sin(phase) * 0.14 * sign : 0;
-                child.rotation.x += (targetRot - child.rotation.x) * 0.25;
-              } else if (nm === 'Leg_1' || nm === 'Leg_-1') {
-                const sign = nm === 'Leg_1' ? 1 : -1;
-                const targetRot = isWalking ? -Math.sin(phase) * 0.1 * sign : 0;
-                child.rotation.x += (targetRot - child.rotation.x) * 0.25;
-              }
-            });
           }
         }
       });

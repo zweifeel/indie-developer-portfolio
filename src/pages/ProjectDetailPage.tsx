@@ -303,12 +303,12 @@ export const ProjectDetailPage: React.FC = () => {
               </span>
             )}
 
-            {isReleased && project.playStoreUrl && (
+            {(isReleased || isReadyForRelease) && project.playStoreUrl && (
               <a
                 href={project.playStoreUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--text-heading-primary)] text-[var(--bg-main)] hover:opacity-90 font-semibold text-xs shadow-xs transition-opacity"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-xs shadow-xs transition-colors"
               >
                 <ExternalLink className="w-4 h-4" />
                 <span>{locale.projectDetail.playStoreAction}</span>
@@ -639,11 +639,23 @@ export const ProjectDetailPage: React.FC = () => {
               <p className="text-xs text-[var(--text-body)] leading-relaxed">
                 {locale.projectDetail.readyForReleaseInfo}
               </p>
-              <div className="text-[11px] text-[var(--text-secondary)] pt-1">
-                {lang === 'en'
-                  ? 'The Google Play Store download link will appear here directly once the public rollout goes live.'
-                  : 'Tautan unduhan Play Store akan langsung ditampilkan di halaman ini setelah rilis resmi aktif.'}
-              </div>
+              {project.playStoreUrl ? (
+                <a
+                  href={project.playStoreUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-xs transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>{locale.projectDetail.playStoreAction}</span>
+                </a>
+              ) : (
+                <div className="text-[11px] text-[var(--text-secondary)] pt-1">
+                  {lang === 'en'
+                    ? 'The Google Play Store download link will appear here directly once the public rollout goes live.'
+                    : 'Tautan unduhan Play Store akan langsung ditampilkan di halaman ini setelah rilis resmi aktif.'}
+                </div>
+              )}
             </div>
           )}
 

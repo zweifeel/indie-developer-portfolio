@@ -146,6 +146,7 @@ export function buildUnifiedCampusGround(): THREE.Group {
 export function buildWorkstationMesh(pos: Vector3Tuple, deskItemLabel: string): THREE.Group {
   const station = new THREE.Group();
   station.name = `workstation_${deskItemLabel.replace(/\s+/g, '_')}`;
+  station.userData.isProceduralWorkstation = true;
   station.position.set(pos[0], pos[1], pos[2]);
 
   // 1. Desk Top
@@ -464,7 +465,12 @@ export function buildRoomMesh(room: DynamicProjectRoom3D): THREE.Group {
   trim.position.set(room.centerPos[0], -0.18, room.centerPos[2]);
   group.add(trim);
 
-  // 2. Full Architectural Office Walls (2.8m height with Wainscoting & Crown Trims)
+  // 2. Full Architectural Office Walls (wrapped in procedural shell group so Blender env GLBs can swap cleanly)
+  const shellGroup = new THREE.Group();
+  shellGroup.name = `procedural_shell_${room.roomId}`;
+  shellGroup.userData.isProceduralShell = true;
+  group.add(shellGroup);
+
   let wallTexture: THREE.Texture | null = null;
   if (spec.style === 'GAME_DEV_CYBERPUNK') {
     wallTexture = createAcousticSlatsWallTexture('#9333ea', '#09090b');
@@ -494,28 +500,28 @@ export function buildRoomMesh(room: DynamicProjectRoom3D): THREE.Group {
   const backWall = new THREE.Mesh(backWallGeo, wallMat);
   backWall.position.set(room.centerPos[0], wallHeight / 2, room.bounds.minZ);
   backWall.receiveShadow = true;
-  group.add(backWall);
+  shellGroup.add(backWall);
 
   // Back Wall Baseboard Trim (Bottom)
   const baseboardGeo = new THREE.BoxGeometry(w, 0.22, 0.35);
   const baseboardMat = new THREE.MeshLambertMaterial({ color: 0x18181b });
   const baseboard = new THREE.Mesh(baseboardGeo, baseboardMat);
   baseboard.position.set(room.centerPos[0], 0.11, room.bounds.minZ);
-  group.add(baseboard);
+  shellGroup.add(baseboard);
 
   // Back Wall Chair-Rail Trim (Moulding at 1.05m height)
   const chairRailGeo = new THREE.BoxGeometry(w, 0.1, 0.35);
   const chairRailMat = new THREE.MeshLambertMaterial({ color: spec.floorBorderColor });
   const chairRail = new THREE.Mesh(chairRailGeo, chairRailMat);
   chairRail.position.set(room.centerPos[0], 1.05, room.bounds.minZ);
-  group.add(chairRail);
+  shellGroup.add(chairRail);
 
   // Back Wall Crown Moulding (Top)
   const crownGeo = new THREE.BoxGeometry(w, 0.12, 0.36);
   const crownMat = new THREE.MeshLambertMaterial({ color: 0x18181b });
   const crown = new THREE.Mesh(crownGeo, crownMat);
   crown.position.set(room.centerPos[0], 2.74, room.bounds.minZ);
-  group.add(crown);
+  shellGroup.add(crown);
 
   // 2b. Outer Side Wall (Far edge opposite corridor)
   const sideX = room.wing === 'west' ? room.bounds.minX : room.bounds.maxX;
@@ -523,19 +529,19 @@ export function buildRoomMesh(room: DynamicProjectRoom3D): THREE.Group {
   const sideWall = new THREE.Mesh(sideWallGeo, wallMat);
   sideWall.position.set(sideX, wallHeight / 2, room.centerPos[2]);
   sideWall.receiveShadow = true;
-  group.add(sideWall);
+  shellGroup.add(sideWall);
 
   // Side Wall Baseboard Trim
   const sideBaseboardGeo = new THREE.BoxGeometry(0.35, 0.22, d);
   const sideBaseboard = new THREE.Mesh(sideBaseboardGeo, baseboardMat);
   sideBaseboard.position.set(sideX, 0.11, room.centerPos[2]);
-  group.add(sideBaseboard);
+  shellGroup.add(sideBaseboard);
 
   // Side Wall Chair-Rail Trim
   const sideChairRailGeo = new THREE.BoxGeometry(0.35, 0.1, d);
   const sideChairRail = new THREE.Mesh(sideChairRailGeo, chairRailMat);
   sideChairRail.position.set(sideX, 1.05, room.centerPos[2]);
-  group.add(sideChairRail);
+  shellGroup.add(sideChairRail);
 
   // 2c. Corridor Entry Wall with Center Doorway Opening (4.5m) and Glass Partitions
   const corridorX = room.wing === 'west' ? room.bounds.maxX : room.bounds.minX;
@@ -545,20 +551,20 @@ export function buildRoomMesh(room: DynamicProjectRoom3D): THREE.Group {
   const northWallGeo = new THREE.BoxGeometry(0.3, wallHeight, wallSegmentLength);
   const northWall = new THREE.Mesh(northWallGeo, wallMat);
   northWall.position.set(corridorX, wallHeight / 2, room.bounds.minZ + wallSegmentLength / 2);
-  group.add(northWall);
+  shellGroup.add(northWall);
 
   // South segment
   const southWallGeo = new THREE.BoxGeometry(0.3, wallHeight, wallSegmentLength);
   const southWall = new THREE.Mesh(southWallGeo, wallMat);
   southWall.position.set(corridorX, wallHeight / 2, room.bounds.maxZ - wallSegmentLength / 2);
-  group.add(southWall);
+  shellGroup.add(southWall);
 
   // Doorway Lintel Beam (above 2.2m door opening)
   const lintelGeo = new THREE.BoxGeometry(0.35, 0.6, 4.6);
   const lintelMat = new THREE.MeshLambertMaterial({ color: 0x27272a });
   const lintel = new THREE.Mesh(lintelGeo, lintelMat);
   lintel.position.set(corridorX, 2.5, room.centerPos[2]);
-  group.add(lintel);
+  shellGroup.add(lintel);
 
   // Doorway Side Posts (Casing Frame)
   const postGeo = new THREE.BoxGeometry(0.38, 2.2, 0.18);
@@ -567,8 +573,8 @@ export function buildRoomMesh(room: DynamicProjectRoom3D): THREE.Group {
   postNorth.position.set(corridorX, 1.1, room.centerPos[2] - 2.25);
   const postSouth = new THREE.Mesh(postGeo, postMat);
   postSouth.position.set(corridorX, 1.1, room.centerPos[2] + 2.25);
-  group.add(postNorth);
-  group.add(postSouth);
+  shellGroup.add(postNorth);
+  shellGroup.add(postSouth);
 
   // Modern Glass Partition Windows on North & South corridor walls
   const glassMat = new THREE.MeshLambertMaterial({
@@ -579,11 +585,11 @@ export function buildRoomMesh(room: DynamicProjectRoom3D): THREE.Group {
   const glassGeo = new THREE.BoxGeometry(0.08, 1.4, wallSegmentLength - 1.2);
   const glassNorth = new THREE.Mesh(glassGeo, glassMat);
   glassNorth.position.set(corridorX, 1.4, room.bounds.minZ + wallSegmentLength / 2);
-  group.add(glassNorth);
+  shellGroup.add(glassNorth);
 
   const glassSouth = new THREE.Mesh(glassGeo, glassMat);
   glassSouth.position.set(corridorX, 1.4, room.bounds.maxZ - wallSegmentLength / 2);
-  group.add(glassSouth);
+  shellGroup.add(glassSouth);
 
   // 2d. Front Wall with Studio Panoramic Windows & Architectural Baseboard/Crown (South edge: room.bounds.maxZ)
   // Lower solid wainscoting section (0.9m height)
@@ -591,25 +597,25 @@ export function buildRoomMesh(room: DynamicProjectRoom3D): THREE.Group {
   const frontLower = new THREE.Mesh(frontLowerGeo, wallMat);
   frontLower.position.set(room.centerPos[0], 0.45, room.bounds.maxZ);
   frontLower.receiveShadow = true;
-  group.add(frontLower);
+  shellGroup.add(frontLower);
 
   // Front Wall Baseboard Trim
   const frontBaseboardGeo = new THREE.BoxGeometry(w, 0.22, 0.35);
   const frontBaseboard = new THREE.Mesh(frontBaseboardGeo, baseboardMat);
   frontBaseboard.position.set(room.centerPos[0], 0.11, room.bounds.maxZ);
-  group.add(frontBaseboard);
+  shellGroup.add(frontBaseboard);
 
   // Front Wall Chair-Rail Sill Trim (at 0.9m height)
   const frontSillGeo = new THREE.BoxGeometry(w, 0.1, 0.35);
   const frontSill = new THREE.Mesh(frontSillGeo, chairRailMat);
   frontSill.position.set(room.centerPos[0], 0.9, room.bounds.maxZ);
-  group.add(frontSill);
+  shellGroup.add(frontSill);
 
   // Panoramic Studio Glass Windows (1.4m height from 0.95m to 2.35m)
   const frontGlassGeo = new THREE.BoxGeometry(w - 0.6, 1.4, 0.1);
   const frontGlass = new THREE.Mesh(frontGlassGeo, glassMat);
   frontGlass.position.set(room.centerPos[0], 1.65, room.bounds.maxZ);
-  group.add(frontGlass);
+  shellGroup.add(frontGlass);
 
   // Panoramic Window Architectural Mullions (Vertical dividing posts every 3.8m)
   const mullionGeo = new THREE.BoxGeometry(0.12, 1.4, 0.18);
@@ -617,7 +623,7 @@ export function buildRoomMesh(room: DynamicProjectRoom3D): THREE.Group {
   for (let mx = -w / 2 + 3.8; mx < w / 2 - 1.0; mx += 3.8) {
     const mullion = new THREE.Mesh(mullionGeo, mullionMat);
     mullion.position.set(room.centerPos[0] + mx, 1.65, room.bounds.maxZ);
-    group.add(mullion);
+    shellGroup.add(mullion);
   }
 
   // Upper Header Beam (0.45m height from 2.35m to 2.8m)
@@ -625,13 +631,13 @@ export function buildRoomMesh(room: DynamicProjectRoom3D): THREE.Group {
   const frontHeader = new THREE.Mesh(frontHeaderGeo, wallMat);
   frontHeader.position.set(room.centerPos[0], 2.575, room.bounds.maxZ);
   frontHeader.receiveShadow = true;
-  group.add(frontHeader);
+  shellGroup.add(frontHeader);
 
   // Front Crown Moulding
   const frontCrownGeo = new THREE.BoxGeometry(w, 0.12, 0.36);
   const frontCrown = new THREE.Mesh(frontCrownGeo, crownMat);
   frontCrown.position.set(room.centerPos[0], 2.74, room.bounds.maxZ);
-  group.add(frontCrown);
+  shellGroup.add(frontCrown);
 
   // 3. 3D Illuminated Room Signage Board (Displaying Project Name & Role)
   const signTex = createRoomSignageTexture({
@@ -693,8 +699,14 @@ export function buildSharedFacilitiesGroup(facilities: SharedFacility3D[]): THRE
     floor.position.set(fac.centerPos[0], -0.08, fac.centerPos[2]);
     group.add(floor);
 
-    // Collaboration Lounge: Modern Glass Partition Walls & Round Designer Rug
+    // Collaboration Lounge: Modern Glass Partition Walls & Round Designer Rug (tagged for Blender GLB swap)
     if (fac.facilityId === 'collaboration_plaza') {
+      const loungeShell = new THREE.Group();
+      loungeShell.name = 'procedural_facility_collaboration_plaza';
+      loungeShell.userData.isProceduralFacilityProp = true;
+      loungeShell.userData.facilityId = 'collaboration_plaza';
+      group.add(loungeShell);
+
       const glassMat = new THREE.MeshLambertMaterial({
         color: 0x93c5fd,
         transparent: true,
@@ -757,17 +769,17 @@ export function buildSharedFacilitiesGroup(facilities: SharedFacility3D[]): THRE
       };
 
       // 4 glass walls with wide archways (North, South, West, East)
-      group.add(buildPartition(false, -1)); // North
-      group.add(buildPartition(false, 1));  // South
-      group.add(buildPartition(true, -1));  // West
-      group.add(buildPartition(true, 1));   // East
+      loungeShell.add(buildPartition(false, -1)); // North
+      loungeShell.add(buildPartition(false, 1));  // South
+      loungeShell.add(buildPartition(true, -1));  // West
+      loungeShell.add(buildPartition(true, 1));   // East
 
       // Wine-Red Circular Designer Rug
       const rugMat = new THREE.MeshLambertMaterial({ color: 0x881337 });
       const rugGeo = new THREE.CylinderGeometry(3.6, 3.6, 0.04, 24);
       const rug = new THREE.Mesh(rugGeo, rugMat);
       rug.position.set(fac.centerPos[0], 0.02, fac.centerPos[2]);
-      group.add(rug);
+      loungeShell.add(rug);
     }
 
     // Pantry Props & Full Architectural Enclosure Walls
@@ -827,15 +839,19 @@ export function buildSharedFacilitiesGroup(facilities: SharedFacility3D[]): THRE
       eastWall.position.set(fac.bounds.maxX, wallH / 2, fac.centerPos[2]);
       group.add(eastWall);
 
-      // Counter & Coffee Machine
+      // Counter & Coffee Machine (tagged so Blender env_pantry_bar swaps cleanly without overlap)
       const counterMat = new THREE.MeshLambertMaterial({ color: 0x3f3f46 });
       const counter = new THREE.Mesh(new THREE.BoxGeometry(5.0, 1.1, 1.2), counterMat);
       counter.position.set(0, 0.55, fac.centerPos[2] + 2);
+      counter.userData.isProceduralFacilityProp = true;
+      counter.userData.facilityId = 'pantry_coffee_bar';
       group.add(counter);
 
       const machineMat = new THREE.MeshLambertMaterial({ color: STUDIO_PALETTE.coffeeMaker });
       const machine = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.7), machineMat);
       machine.position.set(0, 1.5, fac.centerPos[2] + 2);
+      machine.userData.isProceduralFacilityProp = true;
+      machine.userData.facilityId = 'pantry_coffee_bar';
       group.add(machine);
     }
 
@@ -878,13 +894,17 @@ export function buildSharedFacilitiesGroup(facilities: SharedFacility3D[]): THRE
       eastWall.position.set(fac.bounds.maxX, wallH / 2, fac.centerPos[2]);
       group.add(eastWall);
 
-      // Front Desk & Counter
+      // Front Desk & Counter (tagged so Blender env_reception_desk swaps cleanly without overlap)
       const deskMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
       const deskTopMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
       const desk = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.15, 1.2), deskMat);
       desk.position.set(0, 0.58, fac.centerPos[2] - 1);
+      desk.userData.isProceduralFacilityProp = true;
+      desk.userData.facilityId = 'reception';
       const deskTop = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.1, 1.35), deskTopMat);
       deskTop.position.set(0, 1.2, fac.centerPos[2] - 1);
+      deskTop.userData.isProceduralFacilityProp = true;
+      deskTop.userData.facilityId = 'reception';
       group.add(desk);
       group.add(deskTop);
 

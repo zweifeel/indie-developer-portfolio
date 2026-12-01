@@ -43,7 +43,7 @@ export const developerProfile: DeveloperProfile = {
   photoUrl: '/assets/branding/alaric-photo.jpg',
   publicEmail: 'yuuclay@gmail.com',
   englishLevel: 'Indonesian (Native) • English B2 Upper-Intermediate (British Council CEFR)',
-  bio: 'Profesional teknologi dengan pengalaman lebih dari 7 tahun di bidang troubleshooting hardware/software PC & laptop, jaringan komputer, dan sistem CCTV Hikvision (sejak 2018). Di balik SleepyKoala Studio, saya membangun game Roblox 3D (Clear The Desert & Lavaland Escape Obby), aplikasi Android UMKM/keuangan (Mobile Kasir, DompetNalar, FinSmart), serta sistem otomasi Python dan orkestrasi AI multi-agen dengan prinsip Data-First, Headless Logic, dan UI-Last.',
+  bio: 'Profesional teknologi dengan pengalaman lebih dari 7 tahun di bidang troubleshooting hardware/software PC & laptop, jaringan komputer, dan sistem CCTV Hikvision (sejak 2018). Di balik SleepyKoala Studio, saya membangun game Roblox 3D (Clear The Desert & Lavaland Escape Obby), aplikasi Android UMKM/keuangan (Mobile Kasir, DompetNalar), serta sistem otomasi Python dan orkestrasi AI multi-agen dengan prinsip Data-First, Headless Logic, dan UI-Last.',
   contactNote:
     'Untuk kerja sama teknis, peluang kerja remote/on-site, atau masukan proyek, silakan hubungi melalui email publik atau formulir Feedback proyek.',
   philosophy: [
@@ -143,7 +143,7 @@ export const developerProfileEn: DeveloperProfile = {
   photoUrl: '/assets/branding/alaric-photo.jpg',
   publicEmail: 'yuuclay@gmail.com',
   englishLevel: 'Indonesian (Native) • English B2 Upper-Intermediate (British Council CEFR)',
-  bio: 'Technology practitioner with 7+ years of hands-on PC/laptop hardware & OS diagnostics, networking, and Hikvision CCTV deployment (since 2018). Behind SleepyKoala Studio, I build 3D Roblox games (Clear The Desert & Lavaland Escape Obby), SME Android/finance apps (Mobile Kasir, DompetNalar, FinSmart), Python automation tooling, and multi-agent AI workflows engineered with Data-First, Headless Logic, and UI-Last discipline.',
+  bio: 'Technology practitioner with 7+ years of hands-on PC/laptop hardware & OS diagnostics, networking, and Hikvision CCTV deployment (since 2018). Behind SleepyKoala Studio, I build 3D Roblox games (Clear The Desert & Lavaland Escape Obby), SME Android/finance apps (Mobile Kasir, DompetNalar), Python automation tooling, and multi-agent AI workflows engineered with Data-First, Headless Logic, and UI-Last discipline.',
   contactNote:
     'Open to technical collaboration, remote or on-site IT Support / QA / Junior Dev roles, or app testing inquiries via public email or the Feedback portal.',
   philosophy: [

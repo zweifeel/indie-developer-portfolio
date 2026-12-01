@@ -108,14 +108,25 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         )}
       </div>
 
-      <div className="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between">
-        <span className="text-xs text-[var(--text-metadata)]">
-          {project.lastUpdated
-            ? `Update: ${new Date(project.lastUpdated).toLocaleDateString(lang === 'en' ? 'en-US' : 'id-ID', { month: 'short', year: 'numeric' })}`
-            : lang === 'en'
-              ? 'Active Phase'
-              : 'Fase Aktif'}
-        </span>
+      <div className="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2 flex-wrap">
+        {project.playStoreUrl ? (
+          <a
+            href={project.playStoreUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-text)] hover:underline underline-offset-4 py-1"
+          >
+            <span>Google Play</span>
+          </a>
+        ) : (
+          <span className="text-xs text-[var(--text-metadata)]">
+            {project.lastUpdated
+              ? `Update: ${new Date(project.lastUpdated).toLocaleDateString(lang === 'en' ? 'en-US' : 'id-ID', { month: 'short', year: 'numeric' })}`
+              : lang === 'en'
+                ? 'Active Phase'
+                : 'Fase Aktif'}
+          </span>
+        )}
         <Link
           to={`/projects/${project.slug}`}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-heading-primary)] hover:text-[var(--accent-text)] transition-colors min-h-[44px] py-2 px-1"

@@ -147,7 +147,8 @@ export function cloneModelHierarchy(source: THREE.Group, attire?: HumanAttire3D)
   clone.traverse((child) => {
     if ((child as THREE.Mesh).isMesh) {
       const mesh = child as THREE.Mesh;
-      mesh.castShadow = true;
+      const mat = mesh.material as THREE.MeshStandardMaterial | undefined;
+      mesh.castShadow = !(mat && (mat.transparent || (mat.name || '').toLowerCase().includes('glass')));
       mesh.receiveShadow = true;
       mesh.frustumCulled = false;
 
@@ -420,7 +421,7 @@ const blenderPropCache = new Map<string, THREE.Group>();
  * Load custom Blender 5.2.2 LTS studio props (.glb) for the 3D Campus
  */
 export async function loadBlenderStudioProp(
-  propName: 'studio_showcase_kiosk' | 'studio_planter' | 'office_desk_setup' | 'office_lounge_sofa'
+  propName: 'studio_showcase_kiosk' | 'studio_planter' | 'office_desk_setup' | 'office_lounge_sofa' | 'env_room_west' | 'env_room_east' | 'env_lounge_pavilion' | 'env_reception_desk' | 'env_pantry_bar'
 ): Promise<THREE.Group> {
   if (blenderPropCache.has(propName)) {
     return cloneModelHierarchy(blenderPropCache.get(propName)!);
@@ -464,10 +465,15 @@ export async function loadBlenderStudioProp(
 
 
 const blenderWorkerCache = new Map<'male' | 'female', THREE.Group>();
+const blenderWorkerAnimCache = new Map<'male' | 'female', THREE.AnimationClip[]>();
+
+export function getBlenderWorkerAnimations(variant: 'male' | 'female'): THREE.AnimationClip[] {
+  return blenderWorkerAnimCache.get(variant) || [];
+}
 
 /**
- * Load original stylized modern office worker (.glb) crafted in Blender 5.2.2 LTS
- * and apply per-crew office attire tinting (shirt, hair, pants, skin).
+ * Load original rigged & animated stylized office worker (.glb) crafted in Blender 5.2.2 LTS
+ * using SkeletonUtils.clone (preserving SkinnedMesh bone bindings) and per-crew office attire tinting.
  */
 export async function loadBlenderOfficeWorker(
   attire: HumanAttire3D,
@@ -486,10 +492,14 @@ export async function loadBlenderOfficeWorker(
           (gltf) => {
             const root = gltf.scene;
             root.name = `blender_office_worker_${variant}`;
+            if (gltf.animations && gltf.animations.length > 0) {
+              blenderWorkerAnimCache.set(variant, gltf.animations);
+            }
             root.traverse((child) => {
               if ((child as THREE.Mesh).isMesh) {
                 child.castShadow = true;
                 child.receiveShadow = true;
+                child.frustumCulled = false;
               }
             });
             blenderWorkerCache.set(variant, root);
@@ -510,24 +520,43 @@ export async function loadBlenderOfficeWorker(
     }
   }
 
-  const clone = master.clone(true);
+  let clone: THREE.Group;
+  try {
+    clone = SkeletonUtils.clone(master) as THREE.Group;
+  } catch {
+    clone = master.clone(true);
+  }
+
+  const applyAttireColor = (mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
+    const clonedMat = mat.clone();
+    const matName = clonedMat.name || '';
+    if (matName.includes('WorkerShirt')) {
+      clonedMat.color = new THREE.Color(attire.topColor || '#2563eb');
+    } else if (matName.includes('WorkerHair')) {
+      clonedMat.color = new THREE.Color(attire.hairColor || '#1f1a17');
+    } else if (matName.includes('WorkerPants')) {
+      clonedMat.color = new THREE.Color(attire.pantsColor || '#1e293b');
+    } else if (matName.includes('WorkerSkin')) {
+      clonedMat.color = new THREE.Color(attire.skinTone || '#e0ac69');
+    } else if (matName.includes('WorkerAccent')) {
+      clonedMat.color = new THREE.Color(attire.accentColor || '#f8fafc');
+    } else if (matName.includes('WorkerShoes')) {
+      clonedMat.color = new THREE.Color(attire.shoesColor || '#f1f5f9');
+    }
+    return clonedMat;
+  };
+
   clone.traverse((child) => {
     const mesh = child as THREE.Mesh;
     if (!mesh.isMesh || !mesh.material) return;
-    const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
-    const matName = mat.name || '';
-    if (matName.includes('WorkerShirt')) {
-      mat.color = new THREE.Color(attire.topColor || '#d97757');
-    } else if (matName.includes('WorkerHair')) {
-      mat.color = new THREE.Color(attire.hairColor || '#1f1a17');
-    } else if (matName.includes('WorkerPants')) {
-      mat.color = new THREE.Color(attire.pantsColor || '#1e293b');
-    } else if (matName.includes('WorkerSkin')) {
-      mat.color = new THREE.Color(attire.skinTone || '#e0ac69');
-    } else if (matName.includes('WorkerAccent')) {
-      mat.color = new THREE.Color(attire.accentColor || '#6b9e78');
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    if (Array.isArray(mesh.material)) {
+      mesh.material = mesh.material.map((m) => applyAttireColor(m as THREE.MeshStandardMaterial));
+    } else {
+      mesh.material = applyAttireColor(mesh.material as THREE.MeshStandardMaterial);
     }
-    mesh.material = mat;
   });
   return clone;
 }

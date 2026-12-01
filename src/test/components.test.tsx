@@ -79,7 +79,7 @@ describe('UI Component Unit Tests with Official Projects', () => {
     expect(screen.getByText('Format alamat email tidak valid')).toBeInTheDocument();
   });
 
-  it('renders DompetNalar detail without Play Store button and with Siap Rilis badge', () => {
+  it('renders DompetNalar detail with live Play Store button and Siap Rilis badge', () => {
     render(
       <MemoryRouter initialEntries={['/projects/dompetnalar']}>
         <Routes>
@@ -89,8 +89,16 @@ describe('UI Component Unit Tests with Official Projects', () => {
     );
 
     expect(screen.getByRole('heading', { level: 1, name: /DompetNalar/i })).toBeInTheDocument();
-    // Play Store download button must NOT be rendered because URL is empty
-    expect(screen.queryByRole('link', { name: /unduh di google play/i })).not.toBeInTheDocument();
+    // Play Store download button must be rendered with live Play Store URL
+    const playLinks = screen.getAllByRole('link', { name: /unduh di google play/i });
+    expect(playLinks.length).toBeGreaterThanOrEqual(1);
+    expect(
+      playLinks.some(
+        (el) =>
+          el.getAttribute('href') ===
+          'https://play.google.com/store/apps/details?id=com.aistudio.finsmart.kptxvw'
+      )
+    ).toBe(true);
     // Must display Siap Rilis
     expect(screen.getAllByText(/Siap Rilis/i).length).toBeGreaterThan(0);
   });

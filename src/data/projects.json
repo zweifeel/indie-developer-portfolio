@@ -5,21 +5,21 @@
     "name": "DompetNalar",
     "category": "APPLICATION",
     "status": "READY_FOR_RELEASE",
-    "shortDescription": "Closed testing telah selesai dan aplikasi siap dirilis ke Google Play Store.",
-    "fullDescription": "Closed testing telah selesai dan aplikasi siap dirilis ke Google Play Store.",
+    "shortDescription": "Aplikasi pengelola keuangan & pelunasan utang offline-first yang telah tersedia di Google Play Store.",
+    "fullDescription": "DompetNalar adalah aplikasi Android pengelola anggaran, pencatatan transaksi multi-akun, dan simulasi pelunasan utang berbasis offline-first yang kini telah resmi tersedia di Google Play Store.",
     "icon": "/assets/projects/dompetnalar/icon.png",
     "screenshots": [
-      "/assets/projects/finsmart/cover.png",
-      "/assets/projects/finsmart/planner.png"
+      "/assets/projects/dompetnalar/cover.png",
+      "/assets/projects/dompetnalar/planner.png"
     ],
-    "version": "",
-    "lastUpdated": "",
-    "playStoreUrl": "",
+    "version": "1.0.17",
+    "lastUpdated": "2026-11-13",
+    "playStoreUrl": "https://play.google.com/store/apps/details?id=com.aistudio.finsmart.kptxvw",
     "testingUrl": "",
     "registrationOpen": false,
     "testerRequirementDays": 14,
     "featured": true,
-    "tags": ["Aplikasi", "Siap Rilis"]
+    "tags": ["Aplikasi", "Google Play", "Keuangan"]
   },
   {
     "id": "idle-master",
