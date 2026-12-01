@@ -11,6 +11,8 @@ import {
   Info,
 } from 'lucide-react';
 import { useProjects } from '../services/projectService';
+import { localizeProject } from '../data/projectLocalization';
+import { SakugaButton } from '../components/SakugaButton';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useLanguage } from '../context/LanguageContext';
 import type { ReportType, FeedbackFormValues } from '../types/project';
@@ -19,7 +21,8 @@ export const FeedbackPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { lang, locale } = useLanguage();
   const { projects: allProjects } = useProjects();
-  const project = allProjects.find((p) => p.slug.toLowerCase() === slug?.toLowerCase());
+  const rawProject = allProjects.find((p) => p.slug.toLowerCase() === slug?.toLowerCase());
+  const project = rawProject ? localizeProject(rawProject, lang) : undefined;
 
   usePageMeta({
     title: project
@@ -384,9 +387,11 @@ export const FeedbackPage: React.FC = () => {
           <p className="text-sm text-[var(--text-body)] max-w-lg mx-auto leading-relaxed">
             {locale.feedback.successDesc}
           </p>
-          <div className="pt-4 flex justify-center gap-3">
-            <button
+          <div className="pt-4 flex flex-wrap justify-center gap-3">
+            <SakugaButton
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 setIsSubmitted(false);
                 setFormData({
@@ -394,16 +399,16 @@ export const FeedbackPage: React.FC = () => {
                   description: '',
                 });
               }}
-              className="px-5 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-card-hover)] text-[var(--text-body)] text-xs font-semibold transition-colors cursor-pointer"
             >
               {locale.feedback.sendAnotherBtn}
-            </button>
-            <Link
+            </SakugaButton>
+            <SakugaButton
               to={`/projects/${project.slug}`}
-              className="px-5 py-2.5 rounded-xl bg-[var(--text-heading-primary)] text-[var(--bg-main)] hover:opacity-90 text-xs font-semibold transition-opacity"
+              variant="primary"
+              size="sm"
             >
               {locale.feedback.backToDetail} {project.name}
-            </Link>
+            </SakugaButton>
           </div>
         </div>
       )}

@@ -3,9 +3,11 @@ import { useSearchParams } from 'react-router-dom';
 import { Search, Filter, Layers, XCircle, AlertTriangle, ExternalLink, FolderGit2 } from 'lucide-react';
 import { useProjects } from '../services/projectService';
 import { ProjectCard } from '../components/ProjectCard';
+import { SakugaButton } from '../components/SakugaButton';
 import { useLanguage } from '../context/LanguageContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { getLocalizedWorkspaceCatalog, type WorkspaceDomain } from '../data/workspaceCatalog';
+import { localizeProjects } from '../data/projectLocalization';
 import type { ProjectCategory, ProjectStatus } from '../types/project';
 
 type CategoryFilter = ProjectCategory | WorkspaceDomain | 'ALL';
@@ -13,7 +15,6 @@ type StatusFilter = ProjectStatus | 'ALL';
 
 export const ProjectsPage: React.FC = () => {
   const { lang, locale } = useLanguage();
-  const id = locale;
   const workspaceProjects = useMemo(() => getLocalizedWorkspaceCatalog(lang), [lang]);
   usePageMeta({
     title: locale.meta.projectsTitle,
@@ -21,7 +22,8 @@ export const ProjectsPage: React.FC = () => {
     canonicalPath: '/projects',
   });
 
-  const { projects: allProjects, isUnavailable, refresh } = useProjects();
+  const { projects: rawAllProjects, isUnavailable, refresh } = useProjects();
+  const allProjects = useMemo(() => localizeProjects(rawAllProjects, lang), [rawAllProjects, lang]);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const categoryParam = (searchParams.get('category') as CategoryFilter) || 'ALL';
@@ -137,7 +139,7 @@ export const ProjectsPage: React.FC = () => {
     { key: 'ALL', label: locale.filters.statusAll },
     { key: 'READY_FOR_RELEASE', label: locale.filters.statusReadyForRelease },
     { key: 'RELEASED', label: locale.filters.statusReleased },
-    { key: 'PRE_REGISTRATION', label: id.filters.statusPreRegistration },
+    { key: 'PRE_REGISTRATION', label: locale.filters.statusPreRegistration },
     { key: 'CLOSED_TESTING', label: locale.filters.statusClosedTesting },
     { key: 'INTERNAL_TESTING', label: locale.filters.statusInternalTesting },
     { key: 'WORK_IN_PROGRESS', label: locale.filters.statusWip },
@@ -152,7 +154,11 @@ export const ProjectsPage: React.FC = () => {
       <div>
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] text-xs font-mono text-[var(--accent-text)] mb-3">
           <Layers className="w-3.5 h-3.5" />
-          <span>Google Play &amp; Platform Studio Directory</span>
+          <span>
+            {lang === 'en'
+              ? 'Google Play & Studio Project Directory'
+              : 'Direktori Proyek Google Play & Studio'}
+          </span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-bold text-[var(--text-heading-primary)] tracking-tight">
           {locale.projectsPage.title}
@@ -251,17 +257,22 @@ export const ProjectsPage: React.FC = () => {
       {isUnavailable ? (
         <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] py-16 px-6 text-center">
           <AlertTriangle className="w-10 h-10 mx-auto text-[var(--accent-text)] mb-3" />
-          <h2 className="text-lg font-bold text-[var(--text-heading-primary)] mb-1">Layanan Katalog Sementara Tidak Tersedia</h2>
+          <h2 className="text-lg font-bold text-[var(--text-heading-primary)] mb-1">
+            {lang === 'en' ? 'Catalog Service Temporarily Unavailable' : 'Layanan Katalog Sementara Tidak Tersedia'}
+          </h2>
           <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto mb-6">
-            Gagal memuat katalog proyek karena kendala koneksi ke server backend. Silakan periksa koneksi Anda atau coba beberapa saat lagi.
+            {lang === 'en'
+              ? 'Failed to load the project catalog due to a backend connection issue. Please check your connection or try again shortly.'
+              : 'Gagal memuat katalog proyek karena kendala koneksi ke server backend. Silakan periksa koneksi Anda atau coba beberapa saat lagi.'}
           </p>
-          <button
+          <SakugaButton
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => refresh()}
-            className="px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold transition-colors cursor-pointer"
           >
-            Coba Lagi
-          </button>
+            {lang === 'en' ? 'Try Again' : 'Coba Lagi'}
+          </SakugaButton>
         </div>
       ) : filteredProjects.length > 0 || filteredWorkspaceProjects.length > 0 ? (
         <div className="space-y-12">
@@ -348,15 +359,15 @@ export const ProjectsPage: React.FC = () => {
 
                     {item.externalUrl && (
                       <div className="pt-3 border-t border-[var(--border-subtle)]">
-                        <a
+                        <SakugaButton
                           href={item.externalUrl}
                           target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-text)] hover:underline underline-offset-4"
+                          variant="secondary"
+                          size="xs"
                         >
                           <span>{lang === 'en' ? 'Open Public Link' : 'Buka Tautan Publik'}</span>
                           <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
+                        </SakugaButton>
                       </div>
                     )}
                   </article>
@@ -368,9 +379,13 @@ export const ProjectsPage: React.FC = () => {
       ) : allProjects.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[var(--border-default)] bg-[var(--bg-card)] py-16 px-6 text-center">
           <Layers className="w-10 h-10 mx-auto text-[var(--text-metadata)] mb-3" />
-          <h2 className="text-lg font-bold text-[var(--text-heading-primary)] mb-1">Belum Ada Proyek Publik</h2>
+          <h2 className="text-lg font-bold text-[var(--text-heading-primary)] mb-1">
+            {lang === 'en' ? 'No Public Projects Yet' : 'Belum Ada Proyek Publik'}
+          </h2>
           <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto">
-            Saat ini belum ada proyek yang dipublikasikan ke katalog.
+            {lang === 'en'
+              ? 'No projects have been published to the catalog yet.'
+              : 'Saat ini belum ada proyek yang dipublikasikan ke katalog.'}
           </p>
         </div>
       ) : (
@@ -380,13 +395,14 @@ export const ProjectsPage: React.FC = () => {
           <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto mb-6">
             {locale.projectsPage.emptyDesc}
           </p>
-          <button
+          <SakugaButton
             type="button"
+            variant="primary"
+            size="sm"
             onClick={clearAllFilters}
-            className="px-4 py-2 rounded-xl bg-[var(--text-heading-primary)] text-[var(--bg-main)] hover:opacity-90 text-xs font-semibold transition-opacity cursor-pointer"
           >
             {locale.projectsPage.resetFilter}
-          </button>
+          </SakugaButton>
         </div>
       )}
     </div>

@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Gamepad2,
@@ -26,6 +25,7 @@ import { getLocalizedShowcaseCatalog } from '../data/showcaseCatalog';
 import { getLocalizedWorkspaceCatalog, buildFullCampusProjects } from '../data/workspaceCatalog';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useSiteSettings } from '../services/cmsSettingsService';
+import { localizeProjects } from '../data/projectLocalization';
 import type { Project } from '../types/project';
 import { VirtualOfficeHub } from '../components/virtual-office/VirtualOfficeHub';
 import { provisionVirtualHQ } from '../data/virtualOfficePresets';
@@ -42,7 +42,8 @@ export const HomePage: React.FC = () => {
     canonicalPath: '/',
   });
 
-  const { projects: allProjects, isUnavailable, refresh } = useProjects();
+  const { projects: rawAllProjects, isUnavailable, refresh } = useProjects();
+  const allProjects = useMemo(() => localizeProjects(rawAllProjects, lang), [rawAllProjects, lang]);
   const { settings } = useSiteSettings();
   const readyProjects = allProjects.filter((p) => p.status === 'READY_FOR_RELEASE');
   const closedTestingProjects = allProjects.filter((p) => p.status === 'CLOSED_TESTING');
@@ -143,14 +144,14 @@ export const HomePage: React.FC = () => {
               </SakugaButton>
 
               {mobileKasir && (
-                <button
+                <SakugaButton
                   type="button"
+                  variant="secondary"
                   onClick={() => setSelectedTestingProject(mobileKasir)}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] text-[var(--text-heading-primary)] border border-[var(--border-default)] hover:border-[var(--accent)] font-semibold text-sm transition-all cursor-pointer"
                 >
                   <Radio className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                   <span>{lang === 'en' ? `Join ${mobileKasir.name} Tester` : `Daftar Tester ${mobileKasir.name}`}</span>
-                </button>
+                </SakugaButton>
               )}
             </div>
           </div>
@@ -158,7 +159,10 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* DYNAMIC STATISTICS — Clean Monochrome Grid */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Statistik Proyek">
+      <section
+        className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+        aria-label={lang === 'en' ? 'Project Statistics' : 'Statistik Proyek'}
+      >
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
           {/* Total Projects */}
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
@@ -260,12 +264,15 @@ export const HomePage: React.FC = () => {
                 </span>
               </div>
             </div>
-            <button
+            <SakugaButton
+              type="button"
+              variant="secondary"
+              size="sm"
               onClick={() => refresh()}
-              className="px-4 py-2 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-card-hover)] text-[var(--text-heading-primary)] border border-[var(--border-default)] text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+              className="shrink-0"
             >
               {lang === 'en' ? 'Try Again' : 'Coba Lagi'}
-            </button>
+            </SakugaButton>
           </div>
         </section>
       )}
@@ -304,23 +311,22 @@ export const HomePage: React.FC = () => {
 
               <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
                 {dompetNalar.playStoreUrl && (
-                  <a
+                  <SakugaButton
                     href={dompetNalar.playStoreUrl}
                     target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-sm transition-colors"
+                    variant="primary"
                   >
                     <span>{locale.projectDetail.playStoreAction}</span>
                     <ArrowRight className="w-4 h-4" />
-                  </a>
+                  </SakugaButton>
                 )}
-                <Link
+                <SakugaButton
                   to={`/projects/${dompetNalar.slug}`}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-card-hover)] text-[var(--text-heading-primary)] font-semibold text-sm transition-colors"
+                  variant="secondary"
                 >
                   <span>{lang === 'en' ? `${dompetNalar.name} Details` : `Detail ${dompetNalar.name}`}</span>
                   <ArrowRight className="w-4 h-4 text-[var(--accent-text)]" />
-                </Link>
+                </SakugaButton>
               </div>
             </div>
           </div>
@@ -360,20 +366,21 @@ export const HomePage: React.FC = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
-                <button
+                <SakugaButton
                   type="button"
+                  variant="primary"
                   onClick={() => setSelectedTestingProject(mobileKasir)}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-sm transition-colors cursor-pointer"
                 >
                   <Radio className="w-4 h-4" />
                   <span>{lang === 'en' ? `Join ${mobileKasir.name} Tester` : `Daftar Penguji ${mobileKasir.name}`}</span>
-                </button>
-                <Link
+                </SakugaButton>
+                <SakugaButton
                   to={`/projects/${mobileKasir.slug}`}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-card-hover)] text-[var(--text-body)] text-xs font-medium transition-colors"
+                  variant="secondary"
+                  size="sm"
                 >
                   <span>{lang === 'en' ? 'View 14-Day Guidelines' : 'Lihat Ketentuan 14 Hari'}</span>
-                </Link>
+                </SakugaButton>
               </div>
             </div>
           </div>
@@ -388,7 +395,11 @@ export const HomePage: React.FC = () => {
               <div className="max-w-2xl space-y-3">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-mono text-[var(--text-secondary)]">
                   <Briefcase className="w-3.5 h-3.5 text-[var(--accent-text)]" />
-                  <span>Universal Work &amp; Reporting Platform</span>
+                  <span>
+                    {lang === 'en'
+                      ? 'Universal Work & Reporting Platform'
+                      : 'Platform Kerja & Pelaporan Universal'}
+                  </span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text-heading-primary)] tracking-tight">
                   {worklume.name} — {worklume.tagline}
@@ -397,25 +408,25 @@ export const HomePage: React.FC = () => {
                   {worklume.shortDescription}{' '}
                   {lang === 'en'
                     ? 'Designed for personal productivity up to multi-organization operations with local-first data management.'
-                    : 'Dirancang untuk produktivitas mandiri hingga operasional multi-organisasi dengan kapabilitas local-first data management.'}
+                    : 'Dirancang untuk produktivitas mandiri hingga operasional multi-organisasi dengan manajemen data local-first.'}
                 </p>
 
                 <div className="flex flex-wrap gap-2 pt-1 text-xs text-[var(--text-secondary)]">
-                  <span>• Universal Reporting</span>
-                  <span>• Customizable Templates</span>
-                  <span>• Organizational Workspaces</span>
-                  <span>• Local-First Data</span>
+                  <span>{lang === 'en' ? '• Universal Reporting' : '• Pelaporan Universal'}</span>
+                  <span>{lang === 'en' ? '• Customizable Templates' : '• Template Fleksibel'}</span>
+                  <span>{lang === 'en' ? '• Organizational Workspaces' : '• Workspace Organisasi'}</span>
+                  <span>{lang === 'en' ? '• Local-First Data' : '• Data Local-First'}</span>
                 </div>
               </div>
 
               <div className="shrink-0">
-                <Link
+                <SakugaButton
                   to={`/projects/${worklume.slug}`}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--accent)] text-[var(--text-heading-primary)] text-sm font-semibold transition-colors"
+                  variant="secondary"
                 >
-                  <span>{lang === 'en' ? 'Details & Core Capabilities' : 'Detail & Core Capabilities'}</span>
+                  <span>{lang === 'en' ? 'Details & Core Capabilities' : 'Detail & Kapabilitas Inti'}</span>
                   <ArrowRight className="w-4 h-4 text-[var(--accent-text)]" />
-                </Link>
+                </SakugaButton>
               </div>
             </div>
           </div>
@@ -431,13 +442,15 @@ export const HomePage: React.FC = () => {
             </h2>
             <p className="text-sm text-[var(--text-secondary)]">{locale.sections.developmentSub}</p>
           </div>
-          <Link
+          <SakugaButton
             to="/projects"
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-text)] hover:text-[var(--text-heading-primary)] transition-colors underline decoration-[var(--accent-border)] underline-offset-4"
+            variant="secondary"
+            size="sm"
+            className="hidden sm:inline-flex"
           >
             <span>{locale.sections.viewAllProjects}</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          </SakugaButton>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -462,13 +475,14 @@ export const HomePage: React.FC = () => {
                 : `Menampilkan ${allProjects.length} proyek inti Google Play di bawah. Jelajahi seluruh ${allProjects.length + workspaceProjects.length} proyek nyata studio & workspace di katalog.`}
             </p>
           </div>
-          <Link
+          <SakugaButton
             to="/projects"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-text)] hover:text-[var(--text-heading-primary)] transition-colors underline decoration-[var(--accent-border)] underline-offset-4"
+            variant="secondary"
+            size="sm"
           >
             <span>{lang === 'en' ? 'Open Project Catalog' : 'Buka Katalog Proyek'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          </SakugaButton>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -479,7 +493,10 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* RELEASED ROBLOX GAMES & BLENDER 3D SHOWCASE */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6" aria-label="Game Roblox Rilis & Galeri Karya">
+      <section
+        className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6"
+        aria-label={lang === 'en' ? 'Released Roblox Games & Showcase' : 'Game Roblox Rilis & Galeri Karya'}
+      >
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-heading-primary)] tracking-tight mb-1.5">
             {lang === 'en' ? locale.sections.releasedGamesTitle : 'Game Roblox Rilis Publik'}
@@ -575,7 +592,10 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* STUDIO SCREENSHOT GALLERY */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Galeri Screenshot Proyek">
+      <section
+        className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+        aria-label={lang === 'en' ? 'Project Screenshot Gallery' : 'Galeri Screenshot Proyek'}
+      >
         <div className="mb-6">
           <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-heading-primary)] tracking-tight mb-1.5">
             {lang === 'en' ? locale.sections.screenshotsTitle : 'Galeri Proyek & Purwarupa Nyata'}
@@ -610,7 +630,10 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* YOUTUBE & CONTENT LAB */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Channel YouTube Studio">
+      <section
+        className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+        aria-label={lang === 'en' ? 'Studio YouTube Channels' : 'Channel YouTube Studio'}
+      >
         <div className="mb-6">
           <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-heading-primary)] tracking-tight mb-1.5">
             {lang === 'en' ? locale.sections.youtubeTitle : 'YouTube & Content Lab'}
@@ -625,20 +648,45 @@ export const HomePage: React.FC = () => {
           {youtubeChannels.map((ch) => (
             <div
               key={ch.id}
-              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 flex flex-col justify-between gap-5 hover:border-[var(--border-highlight)] transition-all"
+              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] overflow-hidden flex flex-col justify-between hover:border-[var(--border-highlight)] transition-all"
             >
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-mono border bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent-border)]">
-                    {ch.handle}
-                  </span>
-                  <span className="text-xs font-mono text-[var(--text-metadata)]">YouTube Channel</span>
-                </div>
-                <h3 className="text-xl font-bold text-[var(--text-heading-primary)]">{ch.name}</h3>
-                <p className="text-xs font-medium text-[var(--text-secondary)]">{ch.focus}</p>
-                <p className="text-sm text-[var(--text-body)] leading-relaxed">{ch.description}</p>
-              </div>
               <div>
+                <div className="relative aspect-[21/8] w-full bg-[var(--bg-surface)] overflow-hidden border-b border-[var(--border-subtle)]">
+                  <img
+                    src={ch.bannerImage}
+                    alt={`${ch.name} YouTube banner`}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--bg-card)]/80 via-transparent to-transparent" />
+                </div>
+
+                <div className="p-6 space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        src={ch.logoImage}
+                        alt={`${ch.name} logo`}
+                        className="w-12 h-12 rounded-full object-cover border-2 border-[var(--border-default)] bg-[var(--bg-surface)] shrink-0 shadow-xs"
+                      />
+                      <div className="min-w-0">
+                        <h3 className="text-lg sm:text-xl font-bold text-[var(--text-heading-primary)] truncate">
+                          {ch.name}
+                        </h3>
+                        <span className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 text-[11px] font-mono border bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent-border)]">
+                          {ch.handle}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-mono text-[var(--text-metadata)] shrink-0">
+                      YouTube
+                    </span>
+                  </div>
+                  <p className="text-xs font-medium text-[var(--text-secondary)]">{ch.focus}</p>
+                  <p className="text-sm text-[var(--text-body)] leading-relaxed">{ch.description}</p>
+                </div>
+              </div>
+
+              <div className="px-6 pb-6 pt-1">
                 <SakugaButton href={ch.url} target="_blank" variant="secondary">
                   <span>{lang === 'en' ? `Visit ${ch.handle}` : `Kunjungi ${ch.handle}`}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -674,20 +722,14 @@ export const HomePage: React.FC = () => {
                 ))}
               </div>
 
-              <div className="pt-3 flex items-center gap-4">
-                <Link
-                  to="/about"
-                  className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--accent-text)] hover:text-[var(--text-heading-primary)] transition-colors underline decoration-[var(--accent-border)] underline-offset-4"
-                >
+              <div className="pt-3 flex flex-wrap items-center gap-3">
+                <SakugaButton to="/about" variant="secondary" size="sm">
                   <span>{locale.sections.readMoreAbout}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-                <Link
-                  to="/projects"
-                  className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] transition-colors"
-                >
+                </SakugaButton>
+                <SakugaButton to="/projects" variant="secondary" size="sm">
                   <span>{lang === 'en' ? 'Feedback & Bug Report Form' : 'Formulir Feedback & Masukan'}</span>
-                </Link>
+                </SakugaButton>
               </div>
             </div>
 

@@ -248,7 +248,7 @@ export const en: TranslationDictionary = {
     consoleOpenBtn: 'Open',
     consoleHeader: 'Visitor Interaction Console',
     targetPrefix: 'Target',
-    consolePlaceholder: 'Type command (e.g. /bangunkan, /kopi, /pizza, /lembur, /pesta)...',
+    consolePlaceholder: 'Type command (e.g. /wake, /coffee, /pizza, /crunch, /party)...',
     guideBtn: 'Command Guide',
     minimizeBtn: 'Hide',
     sendBtn: 'Send',

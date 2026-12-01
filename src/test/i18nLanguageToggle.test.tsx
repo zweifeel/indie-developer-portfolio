@@ -6,8 +6,14 @@ import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { HomePage } from '../pages/HomePage';
 import { AboutPage } from '../pages/AboutPage';
+import { ProjectsPage } from '../pages/ProjectsPage';
 import { resetProjectsCache } from '../services/projectService';
 import rawProjects from '../data/projects.json';
+import { provisionProcedural3DCampus } from '../data/virtualOffice3DConfig';
+import { executeVisitorCommand } from '../components/virtual-office/three/visitorCommandParser';
+import { evaluateAutonomousBubbles } from '../components/virtual-office/three/chatBubbleEngine';
+import { getLocalizedCommandCatalog } from '../data/virtualOfficeDialogueBank';
+import type { Project } from '../types/project';
 
 describe('Dynamic Bilingual i18n (ID / EN) Toggle Integration', () => {
   beforeEach(() => {
@@ -103,5 +109,69 @@ describe('Dynamic Bilingual i18n (ID / EN) Toggle Integration', () => {
     expect(screen.getByText('Download CV (EN PDF)')).toBeInTheDocument();
     expect(screen.getByText('Work Experience')).toBeInTheDocument();
     expect(screen.getByText('Tools & Tech Stack')).toBeInTheDocument();
+  });
+
+  it('localizes ProjectsPage catalog, cards, and official branding assets cleanly in EN mode', async () => {
+    window.localStorage.setItem('sleepykoala_lang', 'en');
+
+    render(
+      <LanguageProvider>
+        <MemoryRouter initialEntries={['/projects']}>
+          <ProjectsPage />
+        </MemoryRouter>
+      </LanguageProvider>
+    );
+
+    expect(await screen.findByText('Google Play & Studio Project Directory')).toBeInTheDocument();
+    expect(screen.getByText(/Core Studio & Google Play Projects/i)).toBeInTheDocument();
+    expect(screen.getByText(/Full Studio Workspace Catalog/i)).toBeInTheDocument();
+    expect(screen.getAllByText('Project Details').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Open Public Link').length).toBeGreaterThanOrEqual(1);
+
+    // Ensure zero leaked Indonesian copy from core catalog/cards/buttons
+    const bodyText = document.body.textContent || '';
+    expect(bodyText).not.toContain('Aplikasi manajemen');
+    expect(bodyText).not.toContain('Proyek Inti Google Play');
+    expect(bodyText).not.toContain('Detail Proyek');
+    expect(bodyText).not.toContain('Buka Tautan Publik');
+    expect(bodyText).not.toContain('Coba Lagi');
+
+    // Official branding assets on catalog images
+    const allImages = Array.from(document.querySelectorAll('img'));
+    const srcs = allImages.map((img) => img.getAttribute('src') || '');
+    expect(srcs).toContain('/assets/projects/clear-the-desert/icon.png');
+    expect(srcs).toContain('/assets/projects/dompetnalar/icon.png');
+    expect(srcs).toContain('/assets/projects/idle-mining/icon.png');
+    expect(srcs).toContain('/assets/projects/youtube/blockhewn.png');
+    expect(srcs).toContain('/assets/projects/youtube/ifparadox.png');
+  });
+
+  it('localizes 3D Virtual Office command catalog, /pizza feedback, and crew bubbles cleanly in EN mode', () => {
+    const enCatalog = getLocalizedCommandCatalog('en');
+    expect(enCatalog.length).toBeGreaterThanOrEqual(5);
+    for (const cmd of enCatalog) {
+      expect(cmd.description).not.toMatch(/Menepuk|Menyajikan|Mengirim|Menyalakan|Meledakkan/);
+    }
+
+    const { crew } = provisionProcedural3DCampus(rawProjects as Project[], 'en');
+    expect(crew.length).toBeGreaterThanOrEqual(5);
+    for (const member of crew) {
+      expect(member.currentActivityLog).not.toContain('Bekerja pada modul');
+    }
+
+    const pizzaResult = executeVisitorCommand('/pizza', crew, null, 'en');
+    expect(pizzaResult.feedback.success).toBe(true);
+    const feedbackText = `${pizzaResult.feedback.message} ${pizzaResult.activityLog?.message ?? ''}`;
+    expect(feedbackText).not.toMatch(/Kurir|Semua kru|Selesai|Peta/);
+
+    const bubbleUpdated = evaluateAutonomousBubbles(
+      pizzaResult.updatedCrew.map((c) => ({ ...c, activeChatBubble: null, currentState: 'WORKING_AT_DESK' })),
+      Date.now(),
+      'en'
+    );
+    const activeBubbles = bubbleUpdated.filter((c) => Boolean(c.activeChatBubble));
+    for (const member of activeBubbles) {
+      expect(member.activeChatBubble?.text || '').not.toMatch(/Mantap|Gimana|Kerja bagus|Yuk/);
+    }
   });
 });

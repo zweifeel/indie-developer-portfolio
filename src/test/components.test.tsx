@@ -142,12 +142,12 @@ describe('UI Component Unit Tests with Official Projects', () => {
     );
 
     expect(screen.getByRole('heading', { level: 1, name: /Worklume/i })).toBeInTheDocument();
-    expect(screen.getByText('Work Smarter. Stay Organized.')).toBeInTheDocument();
-    expect(screen.getByText('Core Capabilities')).toBeInTheDocument();
-    expect(screen.getByText('Universal Reporting')).toBeInTheDocument();
-    expect(screen.getByText('Organizational Workspaces')).toBeInTheDocument();
-    expect(screen.getByText('Local-First Data Management')).toBeInTheDocument();
-    expect(screen.getByText('Our Vision')).toBeInTheDocument();
+    expect(screen.getByText('Kerja Lebih Cerdas & Terorganisir.')).toBeInTheDocument();
+    expect(screen.getByText('Kapabilitas Inti')).toBeInTheDocument();
+    expect(screen.getByText('Pelaporan Universal')).toBeInTheDocument();
+    expect(screen.getByText('Ruang Kerja Organisasi')).toBeInTheDocument();
+    expect(screen.getByText('Data Local-First')).toBeInTheDocument();
+    expect(screen.getByText('Visi Pengembangan')).toBeInTheDocument();
   });
 
   it('renders ProjectsPage with all status filters including Siap Rilis', () => {

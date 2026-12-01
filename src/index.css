@@ -170,6 +170,41 @@
     text-align: center;
   }
 
+  sakuga-button[data-size="sm"]::part(button) {
+    font-size: 0.78rem;
+    padding: 8px 15px;
+    border-radius: 10px;
+  }
+
+  sakuga-button[data-size="xs"]::part(button) {
+    font-size: 0.72rem;
+    padding: 6px 11px;
+    border-radius: 9px;
+  }
+
+  button:not(:disabled) {
+    transition:
+      transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease;
+    transform-origin: center;
+    will-change: transform;
+  }
+
+  button:not(:disabled):hover {
+    transform: translateY(-1.5px) scale(1.025);
+  }
+
+  button:not(:disabled):active {
+    transform: translateY(1px) scale(0.95, 0.91);
+  }
+
+  button.sakuga-pop-active:not(:disabled) {
+    animation: sakuga-micro-pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
   h1 {
     color: var(--text-heading-primary);
     letter-spacing: -0.025em;
@@ -238,10 +273,30 @@ dialog.portfolio-dialog[open]::backdrop {
   }
 }
 
+@keyframes sakuga-micro-pop {
+  0% {
+    transform: scale(0.94, 0.89);
+  }
+  55% {
+    transform: translateY(-2px) scale(1.05, 1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   dialog.portfolio-dialog,
   dialog.portfolio-dialog::backdrop {
     transition-duration: 0.01ms;
+  }
+  button:not(:disabled),
+  button:not(:disabled):hover,
+  button:not(:disabled):active,
+  button.sakuga-pop-active:not(:disabled) {
+    transition: none;
+    animation: none;
+    transform: none;
   }
 }
 

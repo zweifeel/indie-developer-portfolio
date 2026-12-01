@@ -33,7 +33,7 @@ export const WORKSPACE_PROJECTS_ID: readonly WorkspaceProjectItem[] = [
       'Aset 3D Drones, Pipes & Giant Fossil dimodelkan di Blender 5.2.2 LTS',
       '100% Responsive Scale HUD untuk Mobile, Tablet & Desktop',
     ],
-    icon: '/assets/projects/clear-the-desert/cover.png',
+    icon: '/assets/projects/clear-the-desert/icon.png',
     externalUrl: 'https://www.roblox.com/games/109118161528039',
   },
   {

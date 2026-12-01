@@ -34,7 +34,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           <div className="flex items-center gap-3.5">
             <ProjectIcon
               src={project.icon}
-              alt={`Ikon ${project.name}`}
+              alt={lang === 'en' ? `${project.name} icon` : `Ikon ${project.name}`}
               name={project.name}
               category={project.category}
               className="w-12 h-12"
@@ -85,7 +85,13 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           {isPreReg && (
             <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-body)] bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-md px-2 py-0.5">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-              <span>{project.testingUrl ? 'Pra-Registrasi Dibuka' : 'Pre-Registration'}</span>
+              <span>
+                {project.testingUrl
+                  ? lang === 'en'
+                    ? 'Pre-Registration Open'
+                    : 'Pra-Registrasi Dibuka'
+                  : 'Pre-Registration'}
+              </span>
             </span>
           )}
         </div>
@@ -130,7 +136,11 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         <Link
           to={`/projects/${project.slug}`}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-heading-primary)] hover:text-[var(--accent-text)] transition-colors min-h-[44px] py-2 px-1"
-          aria-label={`Lihat rincian lengkap proyek ${project.name}`}
+          aria-label={
+            lang === 'en'
+              ? `View full details for ${project.name}`
+              : `Lihat rincian lengkap proyek ${project.name}`
+          }
         >
           <span className="underline decoration-[var(--border-default)] underline-offset-4 group-hover:decoration-[var(--accent)]">
             {lang === 'en' ? 'Project Details' : 'Detail Proyek'}

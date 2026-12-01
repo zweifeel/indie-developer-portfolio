@@ -13,6 +13,7 @@ import { DeleteAccountPage } from './pages/DeleteAccountPage';
 import { B343VisualPrototype } from './prototypes/virtual-office-b343/B343VisualPrototype';
 import { LanguageProvider } from './context/LanguageContext';
 import { applyThemeToDocument, subscribeThemeChanges } from './services/themeService';
+import { playUiTap } from './services/studioAudioService';
 
 // Scroll to top helper on route change
 const ScrollToTop: React.FC = () => {
@@ -29,6 +30,25 @@ export const App: React.FC = () => {
   useEffect(() => {
     applyThemeToDocument();
     return subscribeThemeChanges(() => {});
+  }, []);
+
+  useEffect(() => {
+    const handleGlobalButtonPress = (e: PointerEvent) => {
+      const targetEl = e.target as HTMLElement | null;
+      if (!targetEl) return;
+      if (targetEl.closest('sakuga-button')) return;
+      const btn = targetEl.closest('button') as HTMLButtonElement | null;
+      if (!btn || btn.disabled) return;
+      playUiTap();
+      btn.classList.remove('sakuga-pop-active');
+      void btn.offsetWidth;
+      btn.classList.add('sakuga-pop-active');
+      window.setTimeout(() => {
+        btn.classList.remove('sakuga-pop-active');
+      }, 290);
+    };
+    document.addEventListener('pointerdown', handleGlobalButtonPress, true);
+    return () => document.removeEventListener('pointerdown', handleGlobalButtonPress, true);
   }, []);
 
   return (

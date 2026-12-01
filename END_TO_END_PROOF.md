@@ -1,57 +1,57 @@
-# END_TO_END_PROOF — Kampus Kotak 4×5 (20 Kantor Proyek) & Sinkronisasi Kartu Statistik 20 Proyek
+# END_TO_END_PROOF — Aset Branding Resmi, Animasi Tombol Sakuga Universal & Lokalisasi Dinamis ID/EN 100%
 
-> **Status Terakhir:** **LULUS VERIFIKASI E2E & LIVE CHROME MCP QA (2026-12-01 22:04 WIB)** — Commit lokal siap (tanpa `git push`), server pratinjau `http://127.0.0.1:4173` tetap menyala live untuk Owner.
+> **Status Terakhir:** **LULUS VERIFIKASI E2E & LIVE CHROME MCP QA (2026-12-01 23:26 WIB)** — Commit lokal siap (**tanpa `git push`**), server pratinjau `http://127.0.0.1:4173` tetap menyala live untuk Owner.
 
 ---
 
 ## Pilar 1: Input / Pemicu
-1. **Sinkronisasi Ke-5 Kartu Statistik ke 20 Proyek (`HomePage.tsx`):**
-   - Pengunjung membuka `/` dan langsung melihat statistik terpadu untuk keseluruhan portofolio **20 Proyek** (`6 Inti + 14 Workspace`):
-     - **Total Proyek:** `20` (`6 Inti + 14 Workspace`)
-     - **Rilis & Siap Rilis:** `6` (`Play Store, Roblox & Produk Siap`)
-     - **Perekrutan Penguji:** `1` (`Mobile Kasir (14 Hari)`)
-     - **Dalam Pengembangan:** `13` (`Game, App, YouTube & AI Studio`)
-     - **Kategori:** `9 Game · 7 App · 4 Media` (`Distribusi 20 proyek portofolio`)
-2. **Kampus Kotak 4×5 yang Ringkas & Mudah Dilihat Sekilas (`118m × 120m`):**
-   - Ke-20 kantor proyek ditata simetris mengelilingi Lounge, Kolam, Sport/Biliar, Kafe, & Resepsionis (4 kolom × 5 baris: Sayap Dalam `X = ±22` dan Sayap Luar `X = ±46`, baris `Z = -48, -24, 0, +24, +48`) sehingga tidak memanjang kurus ke selatan dan pas dilihat dalam satu tampilan isometrik.
+1. **Ikon, Cover, Screenshot & Branding Resmi Dari Workspace Proyek Asli:**
+   - **Clear The Desert (`ClearTheDesert`):** ikon resmi `512px` (`icon.png`), cover resmi `1920×1080` (`cover.png`), serta 3 screenshot gameplay live Roblox (`plaza_live.jpg`, `vehicle_live.jpg`, `sandworm_live.jpg`).
+   - **DompetNalar (`FinSmart`):** ikon resmi Koala Wallet (`ic_launcher.png` -> `public/assets/projects/dompetnalar/icon.png`), bebas teks `"FinSmart"`.
+   - **Idle Mining (`Idle mining`):** ikon resmi `DIG ORE IDLE MINER` (`app_icon.png` -> `public/assets/projects/idle-mining/icon.png`).
+   - **YouTube Channels (`Blockhewn Games` & `IfParadoxSci`):** logo resmi `800×800` dan banner kanal resmi `2560×1440` ditampilkan pada kartu *YouTube & Content Lab* (`HomePage`) serta katalog workspace (`ProjectsPage`).
+2. **Animasi Tombol Universal (`SakugaButton` + Global Tactile Spring):**
+   - Pengunjung mengklik atau mengarahkan kursor ke CTA utama (`<sakuga-button>`) maupun tombol `<button>` lain di seluruh halaman (`Home`, `Projects`, `ProjectDetail`, `Feedback`, `About`, `PrivacyPolicy`, `DeleteAccount`, `ThreeCampusCanvas`) dengan efek spring/pop responsif + audio tap opsional serta peran aksesibilitas semantik `<Link>` / `<a>` yang benar.
+3. **Lokalisasi Dinamis Penuh (`ID` / `EN`) Tanpa Teks Hardcoded Campuran:**
+   - Mengklik tombol `ID / EN` di Navbar menerjemahkan seluruh situs secara serempak: Hero, Kartu Statistik, Kantor Virtual 3D (antarmuka, parser perintah `/pizza`, `/wake`, `/coffee`, dialog & thought bubble kru, log fasilitas), *Worklume & Core Projects* (`projectLocalization.ts`), `HomePage`, `ProjectsPage`, `ProjectCard`, `ProjectDetailPage`, `FeedbackPage`, `AboutPage`, `RegistrationModal`, `PrivacyPolicyPage`, dan `DeleteAccountPage`.
 
 ---
 
 ## Pilar 2: Logika Proses
-1. **Unified 20-Project Metrics (`src/pages/HomePage.tsx`):**
-   - `unifiedStats` menggabungkan statistik `allProjects` (6 Inti) dan `workspaceProjects` (14 Workspace) sehingga angka *Rilis & Siap Rilis* (`6`), *Dalam Pengembangan* (`13`), dan *Kategori* (`9 Game · 7 App · 4 Media`) konsisten (`6 + 1 + 13 = 20`, `9 + 7 + 4 = 20`).
-2. **Grid Kotak 4×5 & Rute Outer Avenue / Cross-Boulevard (`virtualOffice3DConfig.ts`, `officeGeometryBuilder.ts`):**
-   - `calculateRoomCoordinates` memakai `COMPACT_SQUARE_SLOTS` 20 slot simetris dengan footprint total ±54m × ±54.5m.
-   - `buildCorridorRoute` memeriksa batas kamar akurat (`room.bounds.minX .. maxX`) serta menyalurkan kru sayap luar (`|cx| > 30`) lewat Outer Avenue (`X = ±34`) dan 4 Cross-Boulevard (`Z = -36, -12, +12, +36`) ke Inner Highway (`X = ±10.5`) tanpa menembus tembok kantor dalam.
-   - `buildUnifiedCampusGround(20)` menghasilkan alas persegi (`118m × 120m`, rasio mendekati `1:1`) lengkap dengan dek jalan Outer Avenue, 4 Cross-Boulevard, pulau taman utara/selatan, dan lampu pengarah bebas halangan.
-3. **Pencahayaan, Tabrakan & Kamera Simetris (`proceduralCampusBuilder.ts`, `collisionSystem.ts`, `cameraTransitionController.ts`):**
-   - `dirLight.shadow.camera` mencakup `±62m` + 4 lampu isi kuadran di `(±34, 24, ±24)`.
-   - `collisionSystem.ts` memperluas batas X/Z menjadi `[-60, 60] × [-62, 62]`.
-   - `CAMPUS_OVERVIEW_PRESET` disetel ke `distance: 84`, `pitch: Math.PI / 4.2` (zoom keluar hingga `145`, pan X/Z `[-60, 60]`).
+1. **Semantic `<SakugaButton>` & Universal Button Animation (`SakugaButton.tsx`, `index.css`, `App.tsx`):**
+   - `SakugaButton.tsx` mendukung `size?: 'md' | 'sm' | 'xs'`, `ariaLabel`, dan merender `<Link>` / `<a>` semantik saat `to`/`href` diisi di lingkungan fallback non-canvas, serta `role="link"` pada `<sakuga-button>`.
+   - `src/index.css` dan listener global `pointerdown` di `src/App.tsx` menerapkan `.sakuga-pop-active` + `playUiTap()` pada tombol standar selain `<sakuga-button>`.
+2. **Dynamic Localization Engine (`src/data/projectLocalization.ts`, `virtualOfficeDialogueBank.ts`, `virtualOffice3DConfig.ts`, `visitorCommandParser.ts`, `chatBubbleEngine.ts`):**
+   - `localizeProjects(rawProjects, lang)` dan `localizeProject(rawProject, lang)` menyelaraskan 6 proyek inti (`projects.json`) baik ke Bahasa Inggris maupun Bahasa Indonesia (termasuk Worklume ke Bahasa Indonesia saat `lang === 'id'`).
+   - Seluruh pengontrol Kantor Virtual 3D menerima parameter `lang: 'id' | 'en'` dan menyelaraskan snapshot kru via `localizeCrewStateSnapshot(crew, lang)` saat bahasa berubah.
+   - Halaman kepatuhan Google Play (`PrivacyPolicyPage.tsx`, `DeleteAccountPage.tsx`) terhubung langsung ke `useLanguage()` termasuk tautan `mailto:` yang terlokalisasi.
 
 ---
 
 ## Pilar 3: Penyimpanan / Output
-1. **File yang Diperbarui:**
-   - `src/pages/HomePage.tsx`, `src/data/virtualOffice3DConfig.ts`
-   - `src/components/virtual-office/three/{officeGeometryBuilder.ts,proceduralCampusBuilder.ts,collisionSystem.ts,cameraTransitionController.ts}`
-   - `src/test/virtualOffice3D.test.ts`
+1. **Aset & Berkas Sumber yang Diperbarui:**
+   - Aset resmi di `public/assets/projects/{clear-the-desert,dompetnalar,idle-mining,youtube}/`.
+   - Data & lokalisasi: `src/data/{workspaceCatalog.ts,showcaseCatalog.ts,projectLocalization.ts,virtualOfficeDialogueBank.ts,virtualOffice3DConfig.ts}`, `src/locales/en.ts`.
+   - Komponen & halaman: `src/App.tsx`, `src/index.css`, `src/components/{SakugaButton.tsx,ProjectCard.tsx,RegistrationModal.tsx}`, `src/components/virtual-office/{ThreeCampusCanvas.tsx,VisitorCommandConsole.tsx}`, `src/components/virtual-office/three/{chatBubbleEngine.ts,crewAIController.ts,visitorCommandParser.ts,visitorChoreographyController.ts}`, `src/pages/{HomePage.tsx,ProjectsPage.tsx,ProjectDetailPage.tsx,FeedbackPage.tsx,PrivacyPolicyPage.tsx,DeleteAccountPage.tsx}`.
+   - Test suite: `src/test/{i18nLanguageToggle.test.tsx,cmsProgressStage5.test.tsx,components.test.tsx,milestone63PreRegistration.test.ts}`.
 2. **Bukti Visual Live Chrome DevTools MCP (`http://127.0.0.1:4173`):**
-   - `Artifact/qa_stats_20_projects_synced.png`: Ke-5 kartu statistik (`20`, `6`, `1`, `13`, `9 Game · 7 App · 4 Media`) terbaca jernih tanpa angka lama `3 Game / 3 App`.
-   - `Artifact/qa_compact_square_20offices_overview.png`: Seluruh 20 kantor dalam formasi kampus kotak 4×5 mengelilingi fasilitas tengah dengan jalanan koridor bebas hambatan.
-   - `Artifact/qa_compact_square_outer_wing_ironhearth.png`: Fokus kamera ke ruang Sayap Luar Barat (`Ironhearth: Forge & Hunt` di `X = -46`) terang merata, 5 meja & pekerja terisi penuh, dan laci terhubung aman ke `/projects`.
-   - Mobile `390×844` pada `/`, `/projects` (20 kartu `h3`), dan `/about`: `scrollWidth: 390 <= 390` (`overflowPx: 0`), `hasNewStats: true`, dan **0 console error**.
+   - `Artifact/qa_clear_the_desert_id.png`: *Clear The Desert* menampilkan cover art resmi `1920×1080`, strip 4 screenshot gameplay live, dan `<sakuga-button>` *Mainkan di Roblox*.
+   - `Artifact/qa_youtube_branding_id.png`: Kartu *Blockhewn Games* dan *IfParadoxSci* menampilkan banner resmi `2560×1440`, logo bulat `800×800`, dan tombol Sakuga.
+   - `Artifact/qa_projects_core_icons_id.png`: `/projects` menampilkan ikon resmi Koala Wallet (`DompetNalar`), `DIG ORE IDLE MINER` (`Idle Mining`), dan Worklume berbahasa Indonesia bersih.
+   - `Artifact/qa_projects_workspace_icons_id.png`: Katalog 14 Workspace menampilkan ikon resmi `512px` *Clear The Desert* dan tombol *Buka Tautan Publik* Sakuga.
+   - `Artifact/qa_projects_en.png` & `Artifact/qa_home_en.png`: Mode EN 100% Bahasa Inggris (`lang="en"`, `leaked: []` pada `/`, `/projects`, dan `/about`), 31/31 gambar `/` & 22/22 gambar `/projects` termuat (`brokenImages: []`).
+   - Mobile `390×844` (`/`, `/projects`, `/about`): `scrollWidth: 390 <= 390` (`overflow: false`), **0 console error**.
 
 ---
 
 ## Pilar 4: Uji Regresi
 1. **Linter & Build Produksi:**
-   - `npm run lint`: **Exit code 0** (0 errors, 32 pre-existing warnings pada 196 file).
-   - `npm run build` (`tsc -b && vite build`): **Exit code 0**, **`FINSMART_VISIBLE_BUNDLE_HITS=0`**.
+   - `npm run lint`: **Exit code 0** (0 errors, 32 pre-existing warnings pada 197 files).
+   - `npm run build` (`tsc -b && vite build`): **Exit code 0**, **`FINSMART_VISIBLE_BUNDLE_HITS=0`** (`total_raw_id_matches=1` hanya pada package ID URL Google Play).
 2. **Unit & Integration Tests (`npm test -- --run --fileParallelism=false`):**
-   - **45 / 45 test files PASSED**, **822 / 822 tests PASSED** (0 failed, 0 skipped), termasuk pengujian grid kotak 4×5 (`20` kantor nol tumpukan, `100` kru, rute Outer Avenue `X = ±34` + Cross-Boulevard, rasio fondasi `0.85 < w/d < 1.15`).
+   - **45 / 45 test files PASSED**, **824 / 824 tests PASSED** (0 failed, 0 skipped), termasuk skenario tambahan `ProjectsPage` EN Mode dan 3D Virtual Office `/pizza` + bubble localization di `src/test/i18nLanguageToggle.test.tsx`.
 3. **Keamanan & Privasi:**
-   - `npm run security:scan`: **PASSED** (2.663 file, 0 secrets).
-   - `npm run security:privacy`: **PASSED** (2.663 file, 0 PII).
-   - `npm run security:files`: **PASSED** (2.758 / 2.758 allowed, 0 denied).
+   - `npm run security:scan`: **PASSED** (2.673 file, 0 secrets).
+   - `npm run security:privacy`: **PASSED** (2.673 file, 0 PII).
+   - `npm run security:files`: **PASSED** (2.768 / 2.768 allowed, 0 denied, 0 unknown).
    - `npm run security:test`: **PASSED** (2 / 2 files, 31 / 31 tests).

@@ -34,8 +34,10 @@ import { StatusBadge } from '../components/StatusBadge';
 import { CategoryBadge } from '../components/CategoryBadge';
 import { ProjectIcon, ScreenshotImage } from '../components/ProjectMedia';
 import { RegistrationModal } from '../components/RegistrationModal';
+import { SakugaButton } from '../components/SakugaButton';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useLanguage } from '../context/LanguageContext';
+import { localizeProjects } from '../data/projectLocalization';
 import { ThreeCampusCanvas } from '../components/virtual-office/ThreeCampusCanvas';
 import { VIRTUAL_OFFICE_SIMULATION_LABEL } from '../types/virtualOffice';
 
@@ -44,10 +46,13 @@ export const ProjectDetailPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const isPreview = searchParams.get('preview') === 'true';
   const { lang, locale } = useLanguage();
-  const id = locale;
 
-  const { projects: allProjects, isUnavailable, refresh } = useProjects();
-  const project = allProjects.find((p) => p.slug.toLowerCase() === slug?.toLowerCase());
+  const { projects: rawAllProjects, isUnavailable, refresh } = useProjects();
+  const allProjects = useMemo(() => localizeProjects(rawAllProjects, lang), [rawAllProjects, lang]);
+  const project = useMemo(
+    () => allProjects.find((p) => p.slug.toLowerCase() === slug?.toLowerCase()),
+    [allProjects, slug]
+  );
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
 
   const [progress, setProgress] = useState<PublicProjectProgress | null>(null);
@@ -104,9 +109,11 @@ export const ProjectDetailPage: React.FC = () => {
   usePageMeta({
     title: project
       ? isPreview
-        ? `[PREVIEW] ${project.name} — Pratinjau Editorial`
-        : `${project.name} — ${project.tagline || 'Detail Proyek'}`
-      : 'Detail Proyek',
+        ? `[PREVIEW] ${project.name} — ${lang === 'en' ? 'Editorial Preview' : 'Pratinjau Editorial'}`
+        : `${project.name} — ${project.tagline || (lang === 'en' ? 'Project Details' : 'Detail Proyek')}`
+      : lang === 'en'
+        ? 'Project Details'
+        : 'Detail Proyek',
     description: project?.shortDescription,
     canonicalPath: project ? `/projects/${project.slug}` : '/projects',
     ogType: 'article',
@@ -120,24 +127,31 @@ export const ProjectDetailPage: React.FC = () => {
         <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-heading-primary)] flex items-center justify-center mb-4">
           <AlertTriangle className="w-7 h-7 text-[var(--accent-text)]" />
         </div>
-        <h1 className="text-2xl font-bold text-[var(--text-heading-primary)] mb-2">Layanan Detail Proyek Tidak Tersedia</h1>
+        <h1 className="text-2xl font-bold text-[var(--text-heading-primary)] mb-2">
+          {lang === 'en' ? 'Project Details Unavailable' : 'Layanan Detail Proyek Tidak Tersedia'}
+        </h1>
         <p className="text-sm text-[var(--text-secondary)] mb-8 max-w-md mx-auto">
-          Informasi detail proyek tidak dapat dimuat saat ini karena gangguan koneksi ke server backend.
+          {lang === 'en'
+            ? 'Project detail information cannot be loaded right now due to a backend server connection issue.'
+            : 'Informasi detail proyek tidak dapat dimuat saat ini karena gangguan koneksi ke server backend.'}
         </p>
         <div className="flex items-center justify-center gap-3">
-          <button
+          <SakugaButton
+            type="button"
+            variant="primary"
+            size="sm"
             onClick={() => refresh()}
-            className="px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-semibold transition-colors cursor-pointer"
           >
-            Coba Lagi
-          </button>
-          <Link
+            {lang === 'en' ? 'Try Again' : 'Coba Lagi'}
+          </SakugaButton>
+          <SakugaButton
             to="/projects"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--text-heading-primary)] text-[var(--bg-main)] hover:opacity-90 text-sm font-semibold transition-opacity"
+            variant="secondary"
+            size="sm"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{locale.projectDetail.backToProjects}</span>
-          </Link>
+          </SakugaButton>
         </div>
       </div>
     );
@@ -153,13 +167,14 @@ export const ProjectDetailPage: React.FC = () => {
         <p className="text-sm text-[var(--text-secondary)] mb-8 max-w-md mx-auto">
           {locale.errors.projectNotFoundDesc}
         </p>
-        <Link
+        <SakugaButton
           to="/projects"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--text-heading-primary)] text-[var(--bg-main)] hover:opacity-90 text-sm font-semibold transition-opacity"
+          variant="primary"
+          size="sm"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{locale.projectDetail.backToProjects}</span>
-        </Link>
+        </SakugaButton>
       </div>
     );
   }
@@ -214,9 +229,13 @@ export const ProjectDetailPage: React.FC = () => {
           <div className="flex items-center gap-3">
             <ShieldAlert className="w-5 h-5 text-[var(--accent-text)] shrink-0" />
             <div>
-              <p className="font-bold tracking-wide">[PREVIEW MODE] Pratinjau Tinjauan Internal</p>
+              <p className="font-bold tracking-wide">
+                {lang === 'en' ? '[PREVIEW MODE] Internal Editorial Review' : '[PREVIEW MODE] Pratinjau Tinjauan Internal'}
+              </p>
               <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
-                Menampilkan metadata berstatus draft dan review. Halaman ini terproteksi dan tidak terindeks oleh mesin pencari publik.
+                {lang === 'en'
+                  ? 'Showing draft and review metadata. This page is protected and excluded from public search indexing.'
+                  : 'Menampilkan metadata berstatus draft dan review. Halaman ini terproteksi dan tidak terindeks oleh mesin pencari publik.'}
               </p>
             </div>
           </div>
@@ -232,7 +251,7 @@ export const ProjectDetailPage: React.FC = () => {
           <div className="flex items-start gap-4 sm:gap-5">
             <ProjectIcon
               src={project.icon}
-              alt={`Ikon ${project.name}`}
+              alt={lang === 'en' ? `${project.name} icon` : `Ikon ${project.name}`}
               name={project.name}
               category={project.category}
               className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-2xl"
@@ -245,7 +264,7 @@ export const ProjectDetailPage: React.FC = () => {
                 {project.featured && (
                   <span className="inline-flex items-center gap-1 rounded bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-medium text-[var(--accent-text)] border border-[var(--accent-border)]">
                     <Sparkles className="w-3 h-3" />
-                    Featured
+                    {lang === 'en' ? 'Featured' : 'Unggulan'}
                   </span>
                 )}
               </div>
@@ -265,7 +284,8 @@ export const ProjectDetailPage: React.FC = () => {
                 {project.lastUpdated && (
                   <span className="text-xs text-[var(--text-metadata)] flex items-center gap-1 ml-1">
                     <Calendar className="w-3.5 h-3.5" />
-                    Diperbarui: {new Date(project.lastUpdated).toLocaleDateString('id-ID', {
+                    {locale.projectDetail.updatedLabel}:{' '}
+                    {new Date(project.lastUpdated).toLocaleDateString(lang === 'en' ? 'en-US' : 'id-ID', {
                       day: 'numeric',
                       month: 'long',
                       year: 'numeric',
@@ -286,15 +306,15 @@ export const ProjectDetailPage: React.FC = () => {
             )}
 
             {isPreRegistration && project.testingUrl && (
-              <a
+              <SakugaButton
                 href={project.testingUrl}
                 target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-xs shadow-xs transition-all"
+                variant="primary"
+                size="sm"
               >
                 <Radio className="w-3.5 h-3.5" />
-                <span>{id.projectDetail.preRegistrationAction}</span>
-              </a>
+                <span>{locale.projectDetail.preRegistrationAction}</span>
+              </SakugaButton>
             )}
             {isPreRegistration && !project.testingUrl && (
               <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-950/70 border border-indigo-700/60 text-indigo-300 text-xs font-medium">
@@ -304,26 +324,27 @@ export const ProjectDetailPage: React.FC = () => {
             )}
 
             {(isReleased || isReadyForRelease) && project.playStoreUrl && (
-              <a
+              <SakugaButton
                 href={project.playStoreUrl}
                 target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-xs shadow-xs transition-colors"
+                variant="primary"
+                size="sm"
               >
                 <ExternalLink className="w-4 h-4" />
                 <span>{locale.projectDetail.playStoreAction}</span>
-              </a>
+              </SakugaButton>
             )}
 
             {isClosedTesting && project.registrationOpen && (
-              <button
+              <SakugaButton
                 type="button"
+                variant="primary"
+                size="sm"
                 onClick={() => setIsRegisterModalOpen(true)}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
               >
                 <Radio className="w-3.5 h-3.5" />
                 <span>{locale.projectDetail.joinTestingAction}</span>
-              </button>
+              </SakugaButton>
             )}
 
             {isClosedTesting && !project.registrationOpen && (
@@ -349,13 +370,14 @@ export const ProjectDetailPage: React.FC = () => {
               </span>
             )}
 
-            <Link
+            <SakugaButton
               to={`/projects/${project.slug}/feedback`}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--accent)] text-[var(--text-heading-secondary)] text-xs font-medium transition-colors"
+              variant="secondary"
+              size="sm"
             >
               <MessageSquarePlus className="w-3.5 h-3.5 text-[var(--accent-text)]" />
               <span>{locale.projectDetail.provideFeedback}</span>
-            </Link>
+            </SakugaButton>
           </div>
         </div>
       </div>
@@ -365,7 +387,9 @@ export const ProjectDetailPage: React.FC = () => {
         <div className="lg:col-span-8 space-y-10">
           {/* Full Description */}
           <section className="space-y-3.5">
-            <h2 className="text-lg font-bold text-[var(--text-heading-primary)] tracking-tight">Keterangan Proyek</h2>
+            <h2 className="text-lg font-bold text-[var(--text-heading-primary)] tracking-tight">
+              {lang === 'en' ? 'Project Overview' : 'Keterangan Proyek'}
+            </h2>
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 text-sm text-[var(--text-body)] leading-relaxed whitespace-pre-line">
               {project.fullDescription}
             </div>
@@ -376,10 +400,12 @@ export const ProjectDetailPage: React.FC = () => {
             <section className="space-y-4">
               <div>
                 <h2 className="text-lg font-bold text-[var(--text-heading-primary)] tracking-tight">
-                  Core Capabilities
+                  {lang === 'en' ? 'Core Capabilities' : 'Kapabilitas Inti'}
                 </h2>
                 <p className="text-xs text-[var(--text-secondary)] mt-1">
-                  Arsitektur fungsional terintegrasi untuk produktivitas mandiri dan multi-organisasi.
+                  {lang === 'en'
+                    ? 'Integrated functional architecture for solo productivity and multi-organization operations.'
+                    : 'Arsitektur fungsional terintegrasi untuk produktivitas mandiri dan multi-organisasi.'}
                 </p>
               </div>
 
@@ -409,7 +435,9 @@ export const ProjectDetailPage: React.FC = () => {
             <section className="space-y-3.5">
               <div className="flex items-center gap-2">
                 <Eye className="w-4 h-4 text-[var(--accent-text)]" />
-                <h2 className="text-lg font-bold text-[var(--text-heading-primary)] tracking-tight">Our Vision</h2>
+                <h2 className="text-lg font-bold text-[var(--text-heading-primary)] tracking-tight">
+                  {lang === 'en' ? 'Our Vision' : 'Visi Pengembangan'}
+                </h2>
               </div>
               <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 text-xs text-[var(--text-body)] leading-relaxed italic">
                 "{project.vision}"
@@ -444,10 +472,11 @@ export const ProjectDetailPage: React.FC = () => {
               <div className="flex items-center justify-between">
                 <h2 id="strategic-roadmap-title" className="text-lg font-bold text-[var(--text-heading-primary)] tracking-tight flex items-center gap-2">
                   <Workflow className="w-4 h-4 text-[var(--accent-text)]" />
-                  <span>Strategic Roadmap</span>
+                  <span>{lang === 'en' ? 'Strategic Roadmap' : 'Peta Jalan Strategis'}</span>
                 </h2>
                 <span className="text-[11px] font-mono text-[var(--text-secondary)]">
-                  {progress.roadmap.filter((m) => m.implementationStatus === 'completed').length} / {progress.roadmap.length} Selesai
+                  {progress.roadmap.filter((m) => m.implementationStatus === 'completed').length} / {progress.roadmap.length}{' '}
+                  {lang === 'en' ? 'Completed' : 'Selesai'}
                 </span>
               </div>
 
@@ -480,9 +509,15 @@ export const ProjectDetailPage: React.FC = () => {
                           }`}
                         >
                           {m.implementationStatus === 'completed'
-                            ? 'Selesai'
+                            ? lang === 'en'
+                              ? 'Completed'
+                              : 'Selesai'
                             : m.implementationStatus === 'in_progress'
-                            ? 'Dalam Pengerjaan'
+                            ? lang === 'en'
+                              ? 'In Progress'
+                              : 'Dalam Pengerjaan'
+                            : lang === 'en'
+                            ? 'Planned'
                             : 'Rencana'}
                         </span>
                       </div>
@@ -499,7 +534,7 @@ export const ProjectDetailPage: React.FC = () => {
             <section className="space-y-4" aria-labelledby="verified-features-title">
               <h2 id="verified-features-title" className="text-lg font-bold text-[var(--text-heading-primary)] tracking-tight flex items-center gap-2">
                 <Layers className="w-4 h-4 text-[var(--accent-text)]" />
-                <span>Spesifikasi Fitur Terverifikasi</span>
+                <span>{lang === 'en' ? 'Verified Feature Specifications' : 'Spesifikasi Fitur Terverifikasi'}</span>
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -534,7 +569,12 @@ export const ProjectDetailPage: React.FC = () => {
                   <div key={shot.id} className="space-y-1.5">
                     <ScreenshotImage
                       src={shot.path}
-                      alt={shot.caption || `Cuplikan Layar ${project.name} #${idx + 1}`}
+                      alt={
+                        shot.caption ||
+                        (lang === 'en'
+                          ? `${project.name} Screenshot #${idx + 1}`
+                          : `Cuplikan Layar ${project.name} #${idx + 1}`)
+                      }
                       index={idx}
                     />
                     {shot.caption && (
@@ -549,14 +589,20 @@ export const ProjectDetailPage: React.FC = () => {
                   <ScreenshotImage
                     key={idx}
                     src={shot}
-                    alt={`Cuplikan Layar ${project.name} #${idx + 1}`}
+                    alt={
+                      lang === 'en'
+                        ? `${project.name} Screenshot #${idx + 1}`
+                        : `Cuplikan Layar ${project.name} #${idx + 1}`
+                    }
                     index={idx}
                   />
                 ))}
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-[var(--border-default)] bg-[var(--bg-card)] p-8 text-center text-xs text-[var(--text-metadata)]">
-                Belum ada screenshot yang dipublikasikan untuk proyek ini.
+                {lang === 'en'
+                  ? 'No screenshots have been published for this project yet.'
+                  : 'Belum ada screenshot yang dipublikasikan untuk proyek ini.'}
               </div>
             )}
           </section>
@@ -566,7 +612,7 @@ export const ProjectDetailPage: React.FC = () => {
             <section className="space-y-4" aria-labelledby="activity-timeline-title">
               <h2 id="activity-timeline-title" className="text-lg font-bold text-[var(--text-heading-primary)] tracking-tight flex items-center gap-2">
                 <Clock className="w-4 h-4 text-[var(--accent-text)]" />
-                <span>Linimasa Perkembangan Proyek</span>
+                <span>{lang === 'en' ? 'Project Development Timeline' : 'Linimasa Perkembangan Proyek'}</span>
               </h2>
 
               <div className="space-y-3">
@@ -585,7 +631,7 @@ export const ProjectDetailPage: React.FC = () => {
                       <p className="text-xs text-[var(--text-body)] leading-relaxed">{evt.description}</p>
                     </div>
                     <span className="text-xs font-mono text-[var(--text-metadata)] shrink-0">
-                      {new Date(evt.timestamp).toLocaleDateString('id-ID', {
+                      {new Date(evt.timestamp).toLocaleDateString(lang === 'en' ? 'en-US' : 'id-ID', {
                         day: 'numeric',
                         month: 'short',
                         year: 'numeric',
@@ -617,13 +663,15 @@ export const ProjectDetailPage: React.FC = () => {
                 ))}
               </ul>
               {project.registrationOpen && (
-                <button
+                <SakugaButton
                   type="button"
+                  variant="primary"
+                  size="sm"
                   onClick={() => setIsRegisterModalOpen(true)}
-                  className="w-full mt-2 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
+                  className="w-full mt-2"
                 >
                   {locale.projectDetail.joinTestingAction}
-                </button>
+                </SakugaButton>
               )}
             </div>
           )}
@@ -640,15 +688,16 @@ export const ProjectDetailPage: React.FC = () => {
                 {locale.projectDetail.readyForReleaseInfo}
               </p>
               {project.playStoreUrl ? (
-                <a
+                <SakugaButton
                   href={project.playStoreUrl}
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-xs transition-colors"
+                  variant="primary"
+                  size="sm"
+                  className="w-full"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>{locale.projectDetail.playStoreAction}</span>
-                </a>
+                </SakugaButton>
               ) : (
                 <div className="text-[11px] text-[var(--text-secondary)] pt-1">
                   {lang === 'en'

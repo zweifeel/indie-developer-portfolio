@@ -24,6 +24,11 @@ export interface FacilitySeatSlot {
   facingAngleY: number;
   state: 'AT_LOUNGE' | 'POOL_RELAXING' | 'PLAYING_BILLIARD' | 'EXERCISING';
   logMsg: string;
+  logMsgEn?: string;
+}
+
+export function getFacilitySlotLog(slot: FacilitySeatSlot, lang: 'id' | 'en' = 'id'): string {
+  return lang === 'en' ? slot.logMsgEn || slot.logMsg : slot.logMsg;
 }
 
 export const LOUNGE_SEAT_SLOTS: FacilitySeatSlot[] = [
@@ -33,6 +38,7 @@ export const LOUNGE_SEAT_SLOTS: FacilitySeatSlot[] = [
     facingAngleY: 0,
     state: 'AT_LOUNGE',
     logMsg: 'Duduk di Sofa Lounge & berdiskusi santai dengan tim.',
+    logMsgEn: 'Relaxing on the Lounge sofa and chatting with the team.',
   },
   {
     pos: [0.95, 0, -2.36],
@@ -40,6 +46,7 @@ export const LOUNGE_SEAT_SLOTS: FacilitySeatSlot[] = [
     facingAngleY: 0,
     state: 'AT_LOUNGE',
     logMsg: 'Duduk di Sofa Lounge & berdiskusi santai dengan tim.',
+    logMsgEn: 'Relaxing on the Lounge sofa and chatting with the team.',
   },
   {
     pos: [-0.95, 0, 2.36],
@@ -47,6 +54,7 @@ export const LOUNGE_SEAT_SLOTS: FacilitySeatSlot[] = [
     facingAngleY: Math.PI,
     state: 'AT_LOUNGE',
     logMsg: 'Duduk di Sofa Lounge & berdiskusi santai dengan tim.',
+    logMsgEn: 'Relaxing on the Lounge sofa and chatting with the team.',
   },
   {
     pos: [0.95, 0, 2.36],
@@ -54,6 +62,7 @@ export const LOUNGE_SEAT_SLOTS: FacilitySeatSlot[] = [
     facingAngleY: Math.PI,
     state: 'AT_LOUNGE',
     logMsg: 'Duduk di Sofa Lounge & berdiskusi santai dengan tim.',
+    logMsgEn: 'Relaxing on the Lounge sofa and chatting with the team.',
   },
   {
     pos: [-2.28, 0, 0],
@@ -61,6 +70,7 @@ export const LOUNGE_SEAT_SLOTS: FacilitySeatSlot[] = [
     facingAngleY: Math.PI / 2,
     state: 'AT_LOUNGE',
     logMsg: 'Duduk santai di Armchair Lounge bersama rekan tim.',
+    logMsgEn: 'Seated comfortably in a Lounge armchair with teammates.',
   },
   {
     pos: [2.28, 0, 0],
@@ -68,6 +78,7 @@ export const LOUNGE_SEAT_SLOTS: FacilitySeatSlot[] = [
     facingAngleY: -Math.PI / 2,
     state: 'AT_LOUNGE',
     logMsg: 'Duduk santai di Armchair Lounge bersama rekan tim.',
+    logMsgEn: 'Seated comfortably in a Lounge armchair with teammates.',
   },
 ];
 
@@ -78,6 +89,7 @@ export const SPORT_ACTIVITY_SLOTS: FacilitySeatSlot[] = [
     facingAngleY: 0,
     state: 'PLAYING_BILLIARD',
     logMsg: 'Bermain biliar santai setelah sprint selesai.',
+    logMsgEn: 'Playing a casual game of pool after finishing a sprint.',
   },
   {
     pos: [1.5, 0, -14.02],
@@ -85,6 +97,7 @@ export const SPORT_ACTIVITY_SLOTS: FacilitySeatSlot[] = [
     facingAngleY: Math.PI,
     state: 'EXERCISING',
     logMsg: 'Berolahraga joging di treadmill Gym.',
+    logMsgEn: 'Jogging steadily on the Gym treadmill.',
   },
   {
     pos: [3.3, 0, -11.9],
@@ -92,6 +105,7 @@ export const SPORT_ACTIVITY_SLOTS: FacilitySeatSlot[] = [
     facingAngleY: 0,
     state: 'EXERCISING',
     logMsg: 'Latihan peregangan & kekuatan di matras Gym.',
+    logMsgEn: 'Doing stretching & core workout on the Gym mat.',
   },
 ];
 
@@ -102,6 +116,7 @@ export const POOL_ACTIVITY_SLOTS: FacilitySeatSlot[] = [
     facingAngleY: -Math.PI / 2,
     state: 'POOL_RELAXING',
     logMsg: 'Bersantai menikmati udara segar di Pool Terrace.',
+    logMsgEn: 'Unwinding on a lounger at the sunlit Pool Terrace.',
   },
   {
     pos: [3.22, 0, 12.5],
@@ -109,6 +124,7 @@ export const POOL_ACTIVITY_SLOTS: FacilitySeatSlot[] = [
     facingAngleY: -Math.PI / 2,
     state: 'POOL_RELAXING',
     logMsg: 'Istirahat sejenak di kursi santai kolam renang.',
+    logMsgEn: 'Taking a short break on a poolside sunbed.',
   },
   {
     pos: [3.22, 0, 14.4],
@@ -116,6 +132,7 @@ export const POOL_ACTIVITY_SLOTS: FacilitySeatSlot[] = [
     facingAngleY: -Math.PI / 2,
     state: 'POOL_RELAXING',
     logMsg: 'Menikmati angin sore di tepi kolam renang.',
+    logMsgEn: 'Enjoying the evening breeze beside the studio pool.',
   },
 ];
 
@@ -903,7 +920,10 @@ export function calculateRoomCoordinates(index: number): {
  * Generate dynamic rooms and their 5 assigned human crew members
  * based on ANY list of projects (from projects.json or CMS).
  */
-export function provisionProcedural3DCampus(projects?: readonly Project[] | Project[]): {
+export function provisionProcedural3DCampus(
+  projects?: readonly Project[] | Project[],
+  lang: 'id' | 'en' = 'id'
+): {
   rooms: DynamicProjectRoom3D[];
   crew: ProjectCrewMember3D[];
 } {
@@ -980,7 +1000,8 @@ export function provisionProcedural3DCampus(projects?: readonly Project[] | Proj
         currentState: 'WORKING_AT_DESK',
         speed: 2.2,
         deskItem: DESK_ITEMS[role],
-        currentActivityLog: `Bekerja pada modul ${proj.name}`,
+        currentActivityLog:
+          lang === 'en' ? `Working on ${proj.name} modules` : `Bekerja pada modul ${proj.name}`,
         isSleeping: false,
         speedBuffUntil: 0,
         activeChatBubble: null,
@@ -1020,9 +1041,11 @@ const CAFE_SEED_SLOTS: Vector3Tuple[] = [
  */
 export function seedInitialLivingCampusDistribution(
   crew: ProjectCrewMember3D[],
-  rooms: DynamicProjectRoom3D[]
+  rooms: DynamicProjectRoom3D[],
+  lang: 'id' | 'en' = 'id'
 ): ProjectCrewMember3D[] {
   const result = crew.map((c) => ({ ...c, currentPos: [...c.currentPos] as Vector3Tuple }));
+  const isEn = lang === 'en';
 
   let loungeIdx = 0;
   let sportIdx = 0;
@@ -1037,7 +1060,9 @@ export function seedInitialLivingCampusDistribution(
     if (roomCrew[0] && !sleeperPlaced) {
       roomCrew[0].currentState = 'SLEEPING';
       roomCrew[0].isSleeping = true;
-      roomCrew[0].currentActivityLog = 'Tertidur sejenak menunggu proses build...';
+      roomCrew[0].currentActivityLog = isEn
+        ? 'Taking a quick power nap while waiting on build...'
+        : 'Tertidur sejenak menunggu proses build...';
       sleeperPlaced = true;
     }
 
@@ -1051,14 +1076,14 @@ export function seedInitialLivingCampusDistribution(
         activeRestA.facingAngleY = seat.facingAngleY;
         activeRestA.currentState = seat.state;
         activeRestA.activityHoldUntil = now + 20000;
-        activeRestA.currentActivityLog = seat.logMsg;
+        activeRestA.currentActivityLog = getFacilitySlotLog(seat, lang);
       } else if (poolIdx < 3 && poolIdx < POOL_ACTIVITY_SLOTS.length) {
         const ps = POOL_ACTIVITY_SLOTS[poolIdx++];
         activeRestA.currentPos = [...ps.pos];
         activeRestA.facingAngleY = ps.facingAngleY;
         activeRestA.currentState = ps.state;
         activeRestA.activityHoldUntil = now + 22000;
-        activeRestA.currentActivityLog = ps.logMsg;
+        activeRestA.currentActivityLog = getFacilitySlotLog(ps, lang);
       }
     }
 
@@ -1069,19 +1094,23 @@ export function seedInitialLivingCampusDistribution(
         activeRestB.facingAngleY = sp.facingAngleY;
         activeRestB.currentState = sp.state;
         activeRestB.activityHoldUntil = now + 22000;
-        activeRestB.currentActivityLog = sp.logMsg;
+        activeRestB.currentActivityLog = getFacilitySlotLog(sp, lang);
       } else if (cafeIdx < CAFE_SEED_SLOTS.length) {
         activeRestB.currentPos = [...CAFE_SEED_SLOTS[cafeIdx++]];
         activeRestB.facingAngleY = 0;
         activeRestB.currentState = 'AT_PANTRY';
         activeRestB.activityHoldUntil = now + 18000;
-        activeRestB.currentActivityLog = 'Menikmati espresso hangat di Artisan Cafe Bar.';
+        activeRestB.currentActivityLog = isEn
+          ? 'Enjoying fresh hot espresso at Artisan Cafe Bar.'
+          : 'Menikmati espresso hangat di Artisan Cafe Bar.';
       } else if (rIdx % 2 === 1) {
         activeRestB.currentPos = [room.centerPos[0] + 1.2, 0, room.centerPos[2] + 0.4];
         activeRestB.facingAngleY = Math.PI / 2;
         activeRestB.currentState = 'CHATTING';
         activeRestB.activityHoldUntil = now + 15000;
-        activeRestB.currentActivityLog = `Berdiskusi hangat di ruang ${room.projectName}.`;
+        activeRestB.currentActivityLog = isEn
+          ? `Discussing features inside ${room.projectName} workspace.`
+          : `Berdiskusi hangat di ruang ${room.projectName}.`;
       }
     }
   });
@@ -1094,4 +1123,57 @@ export function seedInitialLivingCampusDistribution(
   }
 
   return result;
+}
+
+/**
+ * Translate live crew state logs & expire stale chat bubbles when UI language toggles live
+ */
+export function localizeCrewStateSnapshot(
+  crew: ProjectCrewMember3D[],
+  lang: 'id' | 'en'
+): ProjectCrewMember3D[] {
+  const isEn = lang === 'en';
+  const allSlots = [...LOUNGE_SEAT_SLOTS, ...SPORT_ACTIVITY_SLOTS, ...POOL_ACTIVITY_SLOTS];
+
+  return crew.map((c) => {
+    const matchedSlot = allSlots.find(
+      (s) => Math.hypot(c.currentPos[0] - s.pos[0], c.currentPos[2] - s.pos[2]) < 0.85
+    );
+    let log = c.currentActivityLog;
+    if (matchedSlot) {
+      log = getFacilitySlotLog(matchedSlot, lang);
+    } else if (c.currentState === 'SLEEPING' || c.isSleeping) {
+      log = isEn
+        ? 'Taking a quick power nap while waiting on build...'
+        : 'Tertidur sejenak menunggu proses build...';
+    } else if (c.currentState === 'AT_PANTRY') {
+      log = isEn
+        ? 'Enjoying fresh hot espresso at Artisan Cafe Bar.'
+        : 'Menikmati espresso hangat di Artisan Cafe Bar.';
+    } else if (c.currentState === 'PLAYING_BILLIARD') {
+      log = isEn ? 'Playing pool after wrapping a sprint.' : 'Bermain biliar santai setelah sprint selesai.';
+    } else if (c.currentState === 'EXERCISING') {
+      log = isEn ? 'Working out at the Gym Recreation Zone.' : 'Berolahraga di Zona Gym & Rekreasi.';
+    } else if (c.currentState === 'POOL_RELAXING') {
+      log = isEn ? 'Unwinding on the sunny Pool Terrace.' : 'Bersantai di tepi Pool Terrace.';
+    } else if (c.currentState === 'AT_LOUNGE') {
+      log = isEn ? 'Relaxing at the Collaboration Lounge.' : 'Bersantai di Collaboration Lounge.';
+    } else if (c.currentState === 'CELEBRATING') {
+      log = isEn ? 'Celebrating release milestone readiness!' : 'Merayakan kesiapan rilis produk!';
+    } else if (c.currentState === 'CHATTING') {
+      log = isEn ? `Chatting with teammates (${c.projectName}).` : `Berdiskusi hangat di ruang ${c.projectName}.`;
+    } else if (c.currentState === 'WALKING') {
+      log = isEn ? `Heading across the studio campus (${c.projectName}).` : `Berjalan menuju tujuan di kampus studio.`;
+    } else if (c.currentState === 'STRETCHING' || c.currentState === 'INSPECTING_SCREEN') {
+      log = isEn ? `Reviewing sprint boards in ${c.projectName}.` : `Memeriksa papan sprint di ruang ${c.projectName}.`;
+    } else {
+      log = isEn ? `Working on ${c.projectName} modules` : `Bekerja pada modul ${c.projectName}`;
+    }
+
+    return {
+      ...c,
+      currentActivityLog: log,
+      activeChatBubble: null,
+    };
+  });
 }

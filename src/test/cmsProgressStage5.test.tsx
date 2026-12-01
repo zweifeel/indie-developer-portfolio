@@ -730,7 +730,7 @@ describe('STAGE 5: CMS Progress Metadata & Project Detail Integration Suite', ()
       expect(screen.getByRole('heading', { level: 1, name: /DompetNalar/i })).toBeInTheDocument();
 
       // 2. Strategic Roadmap Section
-      expect(screen.getByRole('heading', { level: 2, name: /Strategic Roadmap/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 2, name: /Peta Jalan Strategis|Strategic Roadmap/i })).toBeInTheDocument();
       // Public milestones rendered
       expect(screen.getByText('Arsitektur Inti & Manajemen Anggaran')).toBeInTheDocument();
       expect(screen.getByText('Google Play Compliance & AdMob app-ads.txt')).toBeInTheDocument();

@@ -119,13 +119,13 @@ describe('Milestone 6.3 — Pre-Registration Status Integration & Verification',
       expect(detailFile).toContain("project.status === 'PRE_REGISTRATION'");
       // Ensures no fake registration buttons or fabricated external URLs
       expect(detailFile).toContain('project.testingUrl');
-      expect(detailFile).toContain('id.projectDetail.preRegistrationAction');
+      expect(detailFile).toContain('locale.projectDetail.preRegistrationAction');
     });
 
     it('ProjectsPage filter options include PRE_REGISTRATION', () => {
       const projectsPageFile = readFileSync(resolve(rootDir, 'src/pages/ProjectsPage.tsx'), 'utf-8');
       expect(projectsPageFile).toContain("key: 'PRE_REGISTRATION'");
-      expect(projectsPageFile).toContain('id.filters.statusPreRegistration');
+      expect(projectsPageFile).toContain('locale.filters.statusPreRegistration');
     });
 
     it('AdminPage editing dropdown includes PRE_REGISTRATION option', () => {

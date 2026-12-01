@@ -11,8 +11,8 @@ import {
   ProjectCrewMember3D,
 } from '../../../types/virtualOffice3D';
 import {
-  RANDOM_THOUGHT_BUBBLES,
-  CASUAL_DIALOGUES,
+  getLocalizedThoughtBubbles,
+  getLocalizedCasualDialogues,
 } from '../../../data/virtualOfficeDialogueBank';
 
 /**
@@ -59,9 +59,12 @@ export function updateBubbleExpirations(
  */
 export function evaluateAutonomousBubbles(
   crewList: ProjectCrewMember3D[],
-  currentTime: number
+  currentTime: number,
+  lang: 'id' | 'en' = 'id'
 ): ProjectCrewMember3D[] {
   const updatedCrew = [...crewList];
+  const casualDialogues = getLocalizedCasualDialogues(lang);
+  const thoughtBubbles = getLocalizedThoughtBubbles(lang);
 
   // 1. Proximity Check: pairs of crew members who are within talking distance (< 4.2 units)
   const walkingCrew = updatedCrew.filter(
@@ -84,7 +87,7 @@ export function evaluateAutonomousBubbles(
 
       if (dist < 4.0) {
         // Trigger conversation exchange
-        const dialogue = CASUAL_DIALOGUES[Math.floor(Math.random() * CASUAL_DIALOGUES.length)];
+        const dialogue = casualDialogues[Math.floor(Math.random() * casualDialogues.length)];
         
         a.activeChatBubble = {
           id: `dialogue_${currentTime}_${a.id}`,
@@ -118,7 +121,7 @@ export function evaluateAutonomousBubbles(
   const availableCrew = updatedCrew.filter((c) => !c.activeChatBubble);
   if (availableCrew.length > 0 && Math.random() < 0.25) {
     const luckyCrew = availableCrew[Math.floor(Math.random() * availableCrew.length)];
-    const thoughtText = RANDOM_THOUGHT_BUBBLES[Math.floor(Math.random() * RANDOM_THOUGHT_BUBBLES.length)];
+    const thoughtText = thoughtBubbles[Math.floor(Math.random() * thoughtBubbles.length)];
 
     luckyCrew.activeChatBubble = {
       id: `thought_${currentTime}_${luckyCrew.id}`,

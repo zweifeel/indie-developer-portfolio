@@ -10,7 +10,7 @@
 
 import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import * as THREE from 'three';
-import { Link } from 'react-router-dom';
+import { SakugaButton } from '../SakugaButton';
 import {
   Maximize2,
   Minimize2,
@@ -34,6 +34,7 @@ import {
 import {
   generateCampusObstacles,
   seedInitialLivingCampusDistribution,
+  localizeCrewStateSnapshot,
 } from '../../data/virtualOffice3DConfig';
 import { isCoreProjectSlug } from '../../data/workspaceCatalog';
 import {
@@ -188,6 +189,24 @@ interface CrewAnimationController {
     selectedRoomIdRef.current = selectedRoomId;
   }, [selectedRoomId]);
   const { lang, locale } = useLanguage();
+  const langRef = useRef<'id' | 'en'>(lang);
+  useEffect(() => {
+    langRef.current = lang;
+    if (crewStateRef.current.length > 0) {
+      crewStateRef.current = localizeCrewStateSnapshot(crewStateRef.current, lang);
+      setActiveBubbles([]);
+      const first = crewStateRef.current[0];
+      if (first) {
+        setSpotlightCrew({
+          name: first.name,
+          role: first.role,
+          projectName: first.projectName,
+          activity: first.currentActivityLog,
+        });
+      }
+      setLastFeedback(null);
+    }
+  }, [lang]);
 
   // Initialize scene data
   const { initialRooms, initialCrew } = useMemo(() => {
@@ -249,7 +268,8 @@ interface CrewAnimationController {
   // Execute Visitor Command via Parser + Choreography Engine
   const handleExecuteCommand = useCallback((rawInput: string) => {
     const focusedRoomSlug = activeRoom?.projectSlug || null;
-    const result = executeVisitorCommand(rawInput, crewStateRef.current, focusedRoomSlug);
+    const activeLang = langRef.current;
+    const result = executeVisitorCommand(rawInput, crewStateRef.current, focusedRoomSlug, activeLang);
     let nextCrew = result.updatedCrew;
     if (result.choreographyTrigger) {
       const choreo = startVisitorChoreography(
@@ -257,7 +277,8 @@ interface CrewAnimationController {
         choreographyRef.current,
         nextCrew,
         roomsRef.current,
-        Date.now()
+        Date.now(),
+        activeLang
       );
       choreographyRef.current = choreo.nextState;
       nextCrew = choreo.nextCrew;
@@ -270,9 +291,9 @@ interface CrewAnimationController {
         {
           id: `log_${Date.now()}`,
           timestamp: new Date().toLocaleTimeString(),
-          crewName: 'Pengunjung',
+          crewName: activeLang === 'en' ? 'Visitor' : 'Pengunjung',
           projectId: 'campus',
-          projectName: 'Kampus Virtual',
+          projectName: activeLang === 'en' ? 'Virtual Campus' : 'Kampus Virtual',
           message: result.feedback.message,
           type: 'command',
         },
@@ -300,7 +321,7 @@ interface CrewAnimationController {
 
     // 2. Scene Assembly (seeded with expressive alive initial distribution for live diorama!)
     const assembled = assembleProcedural3DCampus(projects);
-    const livingCrew = seedInitialLivingCampusDistribution(assembled.crew, assembled.rooms);
+    const livingCrew = seedInitialLivingCampusDistribution(assembled.crew, assembled.rooms, langRef.current);
     assembled.crew.splice(0, assembled.crew.length, ...livingCrew);
     syncCrewMeshes(assembled.crew, assembled.crewMeshMap);
 
@@ -992,7 +1013,8 @@ interface CrewAnimationController {
         choreographyRef.current,
         crewStateRef.current,
         deltaSec,
-        wallNow
+        wallNow,
+        langRef.current
       );
       choreographyRef.current = choreoStep.nextState;
       crewStateRef.current = choreoStep.nextCrew;
@@ -1055,7 +1077,8 @@ interface CrewAnimationController {
         crewStateRef.current,
         deltaSec,
         wallNow,
-        campusObstaclesRef.current
+        campusObstaclesRef.current,
+        langRef.current
       );
       crewStateRef.current = moveResult.updatedCrew;
       if (moveResult.arrivedLogs.length > 0) {
@@ -1066,7 +1089,12 @@ interface CrewAnimationController {
       decisionTimer += deltaMs;
       if (decisionTimer > 3500) {
         decisionTimer = 0;
-        const decResult = evaluateRandomDecisions(crewStateRef.current, wallNow, roomsRef.current);
+        const decResult = evaluateRandomDecisions(
+          crewStateRef.current,
+          wallNow,
+          roomsRef.current,
+          langRef.current
+        );
         crewStateRef.current = decResult.updatedCrew;
         if (decResult.decisionLogs.length > 0) {
           setActivityLogs((prev) => [...decResult.decisionLogs, ...prev.slice(0, 40)]);
@@ -1077,7 +1105,11 @@ interface CrewAnimationController {
       dialogueTimer += deltaMs;
       if (dialogueTimer > 4000) {
         dialogueTimer = 0;
-        crewStateRef.current = evaluateAutonomousBubbles(crewStateRef.current, wallNow);
+        crewStateRef.current = evaluateAutonomousBubbles(
+          crewStateRef.current,
+          wallNow,
+          langRef.current
+        );
       }
 
       // Clean expired bubbles
@@ -1591,9 +1623,11 @@ interface CrewAnimationController {
 
             {/* Room Footer Action */}
             <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
-              <Link
+              <SakugaButton
                 to={isCoreProjectSlug(activeRoom.projectSlug) ? `/projects/${activeRoom.projectSlug}` : '/projects'}
-                className="w-full py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-md"
+                variant="primary"
+                size="sm"
+                className="w-full"
               >
                 <span>
                   {isCoreProjectSlug(activeRoom.projectSlug)
@@ -1603,7 +1637,7 @@ interface CrewAnimationController {
                       : `Buka Katalog Workspace (${activeRoom.projectName})`}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              </SakugaButton>
             </div>
           </div>
         </div>

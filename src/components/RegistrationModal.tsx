@@ -15,7 +15,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   onClose,
   project,
 }) => {
-  const { locale } = useLanguage();
+  const { lang, locale } = useLanguage();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const [formData, setFormData] = useState<RegistrationFormValues>({
@@ -87,7 +87,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
     if (formData.honeypot && formData.honeypot.trim().length > 0) {
       setSubmissionResult({
         success: true,
-        message: 'Pendaftaran berhasil diproses.',
+        message: lang === 'en' ? 'Registration processed successfully.' : 'Pendaftaran berhasil diproses.',
       });
       setIsSubmitted(true);
       return;
@@ -112,10 +112,19 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
         setSubmissionResult(result);
         setIsSubmitted(true);
       } else {
-        setServerError(result.message || 'Gagal memproses pendaftaran. Silakan coba kembali.');
+        setServerError(
+          result.message ||
+            (lang === 'en'
+              ? 'Failed to process registration. Please try again.'
+              : 'Gagal memproses pendaftaran. Silakan coba kembali.')
+        );
       }
     } catch {
-      setServerError('Terjadi kendala jaringan saat menghubungi server pendaftaran.');
+      setServerError(
+        lang === 'en'
+          ? 'A network issue occurred while contacting the registration server.'
+          : 'Terjadi kendala jaringan saat menghubungi server pendaftaran.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -144,7 +153,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
           onClick={onClose}
           type="button"
           className="absolute top-5 right-5 p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] hover:bg-[var(--bg-surface)] transition-colors focus:outline-hidden focus:ring-2 focus:ring-[var(--accent)] cursor-pointer"
-          aria-label="Tutup jendela pendaftaran"
+          aria-label={lang === 'en' ? 'Close registration dialog' : 'Tutup jendela pendaftaran'}
         >
           <X className="w-5 h-5" />
         </button>

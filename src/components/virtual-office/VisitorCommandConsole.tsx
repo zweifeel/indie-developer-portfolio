@@ -28,7 +28,7 @@ import {
   VisitorCommandFeedback,
 } from '../../types/virtualOffice3D';
 import {
-  VISITOR_COMMAND_CATALOG,
+  getLocalizedCommandCatalog,
 } from '../../data/virtualOfficeDialogueBank';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -47,8 +47,9 @@ export const VisitorCommandConsole: React.FC<VisitorCommandConsoleProps> = ({
   focusedProjectName,
   isDefaultMinimized = false,
 }) => {
-  const { locale } = useLanguage();
+  const { lang, locale } = useLanguage();
   const vo = locale.virtualOffice;
+  const commandCatalog = getLocalizedCommandCatalog(lang);
   const [inputText, setInputText] = useState('');
   const [showGuide, setShowGuide] = useState(false);
   const [isMinimized, setIsMinimized] = useState<boolean>(isDefaultMinimized);
@@ -322,7 +323,7 @@ export const VisitorCommandConsole: React.FC<VisitorCommandConsoleProps> = ({
             </p>
 
             <div className="space-y-2.5">
-              {VISITOR_COMMAND_CATALOG.map((cmd) => (
+              {commandCatalog.map((cmd) => (
                 <div
                   key={cmd.command}
                   className="p-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1"
@@ -335,7 +336,7 @@ export const VisitorCommandConsole: React.FC<VisitorCommandConsoleProps> = ({
                   </div>
                   <p className="text-xs text-[var(--text-body)]">{cmd.description}</p>
                   <div className="text-[11px] text-[var(--text-metadata)] font-mono">
-                    Alias: {cmd.aliases.join(', ')}
+                    {lang === 'en' ? 'Aliases' : 'Alias'}: {cmd.aliases.join(', ')}
                   </div>
                 </div>
               ))}

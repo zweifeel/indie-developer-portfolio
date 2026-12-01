@@ -21,6 +21,7 @@ import {
   SPORT_ACTIVITY_SLOTS,
   POOL_ACTIVITY_SLOTS,
   FacilitySeatSlot,
+  getFacilitySlotLog,
   getInRoomWanderTargets,
   buildCorridorRoute,
 } from '../../../data/virtualOffice3DConfig';
@@ -38,10 +39,15 @@ export function stepCrewMovement(
   crewList: ProjectCrewMember3D[],
   deltaSeconds: number,
   now: number,
-  obstacles: ObstacleBox3D[] = []
+  obstacles: ObstacleBox3D[] = [],
+  lang: 'id' | 'en' = 'id'
 ): { updatedCrew: ProjectCrewMember3D[]; arrivedLogs: StudioActivityLog[] } {
   const arrivedLogs: StudioActivityLog[] = [];
-  const timestamp = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  const isEn = lang === 'en';
+  const timestamp = new Date().toLocaleTimeString(isEn ? 'en-US' : 'id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
   const claimedSlotsThisFrame: Vector3Tuple[] = [];
   const isFacilitySlotOccupied = (slotPos: Vector3Tuple, selfId: string): boolean => {
@@ -163,17 +169,21 @@ export function stepCrewMovement(
               nextState = altSlot.state;
               finalPos = [...altSlot.pos];
               finalFacing = altSlot.facingAngleY;
-              logMsg = altSlot.logMsg;
+              logMsg = getFacilitySlotLog(altSlot, lang);
             } else {
               nextState = 'CHATTING';
-              logMsg = 'Berdiri mengobrol santai bersama rekan tim.';
+              logMsg = isEn
+                ? 'Standing and chatting casually with teammates.'
+                : 'Berdiri mengobrol santai bersama rekan tim.';
             }
           }
         } else if (distToChair < 0.85) {
           nextState = 'WORKING_AT_DESK';
           finalPos = [...targetChair];
           finalFacing = Math.PI; // Face forward towards computer screen
-          logMsg = `Duduk kembali di kursi kerja dan mengetik modul ${crew.projectName}.`;
+          logMsg = isEn
+            ? `Seated back at desk working on ${crew.projectName} modules.`
+            : `Duduk kembali di kursi kerja dan mengetik modul ${crew.projectName}.`;
         } else {
           // Check Sport & Recreation Zone (center [0, 0, -12.5])
           const distToSport = calculateGroundDistance(arrivedPos, [0, 0, -12.5]);
@@ -188,10 +198,12 @@ export function stepCrewMovement(
               nextState = sp.state;
               finalPos = [...sp.pos];
               finalFacing = sp.facingAngleY;
-              logMsg = sp.logMsg;
+              logMsg = getFacilitySlotLog(sp, lang);
             } else {
               nextState = 'CHATTING';
-              logMsg = 'Menyaksikan rekan berolahraga di Zona Rekreasi.';
+              logMsg = isEn
+                ? 'Watching teammates work out in the Recreation Zone.'
+                : 'Menyaksikan rekan berolahraga di Zona Rekreasi.';
             }
           } else if (distToPool < 6.2 && arrivedPos[2] > 7.5 && arrivedPos[2] < 17.0) {
             const ps = findFreeFacilitySlot(POOL_ACTIVITY_SLOTS, arrivedPos, crew.id);
@@ -200,14 +212,18 @@ export function stepCrewMovement(
               nextState = ps.state;
               finalPos = [...ps.pos];
               finalFacing = ps.facingAngleY;
-              logMsg = ps.logMsg;
+              logMsg = getFacilitySlotLog(ps, lang);
             } else {
               nextState = 'CHATTING';
-              logMsg = 'Menikmati angin segar berdiri di dek Pool Terrace.';
+              logMsg = isEn
+                ? 'Enjoying fresh air standing by the Pool Terrace deck.'
+                : 'Menikmati angin segar berdiri di dek Pool Terrace.';
             }
           } else if (distToPantry < 5) {
             nextState = 'AT_PANTRY';
-            logMsg = `Tiba di Artisan Cafe untuk menikmati espresso hangat.`;
+            logMsg = isEn
+              ? 'Arrived at Artisan Cafe Bar for a warm espresso.'
+              : 'Tiba di Artisan Cafe untuk menikmati espresso hangat.';
           } else if (distToLounge < 5.5) {
             const freeLounge = findFreeFacilitySlot(LOUNGE_SEAT_SLOTS, arrivedPos, crew.id);
             if (freeLounge) {
@@ -215,23 +231,31 @@ export function stepCrewMovement(
               nextState = freeLounge.state;
               finalPos = [...freeLounge.pos];
               finalFacing = freeLounge.facingAngleY;
-              logMsg = freeLounge.logMsg;
+              logMsg = getFacilitySlotLog(freeLounge, lang);
             } else {
               nextState = 'CHATTING';
-              logMsg = 'Berdiskusi hangat bersama rekan di Collaboration Lounge.';
+              logMsg = isEn
+                ? 'Chatting warmly with teammates in Collaboration Lounge.'
+                : 'Berdiskusi hangat bersama rekan di Collaboration Lounge.';
             }
           } else {
             // In-room activity
             const dice = Math.random();
             if (dice < 0.35) {
               nextState = 'STRETCHING';
-              logMsg = `Melakukan peregangan sejenak di ruang ${crew.projectName}.`;
+              logMsg = isEn
+                ? `Taking a quick stretch inside ${crew.projectName} workspace.`
+                : `Melakukan peregangan sejenak di ruang ${crew.projectName}.`;
             } else if (dice < 0.70) {
               nextState = 'INSPECTING_SCREEN';
-              logMsg = `Memeriksa layar monitor / papan ide di ruang ${crew.projectName}.`;
+              logMsg = isEn
+                ? `Checking sprint monitors & idea board in ${crew.projectName}.`
+                : `Memeriksa layar monitor / papan ide di ruang ${crew.projectName}.`;
             } else {
               nextState = 'CHATTING';
-              logMsg = `Berdiskusi santai dengan rekan tim di ruang ${crew.projectName}.`;
+              logMsg = isEn
+                ? `Chatting briefly with teammates in ${crew.projectName}.`
+                : `Berdiskusi santai dengan rekan tim di ruang ${crew.projectName}.`;
             }
           }
         }
@@ -395,11 +419,16 @@ export function stepCrewMovement(
 export function evaluateRandomDecisions(
   crewList: ProjectCrewMember3D[],
   now: number,
-  rooms: DynamicProjectRoom3D[] = []
+  rooms: DynamicProjectRoom3D[] = [],
+  lang: 'id' | 'en' = 'id'
 ): { updatedCrew: ProjectCrewMember3D[]; decisionLogs: StudioActivityLog[] } {
   const updatedCrew = crewList.map((c) => ({ ...c }));
   const decisionLogs: StudioActivityLog[] = [];
-  const timestamp = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  const isEn = lang === 'en';
+  const timestamp = new Date().toLocaleTimeString(isEn ? 'en-US' : 'id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
   // Group crew by project so every room gets a chance to be lively
   const projectGroups = new Map<string, ProjectCrewMember3D[]>();
@@ -432,14 +461,18 @@ export function evaluateRandomDecisions(
         // Doze off / take a micro nap
         candidate.currentState = 'SLEEPING';
         candidate.isSleeping = true;
-        candidate.currentActivityLog = 'Tertidur sejenak karena lelah kompilasi build...';
+        candidate.currentActivityLog = isEn
+          ? 'Dozen off briefly waiting on build compile...'
+          : 'Tertidur sejenak karena lelah kompilasi build...';
         decisionLogs.push({
           id: `log_${now}_${candidate.id}`,
           timestamp,
           projectId: candidate.projectId,
           projectName: candidate.projectName,
           crewName: candidate.name,
-          message: `Tertidur sejenak di meja kerja (${candidate.projectName}).`,
+          message: isEn
+            ? `Took a micro-nap at desk (${candidate.projectName}).`
+            : `Tertidur sejenak di meja kerja (${candidate.projectName}).`,
           type: 'work',
         });
       } else if (dice < 0.35 && matchingRoom) {
@@ -452,7 +485,9 @@ export function evaluateRandomDecisions(
         candidate.targetPos = [...inRoomRoute[0]];
         candidate.pathQueue = inRoomRoute.slice(1);
         candidate.isSleeping = false;
-        candidate.currentActivityLog = `Bangkit dari meja untuk berkeliling di ruang ${candidate.projectName}`;
+        candidate.currentActivityLog = isEn
+          ? `Stepped away from desk to stroll inside ${candidate.projectName}`
+          : `Bangkit dari meja untuk berkeliling di ruang ${candidate.projectName}`;
 
         decisionLogs.push({
           id: `log_${now}_${candidate.id}`,
@@ -460,7 +495,9 @@ export function evaluateRandomDecisions(
           projectId: candidate.projectId,
           projectName: candidate.projectName,
           crewName: candidate.name,
-          message: `Berdiri meregangkan badan dan berkeliling di ruang ${candidate.projectName}.`,
+          message: isEn
+            ? `Stood up to stretch inside ${candidate.projectName}.`
+            : `Berdiri meregangkan badan dan berkeliling di ruang ${candidate.projectName}.`,
           type: 'movement',
         });
       } else if (dice < 0.65) {
@@ -515,18 +552,25 @@ export function evaluateRandomDecisions(
               pos: [...chosen.slot.pos],
               facingAngleY: chosen.slot.facingAngleY,
               targetState: chosen.slot.state,
-              logMsg: chosen.slot.logMsg,
+              logMsg: getFacilitySlotLog(chosen.slot, lang),
             }
           : null;
         candidate.isSleeping = false;
-        const destLabels: Record<string, string> = {
-          pantry_coffee_bar: 'Artisan Cafe Bar',
-          collaboration_plaza: 'Sofa Lounge',
-          sport_recreation: 'Zona Gym & Biliar',
-          pool_terrace: 'Teras Kolam Renang',
-        };
+        const destLabels: Record<string, string> = isEn
+          ? {
+              pantry_coffee_bar: 'Artisan Cafe Bar',
+              collaboration_plaza: 'Collaboration Lounge',
+              sport_recreation: 'Gym & Billiard Zone',
+              pool_terrace: 'Pool Terrace',
+            }
+          : {
+              pantry_coffee_bar: 'Artisan Cafe Bar',
+              collaboration_plaza: 'Sofa Lounge',
+              sport_recreation: 'Zona Gym & Biliar',
+              pool_terrace: 'Teras Kolam Renang',
+            };
         const destName = destLabels[chosen.destId] || 'Collaboration Lounge';
-        candidate.currentActivityLog = `Berjalan menuju ${destName}`;
+        candidate.currentActivityLog = isEn ? `Walking to ${destName}` : `Berjalan menuju ${destName}`;
 
         decisionLogs.push({
           id: `log_${now}_${candidate.id}`,
@@ -534,7 +578,9 @@ export function evaluateRandomDecisions(
           projectId: candidate.projectId,
           projectName: candidate.projectName,
           crewName: candidate.name,
-          message: `Meninggalkan meja untuk pergi ke ${destName}.`,
+          message: isEn
+            ? `Left desk to visit ${destName}.`
+            : `Meninggalkan meja untuk pergi ke ${destName}.`,
           type: 'movement',
         });
       }
@@ -556,7 +602,9 @@ export function evaluateRandomDecisions(
         candidate.currentState = 'WALKING';
         candidate.targetPos = [...route[0]];
         candidate.pathQueue = route.slice(1);
-        candidate.currentActivityLog = `Kembali ke ruang kerja ${candidate.projectName}`;
+        candidate.currentActivityLog = isEn
+          ? `Returning to ${candidate.projectName} workspace`
+          : `Kembali ke ruang kerja ${candidate.projectName}`;
 
         decisionLogs.push({
           id: `log_${now}_${candidate.id}`,
@@ -564,7 +612,9 @@ export function evaluateRandomDecisions(
           projectId: candidate.projectId,
           projectName: candidate.projectName,
           crewName: candidate.name,
-          message: `Selesai istirahat dan berjalan kembali ke ruang ${candidate.projectName}.`,
+          message: isEn
+            ? `Finished break and heading back to ${candidate.projectName}.`
+            : `Selesai istirahat dan berjalan kembali ke ruang ${candidate.projectName}.`,
           type: 'movement',
         });
       }
