@@ -298,6 +298,13 @@ export const ProjectDetailPage: React.FC = () => {
 
           {/* Top Actions based on Status */}
           <div className="flex flex-wrap md:flex-col gap-2.5 shrink-0">
+            {isReleased && (
+              <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--status-ready-bg)] border border-[var(--status-ready-border)] text-[var(--status-ready-text)] text-xs font-medium">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-ready-dot)]" />
+                <span>{lang === 'en' ? 'Live on Google Play' : 'Resmi di Google Play'}</span>
+              </span>
+            )}
+
             {isReadyForRelease && (
               <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--status-ready-bg)] border border-[var(--status-ready-border)] text-[var(--status-ready-text)] text-xs font-medium">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-ready-dot)]" />
@@ -671,6 +678,34 @@ export const ProjectDetailPage: React.FC = () => {
                   className="w-full mt-2"
                 >
                   {locale.projectDetail.joinTestingAction}
+                </SakugaButton>
+              )}
+            </div>
+          )}
+
+          {isReleased && (
+            <div className="rounded-2xl border border-[var(--status-ready-border)] bg-[var(--bg-card)] p-6 space-y-3">
+              <div className="flex items-center gap-2 text-[var(--text-heading-primary)]">
+                <span className="h-2 w-2 rounded-full bg-[var(--status-ready-dot)]" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--status-ready-text)]">
+                  {lang === 'en' ? 'Status: Released' : 'Status: Sudah Dirilis'}
+                </h3>
+              </div>
+              <p className="text-xs text-[var(--text-body)] leading-relaxed">
+                {lang === 'en'
+                  ? 'This app is officially published and available to download directly on Google Play Store.'
+                  : 'Aplikasi ini sudah resmi dirilis dan dapat langsung diunduh melalui Google Play Store.'}
+              </p>
+              {project.playStoreUrl && (
+                <SakugaButton
+                  href={project.playStoreUrl}
+                  target="_blank"
+                  variant="primary"
+                  size="sm"
+                  className="w-full"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>{locale.projectDetail.playStoreAction}</span>
                 </SakugaButton>
               )}
             </div>

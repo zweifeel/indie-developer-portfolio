@@ -115,7 +115,7 @@ describe('Milestone 6 Acceptance Suite — Product Enhancement & Studio Operatio
       const dompetnalar = slugMap.get('dompetnalar');
       expect(dompetnalar).toBeDefined();
       expect(dompetnalar?.category).toBe('APPLICATION');
-      expect(dompetnalar?.status).toBe('READY_FOR_RELEASE');
+      expect(dompetnalar?.status).toBe('RELEASED');
       expect(dompetnalar?.registrationOpen).toBe(false);
 
       // 2. idle-master

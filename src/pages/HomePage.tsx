@@ -54,7 +54,10 @@ export const HomePage: React.FC = () => {
   const [activeGalleryIdx, setActiveGalleryIdx] = useState<Record<string, number>>({});
 
   const mobileKasir = closedTestingProjects.find((p) => p.registrationOpen) || closedTestingProjects[0];
-  const dompetNalar = readyProjects[0];
+  const dompetNalar =
+    allProjects.find((p) => p.slug === 'dompetnalar') ||
+    allProjects.find((p) => p.status === 'RELEASED') ||
+    readyProjects[0];
   const worklume = allProjects.find((p) => p.slug === 'worklume');
 
   const campusProjects = useMemo(() => buildFullCampusProjects(allProjects, lang), [allProjects, lang]);
@@ -277,7 +280,7 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
-      {/* SECTION 1: DOMPETNALAR SPOTLIGHT (READY_FOR_RELEASE) */}
+      {/* SECTION 1: DOMPETNALAR SPOTLIGHT (RELEASED / READY_FOR_RELEASE) */}
       {dompetNalar && (
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-8 sm:p-10">
@@ -285,26 +288,61 @@ export const HomePage: React.FC = () => {
               <div className="max-w-2xl space-y-3">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--status-ready-bg)] border border-[var(--status-ready-border)] text-xs font-mono text-[var(--status-ready-text)]">
                   <span className="h-2 w-2 rounded-full bg-[var(--status-ready-dot)]" />
-                  <span>{lang === 'en' ? 'Closed Testing Completed' : 'Tahap Closed Testing Selesai'}</span>
+                  <span>
+                    {dompetNalar.status === 'RELEASED'
+                      ? lang === 'en'
+                        ? 'Officially Released on Google Play'
+                        : 'Resmi Dirilis di Google Play'
+                      : lang === 'en'
+                        ? 'Closed Testing Completed'
+                        : 'Tahap Closed Testing Selesai'}
+                  </span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text-heading-primary)] tracking-tight">
-                  {dompetNalar.name} — {lang === 'en' ? 'Google Play Ready' : 'Siap Rilis Google Play'}
+                  {dompetNalar.name} —{' '}
+                  {dompetNalar.status === 'RELEASED'
+                    ? lang === 'en'
+                      ? 'Now Live on Google Play'
+                      : 'Sudah Dirilis di Google Play'
+                    : lang === 'en'
+                      ? 'Google Play Ready'
+                      : 'Siap Rilis Google Play'}
                 </h2>
                 <p className="text-sm sm:text-base text-[var(--text-body)] leading-relaxed">
                   {dompetNalar.shortDescription}{' '}
-                  {lang === 'en'
-                    ? 'All 14-day closed testing criteria have been fulfilled and the release is queued for Google Play Store.'
-                    : 'Seluruh kriteria pengujian tertutup 14 hari telah dipenuhi dan saat ini dalam antrean peluncuran publik Google Play Store.'}
+                  {dompetNalar.status === 'RELEASED'
+                    ? lang === 'en'
+                      ? 'Now officially published on Google Play Store and ready to download on Android devices.'
+                      : 'Kini telah resmi dirilis di Google Play Store dan dapat langsung diunduh di perangkat Android.'
+                    : lang === 'en'
+                      ? 'All 14-day closed testing criteria have been fulfilled and the release is queued for Google Play Store.'
+                      : 'Seluruh kriteria pengujian tertutup 14 hari telah dipenuhi dan saat ini dalam antrean peluncuran publik Google Play Store.'}
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
                   <div className="flex items-center gap-2 text-xs text-[var(--text-body)]">
                     <CheckCircle2 className="w-4 h-4 text-[var(--status-ready-dot)] shrink-0" />
-                    <span>{lang === 'en' ? 'Google Play closed testing completed' : 'Closed testing Google Play tuntas'}</span>
+                    <span>
+                      {dompetNalar.status === 'RELEASED'
+                        ? lang === 'en'
+                          ? 'Live on Google Play Store'
+                          : 'Tersedia resmi di Google Play Store'
+                        : lang === 'en'
+                          ? 'Google Play closed testing completed'
+                          : 'Closed testing Google Play tuntas'}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-[var(--text-body)]">
                     <CheckCircle2 className="w-4 h-4 text-[var(--status-ready-dot)] shrink-0" />
-                    <span>{lang === 'en' ? 'Public launch preparation' : 'Persiapan peluncuran publik'}</span>
+                    <span>
+                      {dompetNalar.status === 'RELEASED'
+                        ? lang === 'en'
+                          ? 'Offline-first finance & debt payoff planner'
+                          : 'Perencana keuangan & pelunasan utang offline-first'
+                        : lang === 'en'
+                          ? 'Public launch preparation'
+                          : 'Persiapan peluncuran publik'}
+                    </span>
                   </div>
                 </div>
               </div>

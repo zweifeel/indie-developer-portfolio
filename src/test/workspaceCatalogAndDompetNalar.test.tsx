@@ -11,7 +11,7 @@ import {
   WORKSPACE_PROJECTS_ID,
   WORKSPACE_PROJECTS_EN,
 } from '../data/workspaceCatalog';
-import { resetProjectsCache } from '../services/projectService';
+import { fetchPublishedProjects, resetProjectsCache } from '../services/projectService';
 import { STAGE3_REPOSITORY_MAP } from '../services/githubWebhookService';
 import { LanguageProvider } from '../context/LanguageContext';
 import { ProjectsPage } from '../pages/ProjectsPage';
@@ -45,10 +45,11 @@ describe('Full Workspace Catalog (20 Projects), DompetNalar Play Store Link & Ze
     window.localStorage.clear();
   });
 
-  it('keeps 6 canonical projects in projects.json and attaches DompetNalar live Play Store URL', () => {
+  it('keeps 6 canonical projects in projects.json and attaches DompetNalar RELEASED status & live Play Store URL', () => {
     expect(projectsJson).toHaveLength(6);
     const dompet = projectsJson.find((p) => p.slug === 'dompetnalar');
     expect(dompet).toBeDefined();
+    expect(dompet?.status).toBe('RELEASED');
     expect(dompet?.playStoreUrl).toBe(
       'https://play.google.com/store/apps/details?id=com.aistudio.finsmart.kptxvw'
     );
@@ -125,5 +126,39 @@ describe('Full Workspace Catalog (20 Projects), DompetNalar Play Store Link & Ze
   it('uses clean DompetNalar canonicalName without leftover visible FinSmart wording', () => {
     expect(STAGE3_REPOSITORY_MAP['dompetnalar'].canonicalName).toBe('DompetNalar');
     expect(STAGE3_REPOSITORY_MAP['dompetnalar'].canonicalName.toLowerCase()).not.toContain('finsmart');
+  });
+
+  it('enriches legacy pre-release CMS DompetNalar record to RELEASED + live Google Play URL', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          success: true,
+          data: (projectsJson as Record<string, unknown>[]).map((p) =>
+            p.slug === 'dompetnalar'
+              ? {
+                  ...p,
+                  status: 'READY_FOR_RELEASE',
+                  playStoreUrl: '',
+                  screenshots: [],
+                  version: '',
+                  publishState: 'PUBLISHED',
+                }
+              : { ...p, publishState: 'PUBLISHED' }
+          ),
+          source: 'cms-live',
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+
+    const res = await fetchPublishedProjects();
+    expect(res.isUnavailable).toBe(false);
+    const dompet = res.projects.find((p) => p.slug === 'dompetnalar');
+    expect(dompet?.status).toBe('RELEASED');
+    expect(dompet?.playStoreUrl).toBe(
+      'https://play.google.com/store/apps/details?id=com.aistudio.finsmart.kptxvw'
+    );
+    expect(dompet?.screenshots.length).toBeGreaterThanOrEqual(2);
+    expect(dompet?.version).toBe('1.0.17');
   });
 });

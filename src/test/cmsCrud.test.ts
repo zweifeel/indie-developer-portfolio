@@ -590,7 +590,7 @@ describe('SleepyKoala CMS — Gate 2A: Admin Dashboard & CRUD Operations Test Su
       expect(projects).toHaveLength(6);
 
       const expectedMap: Record<string, { name: string; category: string; status: string; featured: boolean }> = {
-        'dompetnalar': { name: 'DompetNalar', category: 'APPLICATION', status: 'READY_FOR_RELEASE', featured: true },
+        'dompetnalar': { name: 'DompetNalar', category: 'APPLICATION', status: 'RELEASED', featured: true },
         'idle-master': { name: 'IDLE MASTER', category: 'GAME', status: 'WORK_IN_PROGRESS', featured: false },
         'mobile-kasir': { name: 'Mobile Kasir', category: 'APPLICATION', status: 'CLOSED_TESTING', featured: true },
         'idle-mining': { name: 'Idle Mining', category: 'GAME', status: 'WORK_IN_PROGRESS', featured: false },
@@ -607,11 +607,11 @@ describe('SleepyKoala CMS — Gate 2A: Admin Dashboard & CRUD Operations Test Su
         expect(p.featured).toBe(exp.featured);
       }
 
-      // CRITICAL: READY_FOR_RELEASE must NOT equal RELEASED
+      // CRITICAL: DompetNalar now uses RELEASED (distinct from READY_FOR_RELEASE)
       const dompetNalar = projects.find((p: any) => p.slug === 'dompetnalar');
       expect(dompetNalar).toBeDefined();
-      expect(dompetNalar?.status).toBe('READY_FOR_RELEASE');
-      expect(dompetNalar?.status).not.toBe('RELEASED');
+      expect(dompetNalar?.status).toBe('RELEASED');
+      expect(dompetNalar?.status).not.toBe('READY_FOR_RELEASE');
     });
 
     it('verifies archive and restore lifecycle does not delete data (soft-delete)', async () => {

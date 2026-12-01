@@ -214,7 +214,7 @@ describe('Milestone 6.3 — Pre-Registration Status Integration & Verification',
       expect(mobileKasir?.status).toBe('CLOSED_TESTING');
 
       const dompetNalar = allProjects.find((p) => p.slug === 'dompetnalar');
-      expect(dompetNalar?.status).toBe('READY_FOR_RELEASE');
+      expect(dompetNalar?.status).toBe('RELEASED');
 
       const theBrokenOrigin = allProjects.find((p) => p.slug === 'the-broken-origin');
       expect(theBrokenOrigin?.status).toBe('WORK_IN_PROGRESS');

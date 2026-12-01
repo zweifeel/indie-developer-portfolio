@@ -33,12 +33,12 @@ describe('Project Service & Official Projects Verification', () => {
     expect(ids).not.toContain('sound-craft-studio');
   });
 
-  it('validates DompetNalar has status READY_FOR_RELEASE and live PlayStoreUrl', () => {
+  it('validates DompetNalar has status RELEASED and live PlayStoreUrl', () => {
     const dompetNalar = getProjectBySlug('dompetnalar');
     expect(dompetNalar).toBeDefined();
     expect(dompetNalar?.name).toBe('DompetNalar');
     expect(dompetNalar?.category).toBe('APPLICATION');
-    expect(dompetNalar?.status).toBe('READY_FOR_RELEASE');
+    expect(dompetNalar?.status).toBe('RELEASED');
     expect(dompetNalar?.playStoreUrl).toBe(
       'https://play.google.com/store/apps/details?id=com.aistudio.finsmart.kptxvw'
     );
@@ -84,8 +84,8 @@ describe('Project Service & Official Projects Verification', () => {
   it('calculates project statistics dynamically matching official numbers for 6 projects', () => {
     const stats = calculateProjectStatistics();
     expect(stats.totalProjects).toBe(6);
-    expect(stats.readyForReleaseProjects).toBe(1);
-    expect(stats.releasedProjects).toBe(0);
+    expect(stats.readyForReleaseProjects).toBe(0);
+    expect(stats.releasedProjects).toBe(1);
     expect(stats.closedTestingProjects).toBe(1);
     expect(stats.workInProgressProjects).toBe(4);
     expect(stats.totalGames).toBe(3);
@@ -101,8 +101,7 @@ describe('Project Service & Official Projects Verification', () => {
     expect(featured.map((p) => p.id)).toContain('worklume');
 
     const ready = getReadyForReleaseProjects();
-    expect(ready.length).toBe(1);
-    expect(ready[0].id).toBe('dompetnalar');
+    expect(ready.length).toBe(0);
 
     const closed = getClosedTestingProjects();
     expect(closed.length).toBe(1);

@@ -18,6 +18,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 }) => {
   const { lang } = useLanguage();
   const isReady = project.status === 'READY_FOR_RELEASE';
+  const isReleased = project.status === 'RELEASED';
   const isClosedTesting = project.status === 'CLOSED_TESTING';
   const isPreReg = project.status === 'PRE_REGISTRATION';
 
@@ -74,6 +75,12 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
                   ? `Needs Testers (${project.testerRequirementDays || 14} Days)`
                   : `Butuh Penguji (${project.testerRequirementDays || 14} Hari)`}
               </span>
+            </span>
+          )}
+          {isReleased && (
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--status-ready-text)] bg-[var(--status-ready-bg)] border border-[var(--status-ready-border)] rounded-md px-2 py-0.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-ready-dot)]" />
+              <span>{lang === 'en' ? 'Live on Google Play' : 'Tersedia di Google Play'}</span>
             </span>
           )}
           {isReady && (

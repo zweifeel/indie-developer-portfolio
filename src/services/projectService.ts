@@ -42,6 +42,49 @@ export function isValidProject(data: unknown): data is Project {
 // Initial baseline projects from static projects.json
 const initialStaticProjects: readonly Project[] = (rawProjects as unknown[]).filter(isValidProject);
 
+/**
+ * Enrich already-published CMS records with verified static metadata when
+ * upstream CMS still lacks playStoreUrl/screenshots or holds a stale pre-release status
+ * for DompetNalar. Only runs on already-valid PUBLISHED CMS items (preserves Fail-Closed).
+ */
+export function enrichPublishedCmsProject(project: Project): Project {
+  const staticMatch = initialStaticProjects.find(
+    (s) => s.slug.toLowerCase() === project.slug.toLowerCase()
+  );
+  if (!staticMatch) return project;
+
+  const hasLivePlayUrl = Boolean(project.playStoreUrl && project.playStoreUrl.trim().length > 0);
+
+  if (
+    project.slug.toLowerCase() === 'dompetnalar' &&
+    !hasLivePlayUrl &&
+    staticMatch.status === 'RELEASED' &&
+    Boolean(staticMatch.playStoreUrl && staticMatch.playStoreUrl.trim().length > 0)
+  ) {
+    return {
+      ...project,
+      status: 'RELEASED',
+      playStoreUrl: staticMatch.playStoreUrl,
+      screenshots:
+        project.screenshots.length > 0 ? project.screenshots : staticMatch.screenshots,
+      version: project.version || staticMatch.version,
+      lastUpdated: project.lastUpdated || staticMatch.lastUpdated,
+      shortDescription: staticMatch.shortDescription,
+      fullDescription: staticMatch.fullDescription,
+      tags: staticMatch.tags,
+    };
+  }
+
+  return {
+    ...project,
+    playStoreUrl: hasLivePlayUrl ? project.playStoreUrl : staticMatch.playStoreUrl,
+    screenshots:
+      project.screenshots.length > 0 ? project.screenshots : staticMatch.screenshots,
+    version: project.version || staticMatch.version,
+    lastUpdated: project.lastUpdated || staticMatch.lastUpdated,
+  };
+}
+
 // Mutable in-memory active project list for dynamic CMS synchronization
 let activeProjects: readonly Project[] = initialStaticProjects;
 
@@ -162,7 +205,9 @@ export async function fetchPublishedProjects(): Promise<{
     if (res.ok) {
       const json = await res.json();
       if (json.success && Array.isArray(json.data)) {
-        const validated = (json.data as unknown[]).filter(isValidProject);
+        const validated = (json.data as unknown[])
+          .filter(isValidProject)
+          .map(enrichPublishedCmsProject);
         activeProjects = validated;
         notifyListeners();
         return {

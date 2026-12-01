@@ -79,7 +79,7 @@ describe('UI Component Unit Tests with Official Projects', () => {
     expect(screen.getByText('Format alamat email tidak valid')).toBeInTheDocument();
   });
 
-  it('renders DompetNalar detail with live Play Store button and Siap Rilis badge', () => {
+  it('renders DompetNalar detail with live Play Store button and Sudah Dirilis badge', () => {
     render(
       <MemoryRouter initialEntries={['/projects/dompetnalar']}>
         <Routes>
@@ -99,8 +99,8 @@ describe('UI Component Unit Tests with Official Projects', () => {
           'https://play.google.com/store/apps/details?id=com.aistudio.finsmart.kptxvw'
       )
     ).toBe(true);
-    // Must display Siap Rilis
-    expect(screen.getAllByText(/Siap Rilis/i).length).toBeGreaterThan(0);
+    // Must display Sudah Dirilis
+    expect(screen.getAllByText(/Sudah Dirilis/i).length).toBeGreaterThan(0);
   });
 
   it('renders Mobile Kasir detail with Closed Testing registration button', () => {

@@ -112,7 +112,7 @@ describe('SleepyKoala CMS — Gate 2D.3 Final Acceptance Suite', () => {
           slug: 'dompetnalar',
           name: 'DompetNalar',
           category: 'APPLICATION',
-          status: 'READY_FOR_RELEASE',
+          status: 'RELEASED',
           registrationOpen: false,
         },
         {
@@ -174,10 +174,10 @@ describe('SleepyKoala CMS — Gate 2D.3 Final Acceptance Suite', () => {
       expect(closedTestingProjects[0].registrationOpen).toBe(true);
     });
 
-    it('verifies DompetNalar is the only project in READY_FOR_RELEASE', () => {
-      const readyProjects = rawProjects.filter((p) => p.status === 'READY_FOR_RELEASE');
-      expect(readyProjects).toHaveLength(1);
-      expect(readyProjects[0].slug).toBe('dompetnalar');
+    it('verifies DompetNalar is published with RELEASED status', () => {
+      const releasedProjects = rawProjects.filter((p) => p.status === 'RELEASED');
+      expect(releasedProjects).toHaveLength(1);
+      expect(releasedProjects[0].slug).toBe('dompetnalar');
     });
   });
 
