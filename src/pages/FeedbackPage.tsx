@@ -51,16 +51,16 @@ export const FeedbackPage: React.FC = () => {
   if (!project) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-24 text-center">
-        <div className="w-14 h-14 mx-auto rounded-2xl bg-stone-900 border border-stone-800 text-stone-300 flex items-center justify-center mb-4">
-          <AlertTriangle className="w-7 h-7 text-stone-400" />
+        <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] flex items-center justify-center mb-4">
+          <AlertTriangle className="w-7 h-7 text-[var(--accent-text)]" />
         </div>
-        <h1 className="text-2xl font-bold text-[#F5F5F4] mb-2">{locale.errors.projectNotFound}</h1>
-        <p className="text-sm text-[#A8A29E] mb-8 max-w-md mx-auto">
+        <h1 className="text-2xl font-bold text-[var(--text-heading-primary)] mb-2">{locale.errors.projectNotFound}</h1>
+        <p className="text-sm text-[var(--text-secondary)] mb-8 max-w-md mx-auto">
           {locale.errors.projectNotFoundDesc}
         </p>
         <Link
           to="/projects"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-white text-stone-950 text-sm font-semibold transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--text-heading-primary)] text-[var(--bg-main)] hover:opacity-90 text-sm font-semibold transition-opacity"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{locale.projectDetail.backToProjects}</span>
@@ -124,17 +124,17 @@ export const FeedbackPage: React.FC = () => {
     {
       type: 'BUG_REPORT',
       label: locale.feedback.types.BUG_REPORT,
-      icon: <Bug className="w-4 h-4 text-rose-400" />,
+      icon: <Bug className="w-4 h-4 text-[var(--accent-text)]" />,
     },
     {
       type: 'FEEDBACK',
       label: locale.feedback.types.FEEDBACK,
-      icon: <MessageSquare className="w-4 h-4 text-[#D97757]" />,
+      icon: <MessageSquare className="w-4 h-4 text-[var(--accent-text)]" />,
     },
     {
       type: 'FEATURE_SUGGESTION',
       label: locale.feedback.types.FEATURE_SUGGESTION,
-      icon: <Lightbulb className="w-4 h-4 text-amber-400" />,
+      icon: <Lightbulb className="w-4 h-4 text-[var(--accent-text)]" />,
     },
   ];
 
@@ -144,7 +144,7 @@ export const FeedbackPage: React.FC = () => {
       <div>
         <Link
           to={`/projects/${project.slug}`}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#A8A29E] hover:text-[#FAFAF9] transition-colors underline decoration-[#272B35] hover:decoration-[#D97757] underline-offset-4"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] transition-colors underline decoration-[var(--border-default)] hover:decoration-[var(--accent)] underline-offset-4"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{locale.feedback.backToDetail} {project.name}</span>
@@ -153,12 +153,12 @@ export const FeedbackPage: React.FC = () => {
 
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-4xl font-extrabold text-[#FAFAF9] tracking-tight">
+        <h1 className="text-2xl sm:text-4xl font-extrabold text-[var(--text-heading-primary)] tracking-tight">
           {locale.feedback.title}
         </h1>
-        <p className="mt-2 text-sm text-[#E7E5E4]">
+        <p className="mt-2 text-sm text-[var(--text-body)]">
           {locale.feedback.subtitle}{' '}
-          <strong className="text-[#FAFAF9]">{project.name}</strong>.
+          <strong className="text-[var(--text-heading-primary)]">{project.name}</strong>.
         </p>
       </div>
 
@@ -166,9 +166,9 @@ export const FeedbackPage: React.FC = () => {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="rounded-2xl border border-stone-800 bg-[#181B21] p-6 sm:p-8 space-y-5"
+          className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 sm:p-8 space-y-5"
         >
-          {/* Honeypot field (hidden) */}
+          {/* Honeypot field */}
           <div className="hidden" aria-hidden="true">
             <label htmlFor="hp_feedback">Honeypot</label>
             <input
@@ -180,16 +180,16 @@ export const FeedbackPage: React.FC = () => {
             />
           </div>
 
-          {/* Project Info Banner (Read-only automatically derived) */}
-          <div className="rounded-xl border border-stone-800 bg-stone-900/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          {/* Project Info Banner */}
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div>
-              <span className="text-[#A8A29E]">{locale.feedback.projectLabel}:</span>{' '}
-              <strong className="text-[#FAFAF9] text-sm font-bold ml-1">{project.name}</strong>
-              <span className="ml-2 font-mono text-[#78716C]">(ID: {project.id})</span>
+              <span className="text-[var(--text-secondary)]">{locale.feedback.projectLabel}:</span>{' '}
+              <strong className="text-[var(--text-heading-primary)] text-sm font-bold ml-1">{project.name}</strong>
+              <span className="ml-2 font-mono text-[var(--text-metadata)]">(ID: {project.id})</span>
             </div>
-            <div className="flex items-center gap-2 text-[#A8A29E]">
+            <div className="flex items-center gap-2 text-[var(--text-secondary)]">
               <span>Status:</span>
-              <span className="px-2 py-0.5 rounded bg-stone-850 border border-stone-750 text-[#E7E5E4] font-mono">
+              <span className="px-2 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border-default)] text-[var(--text-body)] font-mono">
                 {locale.statusLabels[project.status]}
               </span>
             </div>
@@ -197,8 +197,8 @@ export const FeedbackPage: React.FC = () => {
 
           {/* Report Type Selector */}
           <div>
-            <label className="block text-xs font-medium text-[#E7E5E4] mb-2">
-              {locale.feedback.reportTypeLabel} <span className="text-[#D97757]">*</span>
+            <label className="block text-xs font-medium text-[var(--text-heading-secondary)] mb-2">
+              {locale.feedback.reportTypeLabel} <span className="text-[var(--accent-text)]">*</span>
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {reportTypes.map((item) => (
@@ -206,10 +206,10 @@ export const FeedbackPage: React.FC = () => {
                   key={item.type}
                   type="button"
                   onClick={() => setFormData({ ...formData, reportType: item.type })}
-                  className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-semibold text-left transition-all ${
+                  className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-semibold text-left transition-all cursor-pointer ${
                     formData.reportType === item.type
-                      ? 'bg-[#D97757]/15 border-[#D97757]/60 text-[#F2F0EB] shadow-xs'
-                      : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200 hover:bg-stone-850'
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--text-heading-primary)] shadow-xs'
+                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] hover:bg-[var(--bg-card-hover)]'
                   }`}
                 >
                   {item.icon}
@@ -222,8 +222,8 @@ export const FeedbackPage: React.FC = () => {
           {/* Tester Identity Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="testerName" className="block text-xs font-medium text-[#E7E5E4] mb-1.5">
-                {locale.feedback.testerNameLabel} <span className="text-[#D97757]">*</span>
+              <label htmlFor="testerName" className="block text-xs font-medium text-[var(--text-heading-secondary)] mb-1.5">
+                {locale.feedback.testerNameLabel} <span className="text-[var(--accent-text)]">*</span>
               </label>
               <input
                 id="testerName"
@@ -234,19 +234,19 @@ export const FeedbackPage: React.FC = () => {
                   if (errors.testerName) setErrors({ ...errors, testerName: undefined });
                 }}
                 placeholder={locale.feedback.testerNamePlaceholder}
-                className={`w-full rounded-xl bg-stone-900 border px-3.5 py-2.5 text-sm text-[#FAFAF9] placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-[#D97757] transition-colors ${
-                  errors.testerName ? 'border-rose-500' : 'border-stone-800'
+                className={`w-full rounded-xl bg-[var(--bg-surface)] border px-3.5 py-2.5 text-sm text-[var(--text-heading-primary)] placeholder-[var(--text-metadata)] focus:outline-hidden focus:ring-2 focus:ring-[var(--accent)] transition-colors ${
+                  errors.testerName ? 'border-rose-500' : 'border-[var(--border-default)]'
                 }`}
                 required
               />
               {errors.testerName && (
-                <p className="mt-1 text-xs text-rose-400">{errors.testerName}</p>
+                <p className="mt-1 text-xs text-rose-500">{errors.testerName}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="testerEmail" className="block text-xs font-medium text-[#E7E5E4] mb-1.5">
-                {locale.feedback.testerEmailLabel} <span className="text-[#D97757]">*</span>
+              <label htmlFor="testerEmail" className="block text-xs font-medium text-[var(--text-heading-secondary)] mb-1.5">
+                {locale.feedback.testerEmailLabel} <span className="text-[var(--accent-text)]">*</span>
               </label>
               <input
                 id="testerEmail"
@@ -257,13 +257,13 @@ export const FeedbackPage: React.FC = () => {
                   if (errors.testerEmail) setErrors({ ...errors, testerEmail: undefined });
                 }}
                 placeholder={locale.feedback.testerEmailPlaceholder}
-                className={`w-full rounded-xl bg-stone-900 border px-3.5 py-2.5 text-sm text-[#FAFAF9] placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-[#D97757] transition-colors ${
-                  errors.testerEmail ? 'border-rose-500' : 'border-stone-800'
+                className={`w-full rounded-xl bg-[var(--bg-surface)] border px-3.5 py-2.5 text-sm text-[var(--text-heading-primary)] placeholder-[var(--text-metadata)] focus:outline-hidden focus:ring-2 focus:ring-[var(--accent)] transition-colors ${
+                  errors.testerEmail ? 'border-rose-500' : 'border-[var(--border-default)]'
                 }`}
                 required
               />
               {errors.testerEmail && (
-                <p className="mt-1 text-xs text-rose-400">{errors.testerEmail}</p>
+                <p className="mt-1 text-xs text-rose-500">{errors.testerEmail}</p>
               )}
             </div>
           </div>
@@ -271,7 +271,7 @@ export const FeedbackPage: React.FC = () => {
           {/* Technical Diagnostics Row */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label htmlFor="appVersion" className="block text-xs font-medium text-[#E7E5E4] mb-1.5">
+              <label htmlFor="appVersion" className="block text-xs font-medium text-[var(--text-heading-secondary)] mb-1.5">
                 {locale.feedback.appVersionLabel}
               </label>
               <input
@@ -280,13 +280,13 @@ export const FeedbackPage: React.FC = () => {
                 value={formData.appVersion}
                 onChange={(e) => setFormData({ ...formData, appVersion: e.target.value })}
                 placeholder={locale.feedback.appVersionPlaceholder}
-                className="w-full rounded-xl bg-stone-900 border border-stone-800 px-3.5 py-2.5 text-sm text-[#FAFAF9] font-mono placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-[#D97757]"
+                className="w-full rounded-xl bg-[var(--bg-surface)] border border-[var(--border-default)] px-3.5 py-2.5 text-sm text-[var(--text-heading-primary)] font-mono placeholder-[var(--text-metadata)] focus:outline-hidden focus:ring-2 focus:ring-[var(--accent)]"
               />
             </div>
 
             <div>
-              <label htmlFor="deviceModel" className="block text-xs font-medium text-[#E7E5E4] mb-1.5">
-                {locale.feedback.deviceModelLabel} <span className="text-[#D97757]">*</span>
+              <label htmlFor="deviceModel" className="block text-xs font-medium text-[var(--text-heading-secondary)] mb-1.5">
+                {locale.feedback.deviceModelLabel} <span className="text-[var(--accent-text)]">*</span>
               </label>
               <input
                 id="deviceModel"
@@ -297,19 +297,19 @@ export const FeedbackPage: React.FC = () => {
                   if (errors.deviceModel) setErrors({ ...errors, deviceModel: undefined });
                 }}
                 placeholder={locale.feedback.deviceModelPlaceholder}
-                className={`w-full rounded-xl bg-stone-900 border px-3.5 py-2.5 text-sm text-[#FAFAF9] placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-[#D97757] transition-colors ${
-                  errors.deviceModel ? 'border-rose-500' : 'border-stone-800'
+                className={`w-full rounded-xl bg-[var(--bg-surface)] border px-3.5 py-2.5 text-sm text-[var(--text-heading-primary)] placeholder-[var(--text-metadata)] focus:outline-hidden focus:ring-2 focus:ring-[var(--accent)] transition-colors ${
+                  errors.deviceModel ? 'border-rose-500' : 'border-[var(--border-default)]'
                 }`}
                 required
               />
               {errors.deviceModel && (
-                <p className="mt-1 text-xs text-rose-400">{errors.deviceModel}</p>
+                <p className="mt-1 text-xs text-rose-500">{errors.deviceModel}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="androidVersion" className="block text-xs font-medium text-[#E7E5E4] mb-1.5">
-                {locale.feedback.androidVersionLabel} <span className="text-[#D97757]">*</span>
+              <label htmlFor="androidVersion" className="block text-xs font-medium text-[var(--text-heading-secondary)] mb-1.5">
+                {locale.feedback.androidVersionLabel} <span className="text-[var(--accent-text)]">*</span>
               </label>
               <input
                 id="androidVersion"
@@ -320,21 +320,21 @@ export const FeedbackPage: React.FC = () => {
                   if (errors.androidVersion) setErrors({ ...errors, androidVersion: undefined });
                 }}
                 placeholder={locale.feedback.androidVersionPlaceholder}
-                className={`w-full rounded-xl bg-stone-900 border px-3.5 py-2.5 text-sm text-[#FAFAF9] placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-[#D97757] transition-colors ${
-                  errors.androidVersion ? 'border-rose-500' : 'border-stone-800'
+                className={`w-full rounded-xl bg-[var(--bg-surface)] border px-3.5 py-2.5 text-sm text-[var(--text-heading-primary)] placeholder-[var(--text-metadata)] focus:outline-hidden focus:ring-2 focus:ring-[var(--accent)] transition-colors ${
+                  errors.androidVersion ? 'border-rose-500' : 'border-[var(--border-default)]'
                 }`}
                 required
               />
               {errors.androidVersion && (
-                <p className="mt-1 text-xs text-rose-400">{errors.androidVersion}</p>
+                <p className="mt-1 text-xs text-rose-500">{errors.androidVersion}</p>
               )}
             </div>
           </div>
 
           {/* Description */}
           <div>
-            <label htmlFor="description" className="block text-xs font-medium text-[#E7E5E4] mb-1.5">
-              {locale.feedback.descriptionLabel} <span className="text-[#D97757]">*</span>
+            <label htmlFor="description" className="block text-xs font-medium text-[var(--text-heading-secondary)] mb-1.5">
+              {locale.feedback.descriptionLabel} <span className="text-[var(--accent-text)]">*</span>
             </label>
             <textarea
               id="description"
@@ -345,22 +345,20 @@ export const FeedbackPage: React.FC = () => {
                 if (errors.description) setErrors({ ...errors, description: undefined });
               }}
               placeholder={locale.feedback.descriptionPlaceholder}
-              className={`w-full rounded-xl bg-stone-900 border px-3.5 py-2.5 text-sm text-[#FAFAF9] placeholder-[#78716C] focus:outline-hidden focus:ring-2 focus:ring-[#D97757] transition-colors ${
-                errors.description ? 'border-rose-500' : 'border-stone-800'
+              className={`w-full rounded-xl bg-[var(--bg-surface)] border px-3.5 py-2.5 text-sm text-[var(--text-heading-primary)] placeholder-[var(--text-metadata)] focus:outline-hidden focus:ring-2 focus:ring-[var(--accent)] transition-colors ${
+                errors.description ? 'border-rose-500' : 'border-[var(--border-default)]'
               }`}
               required
             />
             {errors.description && (
-              <p className="mt-1 text-xs text-rose-400">{errors.description}</p>
+              <p className="mt-1 text-xs text-rose-500">{errors.description}</p>
             )}
           </div>
 
           {/* Honest info notice */}
-          <div className="rounded-xl border border-stone-800 bg-stone-900/60 p-3 flex gap-2.5 items-center text-xs text-[#A8A29E]">
-            <Info className="w-4 h-4 text-[#D97757] shrink-0" />
-            <span>
-              {locale.feedback.infoNotice}
-            </span>
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 flex gap-2.5 items-center text-xs text-[var(--text-secondary)]">
+            <Info className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
+            <span>{locale.feedback.infoNotice}</span>
           </div>
 
           {/* Submit Button */}
@@ -368,7 +366,7 @@ export const FeedbackPage: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#D97757] hover:bg-[#C56445] text-[#111317] text-sm font-bold shadow-xs transition-all hover:scale-[1.01] disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-semibold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
             >
               <Send className="w-4 h-4" />
               <span>{isSubmitting ? locale.feedback.submitting : locale.feedback.submitBtn}</span>
@@ -376,14 +374,14 @@ export const FeedbackPage: React.FC = () => {
           </div>
         </form>
       ) : (
-        <div className="rounded-2xl border border-stone-800 bg-[#181B21] p-8 sm:p-12 text-center shadow-xl space-y-4">
-          <div className="w-12 h-12 mx-auto rounded-full bg-[#111317] border border-[#6B9E78]/50 text-[#6B9E78] flex items-center justify-center">
-            <CheckCircle2 className="w-6 h-6 text-[#6B9E78]" />
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-8 sm:p-12 text-center shadow-xl space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-full bg-[var(--status-ready-bg)] border border-[var(--status-ready-border)] text-[var(--status-ready-text)] flex items-center justify-center">
+            <CheckCircle2 className="w-6 h-6" />
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#FAFAF9] tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-heading-primary)] tracking-tight">
             {locale.feedback.successHeading}
           </h2>
-          <p className="text-sm text-[#E7E5E4] max-w-lg mx-auto leading-relaxed">
+          <p className="text-sm text-[var(--text-body)] max-w-lg mx-auto leading-relaxed">
             {locale.feedback.successDesc}
           </p>
           <div className="pt-4 flex justify-center gap-3">
@@ -396,13 +394,13 @@ export const FeedbackPage: React.FC = () => {
                   description: '',
                 });
               }}
-              className="px-5 py-2.5 rounded-xl border border-stone-800 bg-stone-900 hover:bg-stone-850 text-[#E7E5E4] text-xs font-semibold transition-colors"
+              className="px-5 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-card-hover)] text-[var(--text-body)] text-xs font-semibold transition-colors cursor-pointer"
             >
               {locale.feedback.sendAnotherBtn}
             </button>
             <Link
               to={`/projects/${project.slug}`}
-              className="px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-white text-stone-950 text-xs font-semibold transition-colors"
+              className="px-5 py-2.5 rounded-xl bg-[var(--text-heading-primary)] text-[var(--bg-main)] hover:opacity-90 text-xs font-semibold transition-opacity"
             >
               {locale.feedback.backToDetail} {project.name}
             </Link>

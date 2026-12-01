@@ -342,7 +342,7 @@ export const AdminPage: React.FC = () => {
   };
 
   const handleOpenComplianceModal = (comp: ProjectCompliance) => {
-    setSelectedCompliance(JSON.parse(JSON.stringify(comp)));
+    setSelectedCompliance(structuredClone(comp));
     setComplianceModalOpen(true);
   };
 

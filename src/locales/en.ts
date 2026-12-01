@@ -11,6 +11,8 @@ export const en: TranslationDictionary = {
     activeSuffix: 'Active',
     sfxEnable: 'Enable UI sound',
     sfxDisable: 'Mute UI sound',
+    themeToLight: 'Switch to light theme',
+    themeToDark: 'Switch to dark theme',
     openMenu: 'Open navigation menu',
   },
   hero: {

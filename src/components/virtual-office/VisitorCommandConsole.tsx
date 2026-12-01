@@ -1,13 +1,13 @@
 /**
  * ============================================================================
  * SLEEPYKOALA STUDIO — VISITOR COMMAND CONSOLE (LAPIS 3)
- * 
- * Interactive Command Input Bar, Quick Action Chips, and Command Guide Modal.
+ *
+ * Interactive Command Input Bar, Quick Action Chips, and Native Command Guide Dialog.
  * Allows visitors to trigger real-time 3D actions (wake up, serve coffee, pizza, etc.).
  * ============================================================================
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Send,
   HelpCircle,
@@ -52,10 +52,32 @@ export const VisitorCommandConsole: React.FC<VisitorCommandConsoleProps> = ({
   const [inputText, setInputText] = useState('');
   const [showGuide, setShowGuide] = useState(false);
   const [isMinimized, setIsMinimized] = useState<boolean>(isDefaultMinimized);
+  const guideDialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     setIsMinimized(isDefaultMinimized);
   }, [isDefaultMinimized]);
+
+  useEffect(() => {
+    if (!showGuide) return;
+    const el = guideDialogRef.current;
+    if (!el) return;
+    el.setAttribute('closedby', 'any');
+    if (!el.open) {
+      if (typeof el.showModal === 'function') {
+        el.showModal();
+      } else {
+        el.setAttribute('open', '');
+      }
+    }
+    return () => {
+      if (typeof el.close === 'function' && el.open) {
+        el.close();
+      } else {
+        el.removeAttribute('open');
+      }
+    };
+  }, [showGuide]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,51 +90,43 @@ export const VisitorCommandConsole: React.FC<VisitorCommandConsoleProps> = ({
     onExecuteCommand(cmd);
   };
 
-  // 1. Minimized State: Sleek, compact floating bar freeing 100% of the 3D office view
   if (isMinimized) {
     return (
       <div className={`transition-all duration-300 ease-out ${className}`} data-testid="visitor-console-minimized">
         <button
           type="button"
           onClick={() => setIsMinimized(false)}
-          className="group flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl border border-[#D97757]/50 bg-[#181B21]/95 hover:bg-[#1C2029] backdrop-blur-md shadow-2xl text-[#F2F0EB] transition-all hover:scale-[1.02] cursor-pointer w-full sm:w-auto"
+          className="group flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)]/95 hover:bg-[var(--bg-card-hover)] backdrop-blur-md shadow-xl text-[var(--text-heading-primary)] transition-all cursor-pointer w-full sm:w-auto"
           title={vo.consoleMinimizedTitle}
           data-testid="expand-command-console"
         >
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#6B9E78] shrink-0" />
-            <Sparkles className="w-4 h-4 text-[#D97757] shrink-0" />
-            <span className="text-xs font-mono font-bold text-[#F2F0EB] uppercase tracking-wider">
+            <span className="w-2.5 h-2.5 rounded-full bg-[var(--status-ready-dot)] shrink-0" />
+            <Sparkles className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
+            <span className="text-xs font-mono font-bold text-[var(--text-heading-primary)] uppercase tracking-wider">
               {vo.consoleMinimizedTitle}
             </span>
             {focusedProjectName && (
-              <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-[#111317] border border-[#D97757]/40 text-[10px] font-mono text-[#D97757]">
+              <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[10px] font-mono text-[var(--accent-text)]">
                 {vo.targetPrefix}: {focusedProjectName}
               </span>
             )}
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] text-[#D97757] font-semibold flex items-center gap-1 group-hover:text-[#F2F0EB]">
+            <span className="text-[11px] text-[var(--accent-text)] font-semibold flex items-center gap-1">
               <span>{vo.consoleOpenBtn}</span>
               <ChevronUp className="w-3.5 h-3.5" />
             </span>
           </div>
         </button>
 
-        {/* Floating feedback preview even when minimized */}
         {lastFeedback && (
-          <div
-            className={`mt-2 p-2 px-3 rounded-xl border flex items-center gap-2 text-xs transition-all shadow-md ${
-              lastFeedback.success
-                ? 'border-[#6B9E78]/50 bg-[#181B21]/95 text-[#D6D3CD]'
-                : 'border-[#D4A359]/50 bg-[#181B21]/95 text-[#D4A359]'
-            }`}
-          >
+          <div className="mt-2 p-2 px-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)]/95 text-[var(--text-body)] flex items-center gap-2 text-xs transition-all shadow-md">
             {lastFeedback.success ? (
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#6B9E78] shrink-0" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--status-ready-dot)] shrink-0" />
             ) : (
-              <AlertCircle className="w-3.5 h-3.5 text-[#D4A359] shrink-0" />
+              <AlertCircle className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />
             )}
             <span className="truncate text-[11px] font-medium">{lastFeedback.message}</span>
           </div>
@@ -124,15 +138,15 @@ export const VisitorCommandConsole: React.FC<VisitorCommandConsoleProps> = ({
   return (
     <div className={`space-y-3 transition-all duration-300 ease-out ${className}`} data-testid="visitor-console-expanded">
       {/* 1. Command Input Bar */}
-      <div className="p-3 sm:p-4 rounded-2xl border border-[#272B35] bg-[#181B21]/95 backdrop-blur-md shadow-lg">
+      <div className="p-3 sm:p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]/95 backdrop-blur-md shadow-lg">
         <div className="flex items-center justify-between gap-2 mb-2.5">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#6B9E78]" />
-            <span className="text-xs font-mono font-semibold text-[#F2F0EB] uppercase tracking-wider">
+            <span className="w-2 h-2 rounded-full bg-[var(--status-ready-dot)]" />
+            <span className="text-xs font-mono font-semibold text-[var(--text-heading-primary)] uppercase tracking-wider">
               {vo.consoleHeader}
             </span>
             {focusedProjectName && (
-              <span className="px-2 py-0.5 rounded-full bg-[#111317] border border-[#D97757]/40 text-[10px] font-mono text-[#D97757]">
+              <span className="px-2 py-0.5 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[10px] font-mono text-[var(--accent-text)]">
                 {vo.targetPrefix}: {focusedProjectName}
               </span>
             )}
@@ -142,18 +156,17 @@ export const VisitorCommandConsole: React.FC<VisitorCommandConsoleProps> = ({
             <button
               type="button"
               onClick={() => setShowGuide(true)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-[#272B35] hover:border-[#D97757]/50 bg-[#111317] hover:bg-[#1C2029] text-[#9E9B95] hover:text-[#F2F0EB] text-[11px] font-medium transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--accent)] bg-[var(--bg-surface)] hover:bg-[var(--bg-card-hover)] text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] text-[11px] font-medium transition-colors cursor-pointer"
               title={vo.guideBtn}
             >
               <HelpCircle className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{vo.guideBtn}</span>
             </button>
 
-            {/* Minimize Toggle Button */}
             <button
               type="button"
               onClick={() => setIsMinimized(true)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-[#272B35] hover:border-[#D4A359]/50 bg-[#111317] hover:bg-[#1C2029] text-[#9E9B95] hover:text-[#D4A359] text-[11px] font-medium transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--border-highlight)] bg-[var(--bg-surface)] hover:bg-[var(--bg-card-hover)] text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] text-[11px] font-medium transition-colors cursor-pointer"
               title={vo.minimizeBtn}
               data-testid="minimize-command-console"
             >
@@ -170,13 +183,13 @@ export const VisitorCommandConsole: React.FC<VisitorCommandConsoleProps> = ({
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder={vo.consolePlaceholder}
-              className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-[#272B35] bg-[#111317] text-[#F2F0EB] placeholder-[#78756F] text-xs sm:text-sm focus:outline-none focus:border-[#D97757] focus:ring-1 focus:ring-[#D97757]/50 transition-all font-mono"
+              className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-heading-primary)] placeholder-[var(--text-metadata)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-all font-mono"
             />
             {inputText && (
               <button
                 type="button"
                 onClick={() => setInputText('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78756F] hover:text-[#F2F0EB]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-metadata)] hover:text-[var(--text-heading-primary)]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -186,68 +199,68 @@ export const VisitorCommandConsole: React.FC<VisitorCommandConsoleProps> = ({
           <button
             type="submit"
             disabled={!inputText.trim()}
-            className="px-4 py-2.5 rounded-xl bg-[#D97757] hover:bg-[#C26546] disabled:opacity-40 disabled:hover:bg-[#D97757] text-[#111317] font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shrink-0 cursor-pointer disabled:cursor-not-allowed"
+            className="px-4 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-40 text-white font-semibold text-xs flex items-center gap-1.5 transition-all shadow-md shrink-0 cursor-pointer disabled:cursor-not-allowed"
           >
             <span>{vo.sendBtn}</span>
             <Send className="w-3.5 h-3.5" />
           </button>
         </form>
 
-        {/* 2. Quick Action Chips (Touch-friendly for mobile) */}
+        {/* 2. Quick Action Chips (Restrained Monochrome Style) */}
         <div className="flex items-center gap-2 overflow-x-auto pt-3 scrollbar-none">
-          <span className="text-[10px] font-mono text-[#9E9B95] uppercase shrink-0">{vo.quickActionsLabel}</span>
-          
+          <span className="text-[10px] font-mono text-[var(--text-metadata)] uppercase shrink-0">{vo.quickActionsLabel}</span>
+
           <button
             type="button"
             onClick={() => handleChipClick('/bangunkan')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[#D4A359]/40 bg-[#111317] hover:bg-[#1C2029] text-[#D4A359] text-xs font-medium transition-all shrink-0 hover:scale-[1.02]"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:text-[var(--text-heading-primary)] text-[var(--text-body)] text-xs font-medium transition-all shrink-0 cursor-pointer"
           >
-            <AlarmClock className="w-3.5 h-3.5 text-[#D4A359]" />
+            <AlarmClock className="w-3.5 h-3.5 text-[var(--accent-text)]" />
             <span>{vo.cmdWake}</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleChipClick('/kopi')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[#D4A359]/40 bg-[#111317] hover:bg-[#1C2029] text-[#D6D3CD] text-xs font-medium transition-all shrink-0 hover:scale-[1.02]"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:text-[var(--text-heading-primary)] text-[var(--text-body)] text-xs font-medium transition-all shrink-0 cursor-pointer"
           >
-            <Coffee className="w-3.5 h-3.5 text-[#D4A359]" />
+            <Coffee className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
             <span>{vo.cmdCoffee}</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleChipClick('/pizza')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[#D97757]/40 bg-[#111317] hover:bg-[#1C2029] text-[#D97757] text-xs font-medium transition-all shrink-0 hover:scale-[1.02]"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:text-[var(--text-heading-primary)] text-[var(--text-body)] text-xs font-medium transition-all shrink-0 cursor-pointer"
           >
-            <Pizza className="w-3.5 h-3.5 text-[#D97757]" />
+            <Pizza className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
             <span>{vo.cmdPizza}</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleChipClick('/lembur')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[#7FA1C3]/40 bg-[#111317] hover:bg-[#1C2029] text-[#7FA1C3] text-xs font-medium transition-all shrink-0 hover:scale-[1.02]"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:text-[var(--text-heading-primary)] text-[var(--text-body)] text-xs font-medium transition-all shrink-0 cursor-pointer"
           >
-            <Zap className="w-3.5 h-3.5 text-[#7FA1C3]" />
+            <Zap className="w-3.5 h-3.5 text-[var(--accent-text)]" />
             <span>{vo.cmdOvertime}</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleChipClick('/pesta')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[#6B9E78]/40 bg-[#111317] hover:bg-[#1C2029] text-[#6B9E78] text-xs font-medium transition-all shrink-0 hover:scale-[1.02]"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:text-[var(--text-heading-primary)] text-[var(--text-body)] text-xs font-medium transition-all shrink-0 cursor-pointer"
           >
-            <PartyPopper className="w-3.5 h-3.5 text-[#6B9E78]" />
+            <PartyPopper className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
             <span>{vo.cmdParty}</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleChipClick('/tanya')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[#7FA1C3]/40 bg-[#111317] hover:bg-[#1C2029] text-[#D6D3CD] text-xs font-medium transition-all shrink-0 hover:scale-[1.02]"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:text-[var(--text-heading-primary)] text-[var(--text-body)] text-xs font-medium transition-all shrink-0 cursor-pointer"
           >
-            <MessageSquare className="w-3.5 h-3.5 text-[#7FA1C3]" />
+            <MessageSquare className="w-3.5 h-3.5 text-[var(--accent-text)]" />
             <span>{vo.cmdAsk}</span>
           </button>
         </div>
@@ -255,48 +268,56 @@ export const VisitorCommandConsole: React.FC<VisitorCommandConsoleProps> = ({
 
       {/* 3. Feedback Banner */}
       {lastFeedback && (
-        <div
-          className={`p-3 rounded-2xl border flex items-start gap-2.5 text-xs transition-all animate-fadeIn ${
-            lastFeedback.success
-              ? 'border-[#6B9E78]/45 bg-[#181B21]/95 text-[#D6D3CD]'
-              : 'border-[#D4A359]/45 bg-[#181B21]/95 text-[#D4A359]'
-          }`}
-        >
+        <div className="p-3 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)]/95 text-[var(--text-body)] flex items-start gap-2.5 text-xs transition-all">
           {lastFeedback.success ? (
-            <CheckCircle2 className="w-4 h-4 text-[#6B9E78] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-4 h-4 text-[var(--status-ready-dot)] shrink-0 mt-0.5" />
           ) : (
-            <AlertCircle className="w-4 h-4 text-[#D4A359] shrink-0 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
           )}
           <div className="flex-1">
-            <span className="font-semibold block">{lastFeedback.message}</span>
-            <span className="text-[10px] text-[#9E9B95] font-mono">
+            <span className="font-semibold block text-[var(--text-heading-primary)]">{lastFeedback.message}</span>
+            <span className="text-[10px] text-[var(--text-metadata)] font-mono">
               {vo.timeLabel}: {lastFeedback.timestamp} • {vo.commandLabel}: {lastFeedback.command}
             </span>
           </div>
         </div>
       )}
 
-      {/* 4. Cheat-Sheet Command Guide Modal */}
+      {/* 4. Native Top-Layer Cheat-Sheet Command Guide Dialog */}
       {showGuide && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="relative w-full max-w-lg rounded-3xl border border-[#272B35] bg-[#181B21] p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-[#272B35] pb-3">
+        <dialog
+          ref={guideDialogRef}
+          aria-labelledby="command-guide-title"
+          onCancel={(e) => {
+            e.preventDefault();
+            setShowGuide(false);
+          }}
+          onClick={(e) => {
+            if (e.target === guideDialogRef.current) {
+              setShowGuide(false);
+            }
+          }}
+          className="portfolio-dialog w-[calc(100%-2rem)] max-w-lg rounded-3xl border border-[var(--border-default)] bg-[var(--bg-card)] p-0 shadow-2xl text-[var(--text-body)]"
+        >
+          <div className="p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#D97757]" />
-                <h3 className="text-lg font-bold text-[#F2F0EB]">
+                <Sparkles className="w-5 h-5 text-[var(--accent-text)]" />
+                <h3 id="command-guide-title" className="text-lg font-bold text-[var(--text-heading-primary)]">
                   {vo.guideModalTitle}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowGuide(false)}
-                className="p-1 rounded-xl text-[#9E9B95] hover:text-[#F2F0EB] hover:bg-[#1C2029] transition-colors"
+                aria-label={vo.closeGuide}
+                className="p-1.5 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <p className="text-xs text-[#D6D3CD] leading-relaxed">
+            <p className="text-xs text-[var(--text-body)] leading-relaxed">
               {vo.guideModalDesc}
             </p>
 
@@ -304,16 +325,16 @@ export const VisitorCommandConsole: React.FC<VisitorCommandConsoleProps> = ({
               {VISITOR_COMMAND_CATALOG.map((cmd) => (
                 <div
                   key={cmd.command}
-                  className="p-3 rounded-2xl border border-[#272B35] bg-[#111317] space-y-1"
+                  className="p-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-[#D97757]">
+                    <span className="font-mono text-xs font-bold text-[var(--accent-text)]">
                       {cmd.command}
                     </span>
-                    <span className="text-xs">{cmd.icon} {cmd.label}</span>
+                    <span className="text-xs text-[var(--text-heading-secondary)]">{cmd.icon} {cmd.label}</span>
                   </div>
-                  <p className="text-xs text-[#D6D3CD]">{cmd.description}</p>
-                  <div className="text-[11px] text-[#9E9B95] font-mono">
+                  <p className="text-xs text-[var(--text-body)]">{cmd.description}</p>
+                  <div className="text-[11px] text-[var(--text-metadata)] font-mono">
                     Alias: {cmd.aliases.join(', ')}
                   </div>
                 </div>
@@ -324,13 +345,13 @@ export const VisitorCommandConsole: React.FC<VisitorCommandConsoleProps> = ({
               <button
                 type="button"
                 onClick={() => setShowGuide(false)}
-                className="px-5 py-2 rounded-xl bg-[#F2F0EB] hover:bg-white text-[#111317] font-semibold text-xs transition-colors"
+                className="px-5 py-2 rounded-xl bg-[var(--text-heading-primary)] text-[var(--bg-main)] hover:opacity-90 font-semibold text-xs transition-opacity cursor-pointer"
               >
                 {vo.closeGuide}
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

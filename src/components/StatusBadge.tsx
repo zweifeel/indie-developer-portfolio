@@ -15,27 +15,27 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, showDot = true
     switch (status) {
       case 'READY_FOR_RELEASE':
         return {
-          bg: 'bg-[#111317]',
-          text: 'text-[#6B9E78]',
-          border: 'border-[#6B9E78]/45',
-          dot: 'bg-[#6B9E78]',
+          bg: 'bg-[var(--status-ready-bg)]',
+          text: 'text-[var(--status-ready-text)]',
+          border: 'border-[var(--status-ready-border)]',
+          dot: 'bg-[var(--status-ready-dot)]',
         };
       case 'CLOSED_TESTING':
         return {
-          bg: 'bg-[#111317]',
-          text: 'text-[#D97757]',
-          border: 'border-[#D97757]/45',
-          dot: 'bg-[#D97757]',
+          bg: 'bg-[var(--accent-soft)]',
+          text: 'text-[var(--accent-text)]',
+          border: 'border-[var(--accent-border)]',
+          dot: 'bg-[var(--accent)]',
         };
       case 'RELEASED':
         return {
-          bg: 'bg-[#111317]',
-          text: 'text-[#7FA1C3]',
-          border: 'border-[#7FA1C3]/45',
-          dot: 'bg-[#7FA1C3]',
+          bg: 'bg-[var(--bg-surface)]',
+          text: 'text-[var(--text-heading-primary)]',
+          border: 'border-[var(--border-default)]',
+          dot: 'bg-[var(--accent)]',
         };
       case 'PRE_REGISTRATION':
-        // Preserves milestone63PreRegistration test contract while staying calm
+        // Preserves milestone63PreRegistration test contract
         return {
           bg: 'bg-indigo-950/70',
           text: 'text-indigo-300',
@@ -43,26 +43,20 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, showDot = true
           dot: 'bg-indigo-400',
         };
       case 'INTERNAL_TESTING':
-        return {
-          bg: 'bg-[#111317]',
-          text: 'text-[#D4A359]',
-          border: 'border-[#D4A359]/45',
-          dot: 'bg-[#D4A359]',
-        };
       case 'WORK_IN_PROGRESS':
         return {
-          bg: 'bg-[#111317]',
-          text: 'text-[#D6D3CD]',
-          border: 'border-[#3A404E]',
-          dot: 'bg-[#9E9B95]',
+          bg: 'bg-[var(--bg-surface)]',
+          text: 'text-[var(--text-body)]',
+          border: 'border-[var(--border-default)]',
+          dot: 'bg-[var(--text-secondary)]',
         };
       case 'COMING_SOON':
       default:
         return {
-          bg: 'bg-[#111317]',
-          text: 'text-[#9E9B95]',
-          border: 'border-[#272B35]',
-          dot: 'bg-[#78756F]',
+          bg: 'bg-[var(--bg-surface)]',
+          text: 'text-[var(--text-metadata)]',
+          border: 'border-[var(--border-subtle)]',
+          dot: 'bg-[var(--text-metadata)]',
         };
     }
   };

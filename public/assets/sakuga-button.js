@@ -84,8 +84,8 @@ class Spring {
 
 // ───────── the palette ─────────
 // P is for the effects; the CSS variables below are for the controls.
-const P = { fill: '#f2f0eb', shade: '#8a4b36', line: '#d97757', accent: '#6b9e78', ink: '#181b21', sfx: ['#d97757', '#f2f0eb'] };
-const VARS = '--sk-card:#1c2029;--sk-ink:#f2f0eb;--sk-dim:#9e9b95;--sk-soft:#8a4b36;--sk-pri:#d97757;--sk-pri-ink:#111317;--sk-acc:#6b9e78;--sk-track:#2e3340;--sk-r:12px;--sk-bw:2px;--sk-sh:4px 5px 0 #8a4b36;--sk-btn-sh:4px 5px 0 #8a4b36;--sk-btn-line:#d97757;--sk-alt-sh:4px 5px 0 rgba(107,158,120,0.35);--sk-alt-line:#6b9e78;--sk-tick:#f2f0eb;--sk-fill:#d97757;--sk-on-pri:#111317;';
+const P = { fill: '#eff6ff', shade: '#1e40af', line: '#2563eb', accent: '#3b82f6', ink: '#0f172a', sfx: ['#2563eb', '#f8fafc'] };
+const VARS = '--sk-card:#ffffff;--sk-ink:#0f172a;--sk-dim:#475569;--sk-soft:#1e40af;--sk-pri:#2563eb;--sk-pri-ink:#ffffff;--sk-acc:#2563eb;--sk-track:#cbd5e1;--sk-r:12px;--sk-bw:2px;--sk-sh:4px 5px 0 #1e40af;--sk-btn-sh:4px 5px 0 #1e40af;--sk-btn-line:#2563eb;--sk-alt-sh:4px 5px 0 #e2e8f0;--sk-alt-line:#cbd5e1;--sk-tick:#0f172a;--sk-fill:#2563eb;--sk-on-pri:#ffffff;';
 // :where() keeps these at no specificity, so a page's own :root { --sk-acc: ... } wins.
 const pageCss = `:where(:root){${VARS}}
 canvas.sakuga-fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000}`;

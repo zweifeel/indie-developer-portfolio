@@ -5,7 +5,24 @@
     <link rel="icon" type="image/png" href="/assets/branding/sleepykoala-logo.png" />
     <link rel="canonical" href="https://sleepykoala.pages.dev/" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#111317" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0B0D11" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('color-scheme');
+          var schemeMeta = document.head.querySelector('meta[name="color-scheme"]');
+          var themeMeta = document.head.querySelector('meta[name="theme-color"]');
+          var isDark = saved === 'dark' || (saved !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (schemeMeta && (saved === 'light' || saved === 'dark')) {
+            schemeMeta.content = saved;
+          }
+          if (themeMeta) {
+            themeMeta.content = isDark ? '#0B0D11' : '#F8FAFC';
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta
       name="description"
       content="Portofolio resmi SleepyKoala: indie Android game & application studio, pusat perekrutan Closed Testing 14 hari Google Play, dan pelaporan bug proyek."
@@ -55,7 +72,7 @@
     </script>
     <script src="/assets/sakuga-button.js" defer></script>
   </head>
-  <body class="bg-[#111317] text-[#D6D3CD] antialiased min-h-screen">
+  <body class="antialiased min-h-screen">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

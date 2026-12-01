@@ -22,14 +22,12 @@ export const ProjectsPage: React.FC = () => {
   const { projects: allProjects, isUnavailable, refresh } = useProjects();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // URL-driven filter states
   const categoryParam = (searchParams.get('category') as CategoryFilter) || 'ALL';
   const statusParam = (searchParams.get('status') as StatusFilter) || 'ALL';
   const queryParam = searchParams.get('q') || '';
 
   const [searchQuery, setSearchQuery] = useState(queryParam);
 
-  // Sync state if URL changes externally
   useEffect(() => {
     setSearchQuery(queryParam);
   }, [queryParam]);
@@ -65,20 +63,16 @@ export const ProjectsPage: React.FC = () => {
     setSearchParams(new URLSearchParams());
   };
 
-  // Filtered projects computation
   const filteredProjects = useMemo(() => {
     return allProjects.filter((project) => {
-      // Category filter
       if (categoryParam !== 'ALL' && project.category !== categoryParam) {
         return false;
       }
 
-      // Status filter
       if (statusParam !== 'ALL' && project.status !== statusParam) {
         return false;
       }
 
-      // Search query filter
       if (queryParam) {
         const q = queryParam.toLowerCase();
         const matchesName = project.name.toLowerCase().includes(q);
@@ -117,26 +111,25 @@ export const ProjectsPage: React.FC = () => {
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-8">
       {/* Header */}
       <div>
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg border border-[#272B35] bg-[#181B21] text-xs font-mono text-[#D97757] mb-3">
-          <Layers className="w-3.5 h-3.5 text-[#D97757]" />
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] text-xs font-mono text-[var(--accent-text)] mb-3">
+          <Layers className="w-3.5 h-3.5" />
           <span>Google Play &amp; Platform Studio Directory</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-bold text-[#F2F0EB] tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-bold text-[var(--text-heading-primary)] tracking-tight">
           {locale.projectsPage.title}
         </h1>
-        <p className="mt-2 text-sm sm:text-base text-[#D6D3CD] max-w-2xl leading-relaxed">
+        <p className="mt-2 text-sm sm:text-base text-[var(--text-body)] max-w-2xl leading-relaxed">
           {locale.projectsPage.subtitle}
         </p>
       </div>
 
       {/* Control Bar: Search + Filter Tabs */}
-      <div className="rounded-2xl border border-[#272B35] bg-[#181B21] p-4 sm:p-6 space-y-5">
-        {/* Search Input */}
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 sm:p-6 space-y-5">
         <form onSubmit={handleSearchSubmit} className="relative">
           <label htmlFor="search-projects" className="sr-only">
             {locale.projectsPage.searchPlaceholder}
           </label>
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#78756F]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-metadata)]" />
           <input
             id="search-projects"
             type="search"
@@ -146,16 +139,15 @@ export const ProjectsPage: React.FC = () => {
               updateFilters(undefined, undefined, e.target.value);
             }}
             placeholder={locale.projectsPage.searchPlaceholder}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111317] border border-[#272B35] text-sm text-[#F2F0EB] placeholder-[#78756F] focus:outline-hidden focus:ring-2 focus:ring-[#D97757] transition-colors"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-default)] text-sm text-[var(--text-heading-primary)] placeholder-[var(--text-metadata)] focus:outline-hidden focus:ring-2 focus:ring-[var(--accent)] transition-colors"
           />
         </form>
 
-        {/* Filter Rows */}
         <div className="space-y-3 pt-1">
           {/* Category Filter */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-mono text-[#9E9B95] mr-1 flex items-center gap-1.5">
-              <Filter className="w-3 h-3 text-[#D97757]" />
+            <span className="text-xs font-mono text-[var(--text-secondary)] mr-1 flex items-center gap-1.5">
+              <Filter className="w-3 h-3 text-[var(--accent-text)]" />
               {locale.projectsPage.categoryLabel}:
             </span>
             {categoryOptions.map((opt) => (
@@ -165,8 +157,8 @@ export const ProjectsPage: React.FC = () => {
                 onClick={() => updateFilters(opt.key, undefined, undefined)}
                 className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   categoryParam === opt.key
-                    ? 'bg-[#F2F0EB] text-[#111317] font-semibold'
-                    : 'bg-[#111317] border border-[#272B35] text-[#9E9B95] hover:text-[#F2F0EB] hover:bg-[#1C2029]'
+                    ? 'bg-[var(--accent)] text-white font-semibold'
+                    : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] hover:bg-[var(--bg-card-hover)]'
                 }`}
               >
                 {opt.label}
@@ -176,7 +168,7 @@ export const ProjectsPage: React.FC = () => {
 
           {/* Status Filter */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-mono text-[#9E9B95] mr-1">{locale.projectsPage.statusLabel}:</span>
+            <span className="text-xs font-mono text-[var(--text-secondary)] mr-1">{locale.projectsPage.statusLabel}:</span>
             {statusOptions.map((opt) => (
               <button
                 key={opt.key}
@@ -184,8 +176,8 @@ export const ProjectsPage: React.FC = () => {
                 onClick={() => updateFilters(undefined, opt.key, undefined)}
                 className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   statusParam === opt.key
-                    ? 'bg-[#F2F0EB] text-[#111317] font-semibold'
-                    : 'bg-[#111317] border border-[#272B35] text-[#9E9B95] hover:text-[#F2F0EB] hover:bg-[#1C2029]'
+                    ? 'bg-[var(--accent)] text-white font-semibold'
+                    : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] hover:bg-[var(--bg-card-hover)]'
                 }`}
               >
                 {opt.label}
@@ -196,15 +188,15 @@ export const ProjectsPage: React.FC = () => {
 
         {/* Active Filter Clear Info */}
         {hasActiveFilters && (
-          <div className="pt-2 border-t border-[#272B35] flex items-center justify-between text-xs text-[#9E9B95]">
+          <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-secondary)]">
             <span>
-              {locale.projectsPage.showingCount} <strong className="text-[#F2F0EB]">{filteredProjects.length}</strong> {locale.projectsPage.ofTotal}{' '}
+              {locale.projectsPage.showingCount} <strong className="text-[var(--text-heading-primary)]">{filteredProjects.length}</strong> {locale.projectsPage.ofTotal}{' '}
               {allProjects.length} {locale.projectsPage.projectsUnit}
             </span>
             <button
               type="button"
               onClick={clearAllFilters}
-              className="inline-flex items-center gap-1 text-[#D97757] hover:text-[#F2F0EB] font-medium underline decoration-[#D97757]/50 underline-offset-4 cursor-pointer"
+              className="inline-flex items-center gap-1 text-[var(--accent-text)] hover:text-[var(--text-heading-primary)] font-medium underline decoration-[var(--accent-border)] underline-offset-4 cursor-pointer"
             >
               <XCircle className="w-3.5 h-3.5" />
               <span>{locale.projectsPage.resetFilter}</span>
@@ -215,16 +207,16 @@ export const ProjectsPage: React.FC = () => {
 
       {/* Projects Grid */}
       {isUnavailable ? (
-        <div className="rounded-2xl border border-amber-900/60 bg-amber-950/20 py-16 px-6 text-center">
-          <AlertTriangle className="w-10 h-10 mx-auto text-amber-400 mb-3" />
-          <h2 className="text-lg font-bold text-[#F5F5F4] mb-1">Layanan Katalog Sementara Tidak Tersedia</h2>
-          <p className="text-sm text-[#A8A29E] max-w-md mx-auto mb-6">
+        <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] py-16 px-6 text-center">
+          <AlertTriangle className="w-10 h-10 mx-auto text-[var(--accent-text)] mb-3" />
+          <h2 className="text-lg font-bold text-[var(--text-heading-primary)] mb-1">Layanan Katalog Sementara Tidak Tersedia</h2>
+          <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto mb-6">
             Gagal memuat katalog proyek karena kendala koneksi ke server backend. Silakan periksa koneksi Anda atau coba beberapa saat lagi.
           </p>
           <button
             type="button"
             onClick={() => refresh()}
-            className="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-xs font-semibold transition-colors"
+            className="px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold transition-colors cursor-pointer"
           >
             Coba Lagi
           </button>
@@ -236,24 +228,24 @@ export const ProjectsPage: React.FC = () => {
           ))}
         </div>
       ) : allProjects.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-stone-800 bg-[#0f1118] py-16 px-6 text-center">
-          <Layers className="w-10 h-10 mx-auto text-stone-600 mb-3" />
-          <h2 className="text-lg font-bold text-[#F5F5F4] mb-1">Belum Ada Proyek Publik</h2>
-          <p className="text-sm text-[#A8A29E] max-w-md mx-auto">
+        <div className="rounded-2xl border border-dashed border-[var(--border-default)] bg-[var(--bg-card)] py-16 px-6 text-center">
+          <Layers className="w-10 h-10 mx-auto text-[var(--text-metadata)] mb-3" />
+          <h2 className="text-lg font-bold text-[var(--text-heading-primary)] mb-1">Belum Ada Proyek Publik</h2>
+          <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto">
             Saat ini belum ada proyek yang dipublikasikan ke katalog.
           </p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-[#272B35] bg-[#181B21] py-16 px-6 text-center">
-          <Layers className="w-10 h-10 mx-auto text-[#78756F] mb-3" />
-          <h2 className="text-lg font-bold text-[#F2F0EB] mb-1">{locale.projectsPage.emptyTitle}</h2>
-          <p className="text-sm text-[#9E9B95] max-w-md mx-auto mb-6">
+        <div className="rounded-2xl border border-dashed border-[var(--border-default)] bg-[var(--bg-card)] py-16 px-6 text-center">
+          <Layers className="w-10 h-10 mx-auto text-[var(--text-metadata)] mb-3" />
+          <h2 className="text-lg font-bold text-[var(--text-heading-primary)] mb-1">{locale.projectsPage.emptyTitle}</h2>
+          <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto mb-6">
             {locale.projectsPage.emptyDesc}
           </p>
           <button
             type="button"
             onClick={clearAllFilters}
-            className="px-4 py-2 rounded-xl bg-[#F2F0EB] hover:bg-white text-[#111317] text-xs font-semibold transition-colors"
+            className="px-4 py-2 rounded-xl bg-[var(--text-heading-primary)] text-[var(--bg-main)] hover:opacity-90 text-xs font-semibold transition-opacity cursor-pointer"
           >
             {locale.projectsPage.resetFilter}
           </button>

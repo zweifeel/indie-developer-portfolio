@@ -35,10 +35,10 @@ export const ProjectIcon: React.FC<ProjectIconProps> = ({
   if (hasError || !src) {
     return (
       <div
-        className={`flex items-center justify-center rounded-xl bg-stone-900 border border-stone-800 text-[#E7E5E4] font-semibold text-sm select-none shadow-xs ${className}`}
+        className={`flex items-center justify-center rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-heading-secondary)] font-semibold text-sm select-none shadow-xs ${className}`}
         aria-label={alt}
       >
-        {initials || (category === 'GAME' ? <Gamepad2 className="w-5 h-5 text-[#A8A29E]" /> : <AppWindow className="w-5 h-5 text-[#A8A29E]" />)}
+        {initials || (category === 'GAME' ? <Gamepad2 className="w-5 h-5 text-[var(--text-secondary)]" /> : <AppWindow className="w-5 h-5 text-[var(--text-secondary)]" />)}
       </div>
     );
   }
@@ -49,7 +49,7 @@ export const ProjectIcon: React.FC<ProjectIconProps> = ({
       alt={alt}
       loading="lazy"
       onError={() => setHasError(true)}
-      className={`rounded-xl object-cover border border-stone-800 shadow-xs ${className}`}
+      className={`rounded-xl object-cover border border-[var(--border-subtle)] shadow-xs ${className}`}
     />
   );
 };
@@ -71,16 +71,16 @@ export const ScreenshotImage: React.FC<ScreenshotImageProps> = ({ src, alt, inde
 
   if (hasError || !src) {
     return (
-      <div className="aspect-16/9 w-full rounded-xl bg-stone-900/90 border border-stone-800 flex flex-col items-center justify-center p-6 text-[#A8A29E] text-center select-none shadow-xs">
-        <ImageIcon className="w-7 h-7 mb-2 text-[#78716C]" aria-hidden="true" />
-        <span className="text-xs font-mono text-[#D6D3D1]">Pratinjau Layar #{index + 1}</span>
-        <span className="text-[11px] text-[#78716C] mt-1">Pratinjau Belum Tersedia</span>
+      <div className="aspect-16/9 w-full rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col items-center justify-center p-6 text-[var(--text-secondary)] text-center select-none shadow-xs">
+        <ImageIcon className="w-7 h-7 mb-2 text-[var(--text-metadata)]" aria-hidden="true" />
+        <span className="text-xs font-mono text-[var(--text-body)]">Pratinjau Layar #{index + 1}</span>
+        <span className="text-[11px] text-[var(--text-metadata)] mt-1">Pratinjau Belum Tersedia</span>
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-stone-800 bg-stone-900/60 aspect-16/9 flex items-center justify-center">
+    <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] aspect-16/9 flex items-center justify-center">
       <img
         src={src}
         alt={alt}

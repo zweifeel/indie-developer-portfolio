@@ -191,6 +191,18 @@ export function evaluateFilePolicy(filePath) {
     }
   }
 
+  // Targeted static public portfolio assets (audio SFX & CV PDFs)
+  if (
+    (normalized.startsWith('public/assets/audio/') && ext === '.ogg') ||
+    (normalized.startsWith('public/assets/cv/') && ext === '.pdf')
+  ) {
+    return {
+      status: FileStatus.ALLOWED_PROJECT_FILE,
+      file: normalized,
+      reason: 'Approved public portfolio static audio/CV asset',
+    };
+  }
+
   // 2. Check if test fixture
   if (normalized.startsWith('src/test/') || normalized.startsWith('test-fixtures/')) {
     if (normalized.endsWith('.tmp') || normalized.includes('dummy') || normalized.includes('fixture')) {

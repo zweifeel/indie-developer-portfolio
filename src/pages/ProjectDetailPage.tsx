@@ -50,7 +50,6 @@ export const ProjectDetailPage: React.FC = () => {
   const project = allProjects.find((p) => p.slug.toLowerCase() === slug?.toLowerCase());
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
 
-  // Dynamic Canonical Progress Metadata State (Stage 5)
   const [progress, setProgress] = useState<PublicProjectProgress | null>(null);
   const [, setProgressLoading] = useState(false);
 
@@ -115,27 +114,26 @@ export const ProjectDetailPage: React.FC = () => {
     noindex: isPreview,
   });
 
-  // Handle Backend Unavailable State
   if (isUnavailable) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-24 text-center">
-        <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-950/30 border border-amber-900/60 text-[#FAFAF9] flex items-center justify-center mb-4">
-          <AlertTriangle className="w-7 h-7 text-amber-400" />
+        <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-heading-primary)] flex items-center justify-center mb-4">
+          <AlertTriangle className="w-7 h-7 text-[var(--accent-text)]" />
         </div>
-        <h1 className="text-2xl font-bold text-[#FAFAF9] mb-2">Layanan Detail Proyek Tidak Tersedia</h1>
-        <p className="text-sm text-[#A8A29E] mb-8 max-w-md mx-auto">
+        <h1 className="text-2xl font-bold text-[var(--text-heading-primary)] mb-2">Layanan Detail Proyek Tidak Tersedia</h1>
+        <p className="text-sm text-[var(--text-secondary)] mb-8 max-w-md mx-auto">
           Informasi detail proyek tidak dapat dimuat saat ini karena gangguan koneksi ke server backend.
         </p>
         <div className="flex items-center justify-center gap-3">
           <button
             onClick={() => refresh()}
-            className="px-5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-sm font-semibold transition-colors"
+            className="px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-semibold transition-colors cursor-pointer"
           >
             Coba Lagi
           </button>
           <Link
             to="/projects"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-white text-stone-950 text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--text-heading-primary)] text-[var(--bg-main)] hover:opacity-90 text-sm font-semibold transition-opacity"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{locale.projectDetail.backToProjects}</span>
@@ -145,20 +143,19 @@ export const ProjectDetailPage: React.FC = () => {
     );
   }
 
-  // Handle Unknown Slug Gracefully
   if (!project) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-24 text-center">
-        <div className="w-14 h-14 mx-auto rounded-2xl bg-stone-900 border border-stone-800 text-[#FAFAF9] flex items-center justify-center mb-4">
-          <AlertTriangle className="w-7 h-7 text-amber-400" />
+        <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-heading-primary)] flex items-center justify-center mb-4">
+          <AlertTriangle className="w-7 h-7 text-[var(--accent-text)]" />
         </div>
-        <h1 className="text-2xl font-bold text-[#FAFAF9] mb-2">{locale.errors.projectNotFound}</h1>
-        <p className="text-sm text-[#A8A29E] mb-8 max-w-md mx-auto">
+        <h1 className="text-2xl font-bold text-[var(--text-heading-primary)] mb-2">{locale.errors.projectNotFound}</h1>
+        <p className="text-sm text-[var(--text-secondary)] mb-8 max-w-md mx-auto">
           {locale.errors.projectNotFoundDesc}
         </p>
         <Link
           to="/projects"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-white text-stone-950 text-sm font-semibold transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--text-heading-primary)] text-[var(--bg-main)] hover:opacity-90 text-sm font-semibold transition-opacity"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{locale.projectDetail.backToProjects}</span>
@@ -176,26 +173,25 @@ export const ProjectDetailPage: React.FC = () => {
   const isComingSoon = project.status === 'COMING_SOON';
   const isWorklume = project.slug === 'worklume';
 
-  // Helper icon mapper for Worklume Core Capabilities
   const getCapabilityIcon = (iconName: string) => {
     switch (iconName) {
       case 'FileText':
-        return <FileText className="w-4 h-4 text-[#D97757]" />;
+        return <FileText className="w-4 h-4 text-[var(--accent-text)]" />;
       case 'LayoutTemplate':
-        return <LayoutTemplate className="w-4 h-4 text-[#D97757]" />;
+        return <LayoutTemplate className="w-4 h-4 text-[var(--accent-text)]" />;
       case 'Users':
-        return <Users className="w-4 h-4 text-[#D97757]" />;
+        return <Users className="w-4 h-4 text-[var(--accent-text)]" />;
       case 'Database':
-        return <Database className="w-4 h-4 text-[#D97757]" />;
+        return <Database className="w-4 h-4 text-[var(--accent-text)]" />;
       case 'Cloud':
-        return <Cloud className="w-4 h-4 text-[#D97757]" />;
+        return <Cloud className="w-4 h-4 text-[var(--accent-text)]" />;
       case 'Workflow':
-        return <Workflow className="w-4 h-4 text-[#D97757]" />;
+        return <Workflow className="w-4 h-4 text-[var(--accent-text)]" />;
       case 'Download':
-        return <Download className="w-4 h-4 text-[#D97757]" />;
+        return <Download className="w-4 h-4 text-[var(--accent-text)]" />;
       case 'MonitorSmartphone':
       default:
-        return <MonitorSmartphone className="w-4 h-4 text-[#D97757]" />;
+        return <MonitorSmartphone className="w-4 h-4 text-[var(--accent-text)]" />;
     }
   };
 
@@ -205,7 +201,7 @@ export const ProjectDetailPage: React.FC = () => {
       <div>
         <Link
           to="/projects"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#A8A29E] hover:text-[#FAFAF9] transition-colors underline decoration-stone-800 underline-offset-4"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] transition-colors underline decoration-[var(--border-default)] underline-offset-4"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{locale.projectDetail.backToProjects}</span>
@@ -214,24 +210,24 @@ export const ProjectDetailPage: React.FC = () => {
 
       {/* Preview Mode Notification Banner */}
       {isPreview && (
-        <div className="rounded-2xl border border-amber-800/80 bg-amber-950/80 p-4 text-xs text-amber-200 flex items-center justify-between">
+        <div className="rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-4 text-xs text-[var(--text-heading-primary)] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0" />
+            <ShieldAlert className="w-5 h-5 text-[var(--accent-text)] shrink-0" />
             <div>
               <p className="font-bold tracking-wide">[PREVIEW MODE] Pratinjau Tinjauan Internal</p>
-              <p className="text-[11px] text-amber-300/80 mt-0.5">
+              <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
                 Menampilkan metadata berstatus draft dan review. Halaman ini terproteksi dan tidak terindeks oleh mesin pencari publik.
               </p>
             </div>
           </div>
-          <span className="font-mono text-[10px] px-2.5 py-1 rounded bg-amber-900/80 text-amber-300 border border-amber-700/80 shrink-0">
+          <span className="font-mono text-[10px] px-2.5 py-1 rounded bg-[var(--bg-card)] text-[var(--accent-text)] border border-[var(--accent-border)] shrink-0">
             NOINDEX
           </span>
         </div>
       )}
 
       {/* Project Header Banner */}
-      <div className="rounded-2xl border border-stone-800 bg-[#181B21] p-6 sm:p-8">
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 sm:p-8">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
           <div className="flex items-start gap-4 sm:gap-5">
             <ProjectIcon
@@ -243,31 +239,31 @@ export const ProjectDetailPage: React.FC = () => {
             />
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-2xl sm:text-3xl font-bold text-[#FAFAF9] tracking-tight">
+                <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-heading-primary)] tracking-tight">
                   {project.name}
                 </h1>
                 {project.featured && (
-                  <span className="inline-flex items-center gap-1 rounded bg-[#181B21] px-2 py-0.5 text-xs font-medium text-[#D97757] border border-[#D97757]/40">
-                    <Sparkles className="w-3 h-3 text-[#D97757]" />
+                  <span className="inline-flex items-center gap-1 rounded bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-medium text-[var(--accent-text)] border border-[var(--accent-border)]">
+                    <Sparkles className="w-3 h-3" />
                     Featured
                   </span>
                 )}
               </div>
 
               {project.tagline && (
-                <p className="text-sm font-mono text-[#D97757]">{project.tagline}</p>
+                <p className="text-sm font-mono text-[var(--accent-text)]">{project.tagline}</p>
               )}
 
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <CategoryBadge category={project.category} />
                 <StatusBadge status={project.status} />
                 {project.version && (
-                  <span className="text-xs font-mono text-[#78716C] px-2 py-0.5 rounded bg-stone-900 border border-stone-850">
+                  <span className="text-xs font-mono text-[var(--text-metadata)] px-2 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
                     v{project.version}
                   </span>
                 )}
                 {project.lastUpdated && (
-                  <span className="text-xs text-[#78716C] flex items-center gap-1 ml-1">
+                  <span className="text-xs text-[var(--text-metadata)] flex items-center gap-1 ml-1">
                     <Calendar className="w-3.5 h-3.5" />
                     Diperbarui: {new Date(project.lastUpdated).toLocaleDateString('id-ID', {
                       day: 'numeric',
@@ -282,21 +278,19 @@ export const ProjectDetailPage: React.FC = () => {
 
           {/* Top Actions based on Status */}
           <div className="flex flex-wrap md:flex-col gap-2.5 shrink-0">
-            {/* Conditional Action: READY_FOR_RELEASE */}
             {isReadyForRelease && (
-              <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111317] border border-[#6B9E78]/50 text-[#6B9E78] text-xs font-medium">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#6B9E78]" />
+              <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--status-ready-bg)] border border-[var(--status-ready-border)] text-[var(--status-ready-text)] text-xs font-medium">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-ready-dot)]" />
                 <span>{locale.projectDetail.readyReleaseBadge}</span>
               </span>
             )}
 
-            {/* Conditional Action: PRE_REGISTRATION */}
             {isPreRegistration && project.testingUrl && (
               <a
                 href={project.testingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-stone-950 font-bold text-xs shadow-xs transition-all hover:scale-[1.01]"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-xs shadow-xs transition-all"
               >
                 <Radio className="w-3.5 h-3.5" />
                 <span>{id.projectDetail.preRegistrationAction}</span>
@@ -309,62 +303,57 @@ export const ProjectDetailPage: React.FC = () => {
               </span>
             )}
 
-            {/* Conditional Action: RELEASED (Only when URL exists) */}
             {isReleased && project.playStoreUrl && (
               <a
                 href={project.playStoreUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-white text-stone-950 font-semibold text-xs shadow-xs transition-all hover:scale-[1.01]"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--text-heading-primary)] text-[var(--bg-main)] hover:opacity-90 font-semibold text-xs shadow-xs transition-opacity"
               >
                 <ExternalLink className="w-4 h-4" />
                 <span>{locale.projectDetail.playStoreAction}</span>
               </a>
             )}
 
-            {/* Conditional Action: CLOSED_TESTING + registrationOpen === true */}
             {isClosedTesting && project.registrationOpen && (
               <button
                 type="button"
                 onClick={() => setIsRegisterModalOpen(true)}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#D97757] hover:bg-[#C56445] text-[#111317] font-bold text-xs shadow-xs transition-all hover:scale-[1.01]"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
               >
                 <Radio className="w-3.5 h-3.5" />
                 <span>{locale.projectDetail.joinTestingAction}</span>
               </button>
             )}
 
-            {/* Conditional Action: CLOSED_TESTING + registrationOpen === false */}
             {isClosedTesting && !project.registrationOpen && (
-              <span className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 border border-stone-800 text-[#78716C] text-xs font-medium">
+              <span className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-metadata)] text-xs font-medium">
                 {locale.projectDetail.registrationClosed}
               </span>
             )}
 
-            {/* Conditional Info for internal testing, wip, coming soon */}
             {isInternal && (
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 border border-stone-800 text-[#E7E5E4] text-xs">
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-body)] text-xs">
                 {locale.projectDetail.internalTestingInfo}
               </span>
             )}
             {isWip && (
-              <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 border border-stone-800 text-[#E7E5E4] text-xs font-medium">
-                <Clock className="w-3.5 h-3.5 text-[#78716C]" />
+              <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-body)] text-xs font-medium">
+                <Clock className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                 <span>{locale.projectDetail.wipInfo}</span>
               </span>
             )}
             {isComingSoon && (
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 border border-stone-800 text-[#78716C] text-xs">
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-metadata)] text-xs">
                 {locale.projectDetail.comingSoonInfo}
               </span>
             )}
 
-            {/* Secondary Action: Feedback Page */}
             <Link
               to={`/projects/${project.slug}/feedback`}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-stone-800 bg-stone-900 hover:bg-stone-850 text-[#E7E5E4] text-xs font-medium transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--accent)] text-[var(--text-heading-secondary)] text-xs font-medium transition-colors"
             >
-              <MessageSquarePlus className="w-3.5 h-3.5 text-[#D97757]" />
+              <MessageSquarePlus className="w-3.5 h-3.5 text-[var(--accent-text)]" />
               <span>{locale.projectDetail.provideFeedback}</span>
             </Link>
           </div>
@@ -373,24 +362,23 @@ export const ProjectDetailPage: React.FC = () => {
 
       {/* Main Content Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Left Col (8): Description, Worklume Core Capabilities, Highlights, Screenshots */}
         <div className="lg:col-span-8 space-y-10">
-          {/* Full Description / Overview */}
+          {/* Full Description */}
           <section className="space-y-3.5">
-            <h2 className="text-lg font-bold text-[#FAFAF9] tracking-tight">Keterangan Proyek</h2>
-            <div className="rounded-2xl border border-stone-800 bg-[#181B21] p-6 text-sm text-[#E7E5E4] leading-relaxed whitespace-pre-line">
+            <h2 className="text-lg font-bold text-[var(--text-heading-primary)] tracking-tight">Keterangan Proyek</h2>
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 text-sm text-[var(--text-body)] leading-relaxed whitespace-pre-line">
               {project.fullDescription}
             </div>
           </section>
 
-          {/* DEDICATED WORKLUME SECTION: Core Capabilities (8 Cards) */}
+          {/* Worklume Core Capabilities */}
           {isWorklume && project.capabilities && project.capabilities.length > 0 && (
             <section className="space-y-4">
               <div>
-                <h2 className="text-lg font-bold text-[#FAFAF9] tracking-tight">
+                <h2 className="text-lg font-bold text-[var(--text-heading-primary)] tracking-tight">
                   Core Capabilities
                 </h2>
-                <p className="text-xs text-[#A8A29E] mt-1">
+                <p className="text-xs text-[var(--text-secondary)] mt-1">
                   Arsitektur fungsional terintegrasi untuk produktivitas mandiri dan multi-organisasi.
                 </p>
               </div>
@@ -399,15 +387,15 @@ export const ProjectDetailPage: React.FC = () => {
                 {project.capabilities.map((cap, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl border border-stone-800 bg-[#181B21] p-4 space-y-1.5 hover:border-[#D97757]/40 transition-colors"
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 space-y-1.5 hover:border-[var(--accent)] transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="p-1.5 rounded-lg bg-[#111317] border border-[#D97757]/40">
+                      <div className="p-1.5 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)]">
                         {getCapabilityIcon(cap.icon)}
                       </div>
-                      <h3 className="text-xs font-semibold text-[#FAFAF9]">{cap.title}</h3>
+                      <h3 className="text-xs font-semibold text-[var(--text-heading-primary)]">{cap.title}</h3>
                     </div>
-                    <p className="text-xs text-[#E7E5E4] leading-relaxed pl-8">
+                    <p className="text-xs text-[var(--text-body)] leading-relaxed pl-8">
                       {cap.description}
                     </p>
                   </div>
@@ -416,33 +404,33 @@ export const ProjectDetailPage: React.FC = () => {
             </section>
           )}
 
-          {/* DEDICATED WORKLUME SECTION: Our Vision */}
+          {/* Worklume Vision */}
           {isWorklume && project.vision && (
             <section className="space-y-3.5">
               <div className="flex items-center gap-2">
-                <Eye className="w-4 h-4 text-[#D97757]" />
-                <h2 className="text-lg font-bold text-[#FAFAF9] tracking-tight">Our Vision</h2>
+                <Eye className="w-4 h-4 text-[var(--accent-text)]" />
+                <h2 className="text-lg font-bold text-[var(--text-heading-primary)] tracking-tight">Our Vision</h2>
               </div>
-              <div className="rounded-2xl border border-[#272B35] bg-[#181B21] p-6 text-xs text-[#D6D3CD] leading-relaxed italic">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 text-xs text-[var(--text-body)] leading-relaxed italic">
                 "{project.vision}"
               </div>
             </section>
           )}
 
-          {/* Technical Highlights (if available for other projects) */}
+          {/* Technical Highlights */}
           {project.technicalHighlights && project.technicalHighlights.length > 0 && (
             <section className="space-y-3.5">
-              <h2 className="text-lg font-bold text-[#FAFAF9] tracking-tight flex items-center gap-2">
-                <FileCode2 className="w-4 h-4 text-[#D97757]" />
+              <h2 className="text-lg font-bold text-[var(--text-heading-primary)] tracking-tight flex items-center gap-2">
+                <FileCode2 className="w-4 h-4 text-[var(--accent-text)]" />
                 <span>{locale.projectDetail.highlights}</span>
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {project.technicalHighlights.map((highlight, idx) => (
                   <div
                     key={idx}
-                    className="flex items-start gap-2.5 rounded-xl border border-stone-800 bg-[#181B21] p-4 text-xs text-[#E7E5E4]"
+                    className="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 text-xs text-[var(--text-body)]"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-[#D97757] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
                     <span>{highlight}</span>
                   </div>
                 ))}
@@ -450,15 +438,15 @@ export const ProjectDetailPage: React.FC = () => {
             </section>
           )}
 
-          {/* DEDICATED PROGRESS SECTION 1: Strategic Roadmap (Canonical Metadata v2) */}
+          {/* Strategic Roadmap */}
           {progress?.roadmap && progress.roadmap.length > 0 && (
             <section className="space-y-4" aria-labelledby="strategic-roadmap-title">
               <div className="flex items-center justify-between">
-                <h2 id="strategic-roadmap-title" className="text-lg font-bold text-[#FAFAF9] tracking-tight flex items-center gap-2">
-                  <Workflow className="w-4 h-4 text-[#D97757]" />
+                <h2 id="strategic-roadmap-title" className="text-lg font-bold text-[var(--text-heading-primary)] tracking-tight flex items-center gap-2">
+                  <Workflow className="w-4 h-4 text-[var(--accent-text)]" />
                   <span>Strategic Roadmap</span>
                 </h2>
-                <span className="text-[11px] font-mono text-[#A8A29E]">
+                <span className="text-[11px] font-mono text-[var(--text-secondary)]">
                   {progress.roadmap.filter((m) => m.implementationStatus === 'completed').length} / {progress.roadmap.length} Selesai
                 </span>
               </div>
@@ -467,28 +455,28 @@ export const ProjectDetailPage: React.FC = () => {
                 {progress.roadmap.map((m) => (
                   <div
                     key={m.id}
-                    className="rounded-xl border border-stone-800 bg-[#181B21] p-4 space-y-2 hover:border-[#D97757]/40 transition-colors"
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 space-y-2 hover:border-[var(--border-highlight)] transition-colors"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono px-2 py-0.5 rounded bg-stone-900 text-stone-400 border border-stone-850">
+                        <span className="text-xs font-mono px-2 py-0.5 rounded bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
                           #{m.order}
                         </span>
-                        <h3 className="text-xs sm:text-sm font-bold text-[#FAFAF9]">{m.title}</h3>
+                        <h3 className="text-xs sm:text-sm font-bold text-[var(--text-heading-primary)]">{m.title}</h3>
                       </div>
                       <div className="flex items-center gap-2">
                         {m.targetQuarter && (
-                          <span className="text-[10px] font-mono text-[#D97757] px-2 py-0.5 rounded bg-[#111317] border border-[#D97757]/35">
+                          <span className="text-[10px] font-mono text-[var(--accent-text)] px-2 py-0.5 rounded bg-[var(--accent-soft)] border border-[var(--accent-border)]">
                             {m.targetQuarter}
                           </span>
                         )}
                         <span
                           className={`text-[10px] px-2 py-0.5 rounded font-mono font-semibold ${
                             m.implementationStatus === 'completed'
-                              ? 'bg-[#111317] text-[#6B9E78] border border-[#6B9E78]/40'
+                              ? 'bg-[var(--status-ready-bg)] text-[var(--status-ready-text)] border border-[var(--status-ready-border)]'
                               : m.implementationStatus === 'in_progress'
-                              ? 'bg-[#D97757]/15 text-[#D97757] border border-[#D97757]/40'
-                              : 'bg-stone-900 text-[#78716C] border border-stone-850'
+                              ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]'
+                              : 'bg-[var(--bg-surface)] text-[var(--text-metadata)] border border-[var(--border-subtle)]'
                           }`}
                         >
                           {m.implementationStatus === 'completed'
@@ -499,18 +487,18 @@ export const ProjectDetailPage: React.FC = () => {
                         </span>
                       </div>
                     </div>
-                    <p className="text-xs text-[#E7E5E4] leading-relaxed pl-0.5">{m.description}</p>
+                    <p className="text-xs text-[var(--text-body)] leading-relaxed pl-0.5">{m.description}</p>
                   </div>
                 ))}
               </div>
             </section>
           )}
 
-          {/* DEDICATED PROGRESS SECTION 2: Verified Features Specification */}
+          {/* Verified Features Specification */}
           {progress?.features && progress.features.length > 0 && (
             <section className="space-y-4" aria-labelledby="verified-features-title">
-              <h2 id="verified-features-title" className="text-lg font-bold text-[#FAFAF9] tracking-tight flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#D97757]" />
+              <h2 id="verified-features-title" className="text-lg font-bold text-[var(--text-heading-primary)] tracking-tight flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[var(--accent-text)]" />
                 <span>Spesifikasi Fitur Terverifikasi</span>
               </h2>
 
@@ -518,26 +506,26 @@ export const ProjectDetailPage: React.FC = () => {
                 {progress.features.map((feat) => (
                   <div
                     key={feat.id}
-                    className="rounded-xl border border-stone-800 bg-[#181B21] p-4 space-y-1.5 hover:border-[#D97757]/40 transition-colors"
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 space-y-1.5 hover:border-[var(--border-highlight)] transition-colors"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-xs font-bold text-[#FAFAF9]">{feat.title}</h3>
+                      <h3 className="text-xs font-bold text-[var(--text-heading-primary)]">{feat.title}</h3>
                       {feat.category && (
-                        <span className="text-[10px] font-mono text-[#D97757] px-1.5 py-0.5 rounded bg-[#111317] border border-[#D97757]/35">
+                        <span className="text-[10px] font-mono text-[var(--accent-text)] px-1.5 py-0.5 rounded bg-[var(--accent-soft)] border border-[var(--accent-border)]">
                           {feat.category}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-[#E7E5E4] leading-relaxed">{feat.description}</p>
+                    <p className="text-xs text-[var(--text-body)] leading-relaxed">{feat.description}</p>
                   </div>
                 ))}
               </div>
             </section>
           )}
 
-          {/* Screenshots Gallery (Merged Canonical Progress Screenshots + Baseline) */}
+          {/* Screenshots Gallery */}
           <section className="space-y-3.5">
-            <h2 className="text-lg font-bold text-[#FAFAF9] tracking-tight">
+            <h2 className="text-lg font-bold text-[var(--text-heading-primary)] tracking-tight">
               {locale.projectDetail.screenshots}
             </h2>
             {progress?.screenshots && progress.screenshots.length > 0 ? (
@@ -550,7 +538,7 @@ export const ProjectDetailPage: React.FC = () => {
                       index={idx}
                     />
                     {shot.caption && (
-                      <p className="text-[11px] text-[#A8A29E] leading-tight px-1">{shot.caption}</p>
+                      <p className="text-[11px] text-[var(--text-secondary)] leading-tight px-1">{shot.caption}</p>
                     )}
                   </div>
                 ))}
@@ -567,17 +555,17 @@ export const ProjectDetailPage: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <div className="rounded-2xl border border-dashed border-stone-800 bg-[#181B21] p-8 text-center text-xs text-[#78716C]">
+              <div className="rounded-2xl border border-dashed border-[var(--border-default)] bg-[var(--bg-card)] p-8 text-center text-xs text-[var(--text-metadata)]">
                 Belum ada screenshot yang dipublikasikan untuk proyek ini.
               </div>
             )}
           </section>
 
-          {/* DEDICATED PROGRESS SECTION 3: Development Activity & Public Timeline */}
+          {/* Development Activity & Public Timeline */}
           {progress?.events && progress.events.length > 0 && (
             <section className="space-y-4" aria-labelledby="activity-timeline-title">
-              <h2 id="activity-timeline-title" className="text-lg font-bold text-[#FAFAF9] tracking-tight flex items-center gap-2">
-                <Clock className="w-4 h-4 text-[#D97757]" />
+              <h2 id="activity-timeline-title" className="text-lg font-bold text-[var(--text-heading-primary)] tracking-tight flex items-center gap-2">
+                <Clock className="w-4 h-4 text-[var(--accent-text)]" />
                 <span>Linimasa Perkembangan Proyek</span>
               </h2>
 
@@ -585,18 +573,18 @@ export const ProjectDetailPage: React.FC = () => {
                 {progress.events.map((evt) => (
                   <div
                     key={evt.id}
-                    className="rounded-xl border border-stone-800 bg-[#181B21] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono uppercase text-[#D97757] px-2 py-0.5 rounded bg-[#111317] border border-[#D97757]/35">
+                        <span className="text-[10px] font-mono uppercase text-[var(--accent-text)] px-2 py-0.5 rounded bg-[var(--accent-soft)] border border-[var(--accent-border)]">
                           {evt.eventType.replace('_', ' ')}
                         </span>
-                        <h3 className="text-xs sm:text-sm font-semibold text-[#FAFAF9]">{evt.title}</h3>
+                        <h3 className="text-xs sm:text-sm font-semibold text-[var(--text-heading-primary)]">{evt.title}</h3>
                       </div>
-                      <p className="text-xs text-[#E7E5E4] leading-relaxed">{evt.description}</p>
+                      <p className="text-xs text-[var(--text-body)] leading-relaxed">{evt.description}</p>
                     </div>
-                    <span className="text-xs font-mono text-[#78716C] shrink-0">
+                    <span className="text-xs font-mono text-[var(--text-metadata)] shrink-0">
                       {new Date(evt.timestamp).toLocaleDateString('id-ID', {
                         day: 'numeric',
                         month: 'short',
@@ -610,21 +598,20 @@ export const ProjectDetailPage: React.FC = () => {
           )}
         </div>
 
-        {/* Right Col (4): Testing Requirements / Status Facts */}
+        {/* Right Col (4) */}
         <div className="lg:col-span-4 space-y-6">
-          {/* Closed Testing Requirements Card (Shown for CLOSED_TESTING, e.g. Mobile Kasir) */}
           {isClosedTesting && (
-            <div className="rounded-2xl border border-[#D97757]/40 bg-[#181B21] p-6 space-y-4">
-              <div className="flex items-center gap-2 text-[#FAFAF9]">
-                <ShieldAlert className="w-4 h-4 text-[#D97757]" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#D97757]">
+            <div className="rounded-2xl border border-[var(--accent-border)] bg-[var(--bg-card)] p-6 space-y-4">
+              <div className="flex items-center gap-2 text-[var(--text-heading-primary)]">
+                <ShieldAlert className="w-4 h-4 text-[var(--accent-text)]" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-text)]">
                   {locale.projectDetail.testingRequirementsTitle}
                 </h3>
               </div>
-              <ul className="space-y-3 text-xs text-[#E7E5E4] leading-relaxed">
+              <ul className="space-y-3 text-xs text-[var(--text-body)] leading-relaxed">
                 {locale.projectDetail.testingRules.map((rule, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <span className="text-[#D97757] font-mono font-bold mt-0.5">•</span>
+                    <span className="text-[var(--accent-text)] font-mono font-bold mt-0.5">•</span>
                     <span>{rule}</span>
                   </li>
                 ))}
@@ -633,7 +620,7 @@ export const ProjectDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsRegisterModalOpen(true)}
-                  className="w-full mt-2 py-2.5 rounded-xl bg-[#D97757] hover:bg-[#C56445] text-[#111317] text-xs font-bold transition-colors shadow-xs"
+                  className="w-full mt-2 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
                 >
                   {locale.projectDetail.joinTestingAction}
                 </button>
@@ -641,19 +628,18 @@ export const ProjectDetailPage: React.FC = () => {
             </div>
           )}
 
-          {/* Ready For Release Card (Shown for DompetNalar) */}
           {isReadyForRelease && (
-            <div className="rounded-2xl border border-[#6B9E78]/40 bg-[#181B21] p-6 space-y-3">
-              <div className="flex items-center gap-2 text-[#FAFAF9]">
-                <span className="h-2 w-2 rounded-full bg-[#6B9E78]" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#6B9E78]">
+            <div className="rounded-2xl border border-[var(--status-ready-border)] bg-[var(--bg-card)] p-6 space-y-3">
+              <div className="flex items-center gap-2 text-[var(--text-heading-primary)]">
+                <span className="h-2 w-2 rounded-full bg-[var(--status-ready-dot)]" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--status-ready-text)]">
                   {lang === 'en' ? 'Status: Ready to Release' : 'Status: Siap Rilis'}
                 </h3>
               </div>
-              <p className="text-xs text-[#E7E5E4] leading-relaxed">
+              <p className="text-xs text-[var(--text-body)] leading-relaxed">
                 {locale.projectDetail.readyForReleaseInfo}
               </p>
-              <div className="text-[11px] text-[#A8A29E] pt-1">
+              <div className="text-[11px] text-[var(--text-secondary)] pt-1">
                 {lang === 'en'
                   ? 'The Google Play Store download link will appear here directly once the public rollout goes live.'
                   : 'Tautan unduhan Play Store akan langsung ditampilkan di halaman ini setelah rilis resmi aktif.'}
@@ -661,19 +647,18 @@ export const ProjectDetailPage: React.FC = () => {
             </div>
           )}
 
-          {/* Work in Progress Card (Shown for Worklume, IDLE MASTER, Idle Mining, The Broken Origin) */}
           {isWip && (
-            <div className="rounded-2xl border border-stone-800 bg-[#181B21] p-6 space-y-3">
-              <div className="flex items-center gap-2 text-[#FAFAF9]">
-                <Clock className="w-4 h-4 text-amber-400" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-stone-200">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 space-y-3">
+              <div className="flex items-center gap-2 text-[var(--text-heading-primary)]">
+                <Clock className="w-4 h-4 text-[var(--accent-text)]" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-heading-secondary)]">
                   {lang === 'en' ? 'Status: In Development' : 'Status: Dalam Pengembangan'}
                 </h3>
               </div>
-              <p className="text-xs text-[#E7E5E4] leading-relaxed">
+              <p className="text-xs text-[var(--text-body)] leading-relaxed">
                 {locale.projectDetail.wipInfo}
               </p>
-              <div className="text-[11px] text-[#A8A29E] pt-1">
+              <div className="text-[11px] text-[var(--text-secondary)] pt-1">
                 {lang === 'en'
                   ? 'Tester registration is not open for this project yet.'
                   : 'Pendaftaran tester belum dibuka untuk proyek ini.'}
@@ -682,26 +667,26 @@ export const ProjectDetailPage: React.FC = () => {
           )}
 
           {/* Metadata Factbox */}
-          <div className="rounded-2xl border border-stone-800 bg-[#181B21] p-6 space-y-4 text-xs">
-            <h3 className="font-mono uppercase tracking-wider text-[#A8A29E] text-[11px]">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 space-y-4 text-xs">
+            <h3 className="font-mono uppercase tracking-wider text-[var(--text-secondary)] text-[11px]">
               {lang === 'en' ? 'Status Metadata' : 'Informasi Status'}
             </h3>
-            <div className="space-y-3 divide-y divide-stone-850 text-[#E7E5E4]">
+            <div className="space-y-3 divide-y divide-[var(--border-subtle)] text-[var(--text-body)]">
               <div className="pt-2 flex justify-between">
-                <span className="text-[#78716C]">Slug</span>
-                <span className="font-mono text-[#FAFAF9]">{project.slug}</span>
+                <span className="text-[var(--text-metadata)]">Slug</span>
+                <span className="font-mono text-[var(--text-heading-primary)]">{project.slug}</span>
               </div>
               <div className="pt-2 flex justify-between">
-                <span className="text-[#78716C]">{locale.projectDetail.category}</span>
+                <span className="text-[var(--text-metadata)]">{locale.projectDetail.category}</span>
                 <span>{locale.categoryLabels[project.category]}</span>
               </div>
               <div className="pt-2 flex justify-between">
-                <span className="text-[#78716C]">{locale.projectDetail.status}</span>
+                <span className="text-[var(--text-metadata)]">{locale.projectDetail.status}</span>
                 <span>{locale.statusLabels[project.status]}</span>
               </div>
               {project.testerRequirementDays && isClosedTesting && (
                 <div className="pt-2 flex justify-between">
-                  <span className="text-[#78716C]">{locale.stats.verifiedDays}</span>
+                  <span className="text-[var(--text-metadata)]">{locale.stats.verifiedDays}</span>
                   <span>{project.testerRequirementDays} {lang === 'en' ? 'Days' : 'Hari Berurutan'}</span>
                 </div>
               )}
@@ -709,21 +694,21 @@ export const ProjectDetailPage: React.FC = () => {
           </div>
 
           {/* Compliance & Policy Links */}
-          <div className="rounded-2xl border border-stone-800 bg-[#181B21] p-6 space-y-3 text-xs">
-            <h3 className="font-mono uppercase tracking-wider text-[#A8A29E] text-[11px]">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 space-y-3 text-xs">
+            <h3 className="font-mono uppercase tracking-wider text-[var(--text-secondary)] text-[11px]">
               {lang === 'en' ? 'Google Play Compliance' : 'Kepatuhan Google Play'}
             </h3>
             <div className="space-y-2 pt-1">
               <Link
                 to={`/projects/${project.slug}/privacy`}
-                className="flex items-center justify-between p-2.5 rounded-xl bg-stone-900/60 hover:bg-stone-850 text-slate-300 hover:text-[#D97757] border border-stone-800 transition"
+                className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--bg-surface)] hover:border-[var(--accent)] text-[var(--text-body)] hover:text-[var(--accent-text)] border border-[var(--border-subtle)] transition"
               >
                 <span>{locale.footer.privacyPolicy}</span>
                 <span className="text-xs">&rarr;</span>
               </Link>
               <Link
                 to={`/projects/${project.slug}/delete-account`}
-                className="flex items-center justify-between p-2.5 rounded-xl bg-stone-900/60 hover:bg-stone-850 text-slate-300 hover:text-rose-400 border border-stone-800 transition"
+                className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--bg-surface)] hover:border-[var(--accent)] text-[var(--text-body)] hover:text-[var(--accent-text)] border border-[var(--border-subtle)] transition"
               >
                 <span>{locale.footer.deleteAccount}</span>
                 <span className="text-xs">&rarr;</span>
@@ -733,29 +718,29 @@ export const ProjectDetailPage: React.FC = () => {
         </div>
       </div>
 
-      {/* VIRTUAL DEVELOPMENT OFFICE — 3D INTERACTIVE WORKSPACE (BLENDER + WEBGL) */}
+      {/* VIRTUAL DEVELOPMENT OFFICE — 3D INTERACTIVE WORKSPACE */}
       {project && (
-        <section className="pt-8 border-t border-stone-850 space-y-4" aria-labelledby="virtual-office-3d-title">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl border border-stone-800 bg-[#181B21] backdrop-blur-xs">
+        <section className="pt-8 border-t border-[var(--border-subtle)] space-y-4" aria-labelledby="virtual-office-3d-title">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] backdrop-blur-xs">
             <div>
-              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full border border-[#D97757]/40 bg-[#111317] text-[11px] font-mono font-medium text-[#D97757] mb-1.5">
-                <Sparkles className="w-3 h-3 text-[#D97757]" />
+              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[11px] font-mono font-medium text-[var(--accent-text)] mb-1.5">
+                <Sparkles className="w-3 h-3" />
                 <span>{VIRTUAL_OFFICE_SIMULATION_LABEL}</span>
               </div>
-              <h2 id="virtual-office-3d-title" className="text-xl sm:text-2xl font-bold text-stone-100 flex items-center gap-2.5">
+              <h2 id="virtual-office-3d-title" className="text-xl sm:text-2xl font-bold text-[var(--text-heading-primary)] flex items-center gap-2.5">
                 <span>{locale.projectDetail.teamRoomPrefix} {project.name}</span>
-                <span className="text-xs px-2.5 py-0.5 rounded-md bg-stone-800 text-[#D97757] font-mono font-normal">
+                <span className="text-xs px-2.5 py-0.5 rounded-md bg-[var(--bg-surface)] text-[var(--accent-text)] border border-[var(--border-subtle)] font-mono font-normal">
                   {project.category}
                 </span>
               </h2>
-              <p className="text-xs sm:text-sm text-stone-400 mt-1">
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
                 {locale.projectDetail.teamRoomSub}
               </p>
             </div>
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#D97757]/40 bg-[#111317] text-[#D97757] text-xs font-mono font-bold shrink-0">
-              <Box className="w-3.5 h-3.5 text-[#D97757]" />
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-heading-primary)] text-xs font-mono font-bold shrink-0">
+              <Box className="w-3.5 h-3.5 text-[var(--accent-text)]" />
               <span>{locale.projectDetail.studioWebglBadge}</span>
-              <span className="text-[10px] uppercase px-1.5 py-0.5 rounded-full bg-[#D97757] text-[#111317] font-extrabold">LIVE</span>
+              <span className="text-[10px] uppercase px-1.5 py-0.5 rounded-full bg-[var(--accent)] text-white font-extrabold">LIVE</span>
             </div>
           </div>
           <ThreeCampusCanvas

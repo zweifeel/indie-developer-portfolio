@@ -13,12 +13,12 @@ export const CategoryBadge: React.FC<CategoryBadgeProps> = ({ category, showIcon
   const isGame = category === 'GAME';
 
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium border border-[#272B35] bg-[#111317] text-[#D6D3CD]">
+    <span className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-body)]">
       {showIcon &&
         (isGame ? (
-          <Gamepad2 className="h-3.5 w-3.5 text-[#D97757]" aria-hidden="true" />
+          <Gamepad2 className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
         ) : (
-          <AppWindow className="h-3.5 w-3.5 text-[#7FA1C3]" aria-hidden="true" />
+          <AppWindow className="h-3.5 w-3.5 text-[var(--text-secondary)]" aria-hidden="true" />
         ))}
       <span>{locale.categoryLabels[category] || category}</span>
     </span>

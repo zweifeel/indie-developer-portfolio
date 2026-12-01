@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { getEffectiveTheme, subscribeThemeChanges, type EffectiveTheme } from '../services/themeService';
 
 /**
- * Subtle, Anti-Slop Interactive Three.js Background
- * Architectural wireframe geometry & warm stone dust particles that respond
- * smoothly to pointer position and page scroll. Respects prefers-reduced-motion.
+ * Clean Interactive Three.js Background
+ * Monochrome architectural geometry & fine particles tuned for both Light & Dark schemes.
+ * Zero neon, zero distracting color clutter, respects prefers-reduced-motion.
  */
 export const InteractiveStudioBackground: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -35,8 +36,7 @@ export const InteractiveStudioBackground: React.FC = () => {
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
     camera.position.z = 16;
 
-    // Subtle warm architectural particles (Zero Neon)
-    const particleCount = 110;
+    const particleCount = 96;
     const positions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 28;
@@ -47,33 +47,52 @@ export const InteractiveStudioBackground: React.FC = () => {
     const particleGeo = new THREE.BufferGeometry();
     particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const particleMat = new THREE.PointsMaterial({
-      color: 0xd6d3cd,
+      color: 0xcbd5e1,
       map: moteTex,
-      size: 0.28,
+      size: 0.24,
       transparent: true,
-      opacity: 0.42,
-      blending: THREE.AdditiveBlending,
+      opacity: 0.3,
+      blending: THREE.NormalBlending,
       depthWrite: false,
     });
     const points = new THREE.Points(particleGeo, particleMat);
     scene.add(points);
 
-    // Subtle architectural icosahedron wireframe in terracotta & slate
     const geoA = new THREE.IcosahedronGeometry(3.2, 1);
-    const wireA = new THREE.LineSegments(
-      new THREE.WireframeGeometry(geoA),
-      new THREE.LineBasicMaterial({ color: 0xd97757, transparent: true, opacity: 0.14 })
-    );
+    const wireMatA = new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.14 });
+    const wireA = new THREE.LineSegments(new THREE.WireframeGeometry(geoA), wireMatA);
     wireA.position.set(6.5, 1.8, -4);
     scene.add(wireA);
 
     const geoB = new THREE.OctahedronGeometry(2.1, 0);
-    const wireB = new THREE.LineSegments(
-      new THREE.WireframeGeometry(geoB),
-      new THREE.LineBasicMaterial({ color: 0x6b9e78, transparent: true, opacity: 0.14 })
-    );
+    const wireMatB = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.14 });
+    const wireB = new THREE.LineSegments(new THREE.WireframeGeometry(geoB), wireMatB);
     wireB.position.set(-7.0, -2.5, -5);
     scene.add(wireB);
+
+    const applyPalette = (theme: EffectiveTheme) => {
+      if (theme === 'light') {
+        particleMat.color.setHex(0x64748b);
+        particleMat.opacity = 0.22;
+        particleMat.blending = THREE.NormalBlending;
+        wireMatA.color.setHex(0x2563eb);
+        wireMatA.opacity = 0.11;
+        wireMatB.color.setHex(0x94a3b8);
+        wireMatB.opacity = 0.16;
+      } else {
+        particleMat.color.setHex(0xcbd5e1);
+        particleMat.opacity = 0.32;
+        particleMat.blending = THREE.AdditiveBlending;
+        wireMatA.color.setHex(0x3b82f6);
+        wireMatA.opacity = 0.14;
+        wireMatB.color.setHex(0x64748b);
+        wireMatB.opacity = 0.14;
+      }
+      particleMat.needsUpdate = true;
+    };
+
+    applyPalette(getEffectiveTheme());
+    const unsubTheme = subscribeThemeChanges(({ effective }) => applyPalette(effective));
 
     let pointerX = 0;
     let pointerY = 0;
@@ -120,12 +139,15 @@ export const InteractiveStudioBackground: React.FC = () => {
     renderFrame();
 
     return () => {
+      unsubTheme();
       if (animId) window.cancelAnimationFrame(animId);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       particleGeo.dispose();
       particleMat.dispose();
+      wireMatA.dispose();
+      wireMatB.dispose();
       moteTex.dispose();
       geoA.dispose();
       geoB.dispose();

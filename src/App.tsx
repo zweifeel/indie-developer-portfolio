@@ -12,6 +12,7 @@ import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { DeleteAccountPage } from './pages/DeleteAccountPage';
 import { B343VisualPrototype } from './prototypes/virtual-office-b343/B343VisualPrototype';
 import { LanguageProvider } from './context/LanguageContext';
+import { applyThemeToDocument, subscribeThemeChanges } from './services/themeService';
 
 // Scroll to top helper on route change
 const ScrollToTop: React.FC = () => {
@@ -25,11 +26,16 @@ const ScrollToTop: React.FC = () => {
 };
 
 export const App: React.FC = () => {
+  useEffect(() => {
+    applyThemeToDocument();
+    return subscribeThemeChanges(() => {});
+  }, []);
+
   return (
     <LanguageProvider>
       <BrowserRouter>
         <ScrollToTop />
-        <div className="flex flex-col min-h-screen bg-[#111317] text-[#F2F0EB] selection:bg-[#D97757] selection:text-[#111317] overflow-x-hidden">
+        <div className="flex flex-col min-h-screen bg-[var(--bg-main)] text-[var(--text-body)] selection:bg-[var(--accent)] selection:text-white overflow-x-hidden transition-colors duration-200">
           <Navbar />
         <main className="flex-1">
           <Routes>

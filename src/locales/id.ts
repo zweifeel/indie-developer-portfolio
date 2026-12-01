@@ -9,6 +9,8 @@ export const id = {
     activeSuffix: 'Aktif',
     sfxEnable: 'Aktifkan suara UI',
     sfxDisable: 'Matikan suara UI',
+    themeToLight: 'Ganti ke tema terang',
+    themeToDark: 'Ganti ke tema gelap',
     openMenu: 'Buka menu navigasi',
   },
   hero: {

@@ -78,10 +78,10 @@ export const SakugaButton: React.FC<SakugaButtonProps> = ({
         disabled={disabled}
         onClick={handleAction}
         aria-label={ariaLabel}
-        className={`inline-flex items-center justify-center gap-2 rounded-[15px] px-6 py-3 text-sm font-bold transition-all cursor-pointer ${
+        className={`inline-flex items-center justify-center gap-2 rounded-[12px] px-5 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
           variant === 'primary'
-            ? 'bg-[#1C2029] text-[#F2F0EB] border-2 border-[#D97757] shadow-[4px_5px_0_#8A4B36] hover:bg-[#242936]'
-            : 'bg-[#181B21] text-[#E5E2DC] border-2 border-[#6B9E78] shadow-[4px_5px_0_rgba(107,158,120,0.35)] hover:bg-[#1F232B]'
+            ? 'bg-[var(--bg-card)] text-[var(--text-heading-primary)] border-2 border-[var(--accent)] shadow-[4px_5px_0_var(--accent-shadow)] hover:bg-[var(--bg-card-hover)]'
+            : 'bg-[var(--bg-card)] text-[var(--text-heading-secondary)] border-2 border-[var(--border-default)] shadow-[4px_5px_0_var(--border-subtle)] hover:bg-[var(--bg-card-hover)]'
         } ${className}`}
       >
         {children}

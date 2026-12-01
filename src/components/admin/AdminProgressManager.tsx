@@ -710,8 +710,7 @@ export const AdminProgressManager: React.FC<AdminProgressManagerProps> = ({ admi
           <div className="space-y-3">
             {doc?.roadmap && doc.roadmap.length > 0 ? (
               doc.roadmap
-                .slice()
-                .sort((a: RoadmapMilestone, b: RoadmapMilestone) => a.order - b.order)
+                .toSorted((a: RoadmapMilestone, b: RoadmapMilestone) => a.order - b.order)
                 .map((m: RoadmapMilestone) => (
                   <div
                     key={m.id}
@@ -882,8 +881,7 @@ export const AdminProgressManager: React.FC<AdminProgressManagerProps> = ({ admi
           <div className="space-y-3">
             {doc?.features && doc.features.length > 0 ? (
               doc.features
-                .slice()
-                .sort((a: FeatureItem, b: FeatureItem) => a.order - b.order)
+                .toSorted((a: FeatureItem, b: FeatureItem) => a.order - b.order)
                 .map((f: FeatureItem) => (
                   <div
                     key={f.id}
@@ -1136,8 +1134,7 @@ export const AdminProgressManager: React.FC<AdminProgressManagerProps> = ({ admi
           <div className="space-y-3">
             {(doc?.events || []).length > 0 ? (
               (doc?.events || [])
-                .slice()
-                .sort((a: ProgressEvent, b: ProgressEvent) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+                .toSorted((a: ProgressEvent, b: ProgressEvent) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
                 .map((e: ProgressEvent) => (
                   <div
                     key={e.id}

@@ -50,51 +50,45 @@ export const HomePage: React.FC = () => {
   const [selectedTestingProject, setSelectedTestingProject] = useState<Project | null>(null);
   const [activeGalleryIdx, setActiveGalleryIdx] = useState<Record<string, number>>({});
 
-  // Key projects
   const mobileKasir = closedTestingProjects.find((p) => p.registrationOpen) || closedTestingProjects[0];
   const dompetNalar = readyProjects[0];
   const worklume = allProjects.find((p) => p.slug === 'worklume');
 
-  // Shared Virtual HQ Configuration (One single source of truth for the studio)
   const hqConfig = useMemo(() => provisionVirtualHQ(allProjects), [allProjects]);
 
   return (
     <div className="relative space-y-16 sm:space-y-24 pb-16 overflow-x-hidden">
       <InteractiveStudioBackground />
 
-      {/* HERO SECTION — Anti-Slop Warm Studio (Zero Neon, Zero Radial Blur Blobs) */}
+      {/* HERO SECTION — Clean Monochrome Neutral + Single Cobalt Accent */}
       <section className="relative pt-12 sm:pt-20 pb-6 overflow-x-clip">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            {/* Grounded Studio Label */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg border border-[#272B35] bg-[#181B21] text-xs font-mono text-[#D6D3CD] mb-6">
-              <Terminal className="w-3.5 h-3.5 text-[#D97757]" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-xs font-mono text-[var(--text-secondary)] mb-6">
+              <Terminal className="w-3.5 h-3.5 text-[var(--accent-text)]" />
               <span>{lang === 'en' ? locale.hero.badge : (settings.homepage?.badgeText || locale.hero.badge)}</span>
             </div>
 
-            {/* Headline - Solid Warm Alabaster + Terracotta Accent */}
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#F2F0EB] leading-[1.15] mb-6">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[var(--text-heading-primary)] leading-[1.15] mb-6">
               {lang === 'en' ? (
                 <>
                   {locale.hero.titleLine1}{' '}
-                  <span className="text-[#D97757]">{locale.hero.titleHighlight}</span>
+                  <span className="text-[var(--accent-text)]">{locale.hero.titleHighlight}</span>
                 </>
               ) : settings.homepage?.headline ? (
                 settings.homepage.headline
               ) : (
                 <>
                   {locale.hero.titleLine1}{' '}
-                  <span className="text-[#D97757]">{locale.hero.titleHighlight}</span>
+                  <span className="text-[var(--accent-text)]">{locale.hero.titleHighlight}</span>
                 </>
               )}
             </h1>
 
-            {/* Subtitle */}
-            <p className="text-base sm:text-lg text-[#D6D3CD] leading-relaxed mb-8 max-w-2xl">
+            <p className="text-base sm:text-lg text-[var(--text-body)] leading-relaxed mb-8 max-w-2xl">
               {lang === 'en' ? locale.hero.subtitle : (settings.homepage?.subheadline || locale.hero.subtitle)}
             </p>
 
-            {/* Hero CTAs with Harmonized Warm-Studio Sakuga Buttons */}
             <div className="flex flex-wrap items-center gap-4 pt-1">
               <SakugaButton to={settings.homepage?.primaryCtaLink || '/projects'} variant="primary">
                 <span>{lang === 'en' ? locale.hero.ctaProjects : (settings.homepage?.primaryCtaText || locale.hero.ctaProjects)}</span>
@@ -102,7 +96,7 @@ export const HomePage: React.FC = () => {
               </SakugaButton>
 
               <SakugaButton to="/about" variant="secondary">
-                <Briefcase className="w-4 h-4 text-[#6B9E78]" />
+                <Briefcase className="w-4 h-4 text-[var(--accent-text)]" />
                 <span>{lang === 'en' ? 'Profile & CV' : 'Profil & CV Pengembang'}</span>
               </SakugaButton>
 
@@ -110,9 +104,9 @@ export const HomePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedTestingProject(mobileKasir)}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#181B21] hover:bg-[#1F232B] text-[#F2F0EB] border border-[#272B35] font-semibold text-sm transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] text-[var(--text-heading-primary)] border border-[var(--border-default)] hover:border-[var(--accent)] font-semibold text-sm transition-all cursor-pointer"
                 >
-                  <Radio className="w-3.5 h-3.5 text-[#6B9E78]" />
+                  <Radio className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                   <span>{lang === 'en' ? `Join ${mobileKasir.name} Tester` : `Daftar Tester ${mobileKasir.name}`}</span>
                 </button>
               )}
@@ -121,77 +115,77 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* DYNAMIC STATISTICS (Calculated from JSON) */}
+      {/* DYNAMIC STATISTICS — Clean Monochrome Grid */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Statistik Proyek">
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
           {/* Total Projects */}
-          <div className="rounded-2xl border border-[#272B35] bg-[#181B21] p-5">
-            <div className="flex items-center justify-between mb-3 text-[#9E9B95]">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+            <div className="flex items-center justify-between mb-3 text-[var(--text-secondary)]">
               <span className="text-xs font-mono uppercase tracking-wider">{locale.stats.totalProjects}</span>
-              <Layers className="w-4 h-4 text-[#9E9B95]" />
+              <Layers className="w-4 h-4 text-[var(--text-metadata)]" />
             </div>
-            <div className="text-2xl sm:text-3xl font-bold text-[#F2F0EB] tracking-tight">
+            <div className="text-2xl sm:text-3xl font-bold text-[var(--text-heading-primary)] tracking-tight">
               {stats.totalProjects}
             </div>
-            <div className="mt-1 text-xs text-[#78756F]">
+            <div className="mt-1 text-xs text-[var(--text-metadata)]">
               {lang === 'en' ? 'Active studio projects' : 'Proyek aktif studio'}
             </div>
           </div>
 
           {/* Ready For Release */}
-          <div className="rounded-2xl border border-[#6B9E78]/35 bg-[#181B21] p-5">
-            <div className="flex items-center justify-between mb-3 text-[#9E9B95]">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+            <div className="flex items-center justify-between mb-3 text-[var(--text-secondary)]">
               <span className="text-xs font-mono uppercase tracking-wider">{locale.stats.readyForRelease}</span>
-              <CheckCircle2 className="w-4 h-4 text-[#6B9E78]" />
+              <CheckCircle2 className="w-4 h-4 text-[var(--status-ready-dot)]" />
             </div>
-            <div className="text-2xl sm:text-3xl font-bold text-[#6B9E78] tracking-tight">
+            <div className="text-2xl sm:text-3xl font-bold text-[var(--text-heading-primary)] tracking-tight">
               {stats.readyForReleaseProjects}
             </div>
-            <div className="mt-1 text-xs text-[#78756F]">
+            <div className="mt-1 text-xs text-[var(--text-metadata)]">
               {lang === 'en' ? 'DompetNalar ready to launch' : 'DompetNalar siap rilis'}
             </div>
           </div>
 
           {/* Closed Testing Active */}
-          <div className="rounded-2xl border border-[#D97757]/35 bg-[#181B21] p-5">
-            <div className="flex items-center justify-between mb-3 text-[#9E9B95]">
+          <div className="rounded-2xl border border-[var(--accent-border)] bg-[var(--bg-card)] p-5">
+            <div className="flex items-center justify-between mb-3 text-[var(--text-secondary)]">
               <span className="text-xs font-mono uppercase tracking-wider">{locale.stats.activeRecruitment}</span>
-              <Radio className="w-4 h-4 text-[#D97757]" />
+              <Radio className="w-4 h-4 text-[var(--accent-text)]" />
             </div>
-            <div className="text-2xl sm:text-3xl font-bold text-[#D97757] tracking-tight">
+            <div className="text-2xl sm:text-3xl font-bold text-[var(--accent-text)] tracking-tight">
               {stats.activeRecruitmentCount}
             </div>
-            <div className="mt-1 text-xs text-[#78756F]">
+            <div className="mt-1 text-xs text-[var(--text-metadata)]">
               {lang === 'en' ? 'Mobile Kasir (14 Days)' : 'Mobile Kasir (14 Hari)'}
             </div>
           </div>
 
           {/* In Development */}
-          <div className="rounded-2xl border border-[#272B35] bg-[#181B21] p-5">
-            <div className="flex items-center justify-between mb-3 text-[#9E9B95]">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+            <div className="flex items-center justify-between mb-3 text-[var(--text-secondary)]">
               <span className="text-xs font-mono uppercase tracking-wider">{locale.stats.inDevelopment}</span>
-              <Clock className="w-4 h-4 text-[#D4A359]" />
+              <Clock className="w-4 h-4 text-[var(--text-metadata)]" />
             </div>
-            <div className="text-2xl sm:text-3xl font-bold text-[#D4A359] tracking-tight">
+            <div className="text-2xl sm:text-3xl font-bold text-[var(--text-heading-primary)] tracking-tight">
               {stats.workInProgressProjects}
             </div>
-            <div className="mt-1 text-xs text-[#78756F]">
+            <div className="mt-1 text-xs text-[var(--text-metadata)]">
               {lang === 'en' ? 'Worklume & 3 Games' : 'Worklume & 3 Game'}
             </div>
           </div>
 
-          {/* Category Ratio: Games / Apps */}
-          <div className="col-span-2 lg:col-span-1 rounded-2xl border border-[#272B35] bg-[#181B21] p-5">
-            <div className="flex items-center justify-between mb-3 text-[#9E9B95]">
+          {/* Category Ratio */}
+          <div className="col-span-2 lg:col-span-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+            <div className="flex items-center justify-between mb-3 text-[var(--text-secondary)]">
               <span className="text-xs font-mono uppercase tracking-wider">
                 {lang === 'en' ? 'Category' : 'Kategori'}
               </span>
-              <Gamepad2 className="w-4 h-4 text-[#7FA1C3]" />
+              <Gamepad2 className="w-4 h-4 text-[var(--text-metadata)]" />
             </div>
-            <div className="text-xl sm:text-2xl font-bold text-[#F2F0EB] tracking-tight">
+            <div className="text-xl sm:text-2xl font-bold text-[var(--text-heading-primary)] tracking-tight">
               {stats.totalGames} Game / {stats.totalApplications} App
             </div>
-            <div className="mt-1 text-xs text-[#78756F]">
+            <div className="mt-1 text-xs text-[var(--text-metadata)]">
               {lang === 'en' ? 'Portfolio distribution' : 'Distribusi portofolio'}
             </div>
           </div>
@@ -204,11 +198,11 @@ export const HomePage: React.FC = () => {
       {/* Backend Unavailable Banner */}
       {isUnavailable && (
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="p-4 sm:p-5 rounded-2xl border border-[#D4A359]/40 bg-[#181B21] text-[#D6D3CD] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="p-4 sm:p-5 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] text-[var(--text-body)] flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <AlertTriangle className="w-5 h-5 text-[#D4A359] shrink-0" />
+              <AlertTriangle className="w-5 h-5 text-[var(--accent-text)] shrink-0" />
               <div className="text-sm">
-                <strong className="font-semibold block text-[#F2F0EB]">
+                <strong className="font-semibold block text-[var(--text-heading-primary)]">
                   {lang === 'en' ? 'Project Catalog Temporarily Unavailable' : 'Layanan Katalog Proyek Sementara Tidak Tersedia'}
                 </strong>
                 <span>
@@ -220,7 +214,7 @@ export const HomePage: React.FC = () => {
             </div>
             <button
               onClick={() => refresh()}
-              className="px-4 py-2 rounded-xl bg-[#1C2029] hover:bg-[#242832] text-[#F2F0EB] border border-[#272B35] text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-card-hover)] text-[var(--text-heading-primary)] border border-[var(--border-default)] text-xs font-semibold transition-colors shrink-0 cursor-pointer"
             >
               {lang === 'en' ? 'Try Again' : 'Coba Lagi'}
             </button>
@@ -231,17 +225,17 @@ export const HomePage: React.FC = () => {
       {/* SECTION 1: DOMPETNALAR SPOTLIGHT (READY_FOR_RELEASE) */}
       {dompetNalar && (
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-[#6B9E78]/35 bg-[#181B21] p-8 sm:p-10">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-8 sm:p-10">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="max-w-2xl space-y-3">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#111317] border border-[#6B9E78]/40 text-xs font-mono text-[#6B9E78]">
-                  <span className="h-2 w-2 rounded-full bg-[#6B9E78]" />
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--status-ready-bg)] border border-[var(--status-ready-border)] text-xs font-mono text-[var(--status-ready-text)]">
+                  <span className="h-2 w-2 rounded-full bg-[var(--status-ready-dot)]" />
                   <span>{lang === 'en' ? 'Closed Testing Completed' : 'Tahap Closed Testing Selesai'}</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#F2F0EB] tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text-heading-primary)] tracking-tight">
                   {dompetNalar.name} — {lang === 'en' ? 'Google Play Ready' : 'Siap Rilis Google Play'}
                 </h2>
-                <p className="text-sm sm:text-base text-[#D6D3CD] leading-relaxed">
+                <p className="text-sm sm:text-base text-[var(--text-body)] leading-relaxed">
                   {dompetNalar.shortDescription}{' '}
                   {lang === 'en'
                     ? 'All 14-day closed testing criteria have been fulfilled and the release is queued for Google Play Store.'
@@ -249,12 +243,12 @@ export const HomePage: React.FC = () => {
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-                  <div className="flex items-center gap-2 text-xs text-[#D6D3CD]">
-                    <CheckCircle2 className="w-4 h-4 text-[#6B9E78] shrink-0" />
+                  <div className="flex items-center gap-2 text-xs text-[var(--text-body)]">
+                    <CheckCircle2 className="w-4 h-4 text-[var(--status-ready-dot)] shrink-0" />
                     <span>{lang === 'en' ? 'Google Play closed testing completed' : 'Closed testing Google Play tuntas'}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-[#D6D3CD]">
-                    <CheckCircle2 className="w-4 h-4 text-[#6B9E78] shrink-0" />
+                  <div className="flex items-center gap-2 text-xs text-[var(--text-body)]">
+                    <CheckCircle2 className="w-4 h-4 text-[var(--status-ready-dot)] shrink-0" />
                     <span>{lang === 'en' ? 'Public launch preparation' : 'Persiapan peluncuran publik'}</span>
                   </div>
                 </div>
@@ -263,12 +257,12 @@ export const HomePage: React.FC = () => {
               <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
                 <Link
                   to={`/projects/${dompetNalar.slug}`}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#F2F0EB] hover:bg-white text-[#111317] font-semibold text-sm transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[var(--text-heading-primary)] text-[var(--bg-main)] hover:opacity-90 font-semibold text-sm transition-opacity"
                 >
                   <span>{lang === 'en' ? `${dompetNalar.name} Details` : `Detail ${dompetNalar.name}`}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-                <span className="text-xs text-center text-[#78756F]">
+                <span className="text-xs text-center text-[var(--text-metadata)]">
                   {lang === 'en' ? 'Play Store URL available upon release' : 'URL Play Store segera tersedia saat rilis'}
                 </span>
               </div>
@@ -280,17 +274,17 @@ export const HomePage: React.FC = () => {
       {/* SECTION 2: MOBILE KASIR SPOTLIGHT (CLOSED_TESTING ACTIVE) */}
       {mobileKasir && (
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-[#D97757]/35 bg-[#181B21] p-8 sm:p-10">
+          <div className="rounded-2xl border border-[var(--accent-border)] bg-[var(--bg-card)] p-8 sm:p-10">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="max-w-2xl space-y-3">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#111317] border border-[#D97757]/40 text-xs font-mono text-[#D97757]">
-                  <span className="h-2 w-2 rounded-full bg-[#D97757]" />
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] text-xs font-mono text-[var(--accent-text)]">
+                  <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
                   <span>{lang === 'en' ? 'Active Closed Testing Recruitment' : 'Perekrutan Penguji Tertutup Aktif'}</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#F2F0EB] tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text-heading-primary)] tracking-tight">
                   {mobileKasir.name} — {lang === 'en' ? 'Needs Testers' : 'Membutuhkan Penguji'}
                 </h2>
-                <p className="text-sm sm:text-base text-[#D6D3CD] leading-relaxed">
+                <p className="text-sm sm:text-base text-[var(--text-body)] leading-relaxed">
                   {mobileKasir.shortDescription}{' '}
                   {lang === 'en'
                     ? 'Help us meet the 14-day Google Play Console testing standard and verify offline POS flows.'
@@ -298,12 +292,12 @@ export const HomePage: React.FC = () => {
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-                  <div className="flex items-center gap-2 text-xs text-[#D6D3CD]">
-                    <CheckCircle2 className="w-4 h-4 text-[#D97757] shrink-0" />
+                  <div className="flex items-center gap-2 text-xs text-[var(--text-body)]">
+                    <CheckCircle2 className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
                     <span>{lang === 'en' ? '14-day installation commitment' : 'Wajib komitmen 14 hari instalasi'}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-[#D6D3CD]">
-                    <CheckCircle2 className="w-4 h-4 text-[#D97757] shrink-0" />
+                  <div className="flex items-center gap-2 text-xs text-[var(--text-body)]">
+                    <CheckCircle2 className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
                     <span>{lang === 'en' ? 'Early pre-release access' : 'Akses prarilis eksklusif'}</span>
                   </div>
                 </div>
@@ -313,14 +307,14 @@ export const HomePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedTestingProject(mobileKasir)}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#D97757] hover:bg-[#C56445] text-[#111317] font-bold text-sm transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-sm transition-colors cursor-pointer"
                 >
                   <Radio className="w-4 h-4" />
                   <span>{lang === 'en' ? `Join ${mobileKasir.name} Tester` : `Daftar Penguji ${mobileKasir.name}`}</span>
                 </button>
                 <Link
                   to={`/projects/${mobileKasir.slug}`}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-[#272B35] bg-[#111317] hover:bg-[#1C2029] text-[#D6D3CD] text-xs font-medium transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-card-hover)] text-[var(--text-body)] text-xs font-medium transition-colors"
                 >
                   <span>{lang === 'en' ? 'View 14-Day Guidelines' : 'Lihat Ketentuan 14 Hari'}</span>
                 </Link>
@@ -330,27 +324,27 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
-      {/* SECTION 3: WORKLUME HIGHLIGHT (ENTERPRISE / UNIVERSAL PLATFORM) */}
+      {/* SECTION 3: WORKLUME HIGHLIGHT */}
       {worklume && (
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-[#272B35] bg-[#181B21] p-8 sm:p-10">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-8 sm:p-10">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="max-w-2xl space-y-3">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#111317] border border-[#272B35] text-xs font-mono text-[#7FA1C3]">
-                  <Briefcase className="w-3.5 h-3.5 text-[#7FA1C3]" />
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-mono text-[var(--text-secondary)]">
+                  <Briefcase className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                   <span>Universal Work &amp; Reporting Platform</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#F2F0EB] tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text-heading-primary)] tracking-tight">
                   {worklume.name} — {worklume.tagline}
                 </h2>
-                <p className="text-sm sm:text-base text-[#D6D3CD] leading-relaxed">
+                <p className="text-sm sm:text-base text-[var(--text-body)] leading-relaxed">
                   {worklume.shortDescription}{' '}
                   {lang === 'en'
                     ? 'Designed for personal productivity up to multi-organization operations with local-first data management.'
                     : 'Dirancang untuk produktivitas mandiri hingga operasional multi-organisasi dengan kapabilitas local-first data management.'}
                 </p>
 
-                <div className="flex flex-wrap gap-2 pt-1 text-xs text-[#9E9B95]">
+                <div className="flex flex-wrap gap-2 pt-1 text-xs text-[var(--text-secondary)]">
                   <span>• Universal Reporting</span>
                   <span>• Customizable Templates</span>
                   <span>• Organizational Workspaces</span>
@@ -361,10 +355,10 @@ export const HomePage: React.FC = () => {
               <div className="shrink-0">
                 <Link
                   to={`/projects/${worklume.slug}`}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-[#272B35] bg-[#111317] hover:bg-[#1C2029] text-[#F2F0EB] text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--accent)] text-[var(--text-heading-primary)] text-sm font-semibold transition-colors"
                 >
                   <span>{lang === 'en' ? 'Details & Core Capabilities' : 'Detail & Core Capabilities'}</span>
-                  <ArrowRight className="w-4 h-4 text-[#D97757]" />
+                  <ArrowRight className="w-4 h-4 text-[var(--accent-text)]" />
                 </Link>
               </div>
             </div>
@@ -376,14 +370,14 @@ export const HomePage: React.FC = () => {
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between gap-4 mb-6">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#F2F0EB] tracking-tight mb-1.5">
+            <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-heading-primary)] tracking-tight mb-1.5">
               {locale.sections.developmentList}
             </h2>
-            <p className="text-sm text-[#9E9B95]">{locale.sections.developmentSub}</p>
+            <p className="text-sm text-[var(--text-secondary)]">{locale.sections.developmentSub}</p>
           </div>
           <Link
             to="/projects"
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-[#D97757] hover:text-[#F2F0EB] transition-colors underline decoration-[#D97757]/50 underline-offset-4"
+            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-text)] hover:text-[var(--text-heading-primary)] transition-colors underline decoration-[var(--accent-border)] underline-offset-4"
           >
             <span>{locale.sections.viewAllProjects}</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -401,12 +395,12 @@ export const HomePage: React.FC = () => {
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between gap-4 mb-6">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#F2F0EB] tracking-tight mb-1.5">
+            <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-heading-primary)] tracking-tight mb-1.5">
               {lang === 'en'
                 ? `All Studio Projects (${allProjects.length})`
                 : `Seluruh Proyek Studio (${allProjects.length})`}
             </h2>
-            <p className="text-sm text-[#9E9B95]">
+            <p className="text-sm text-[var(--text-secondary)]">
               {lang === 'en'
                 ? 'Complete list of six official projects across the Google Play & Platform lifecycle.'
                 : 'Daftar lengkap enam proyek resmi dalam siklus hidup Google Play & Platform.'}
@@ -414,7 +408,7 @@ export const HomePage: React.FC = () => {
           </div>
           <Link
             to="/projects"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D97757] hover:text-[#F2F0EB] transition-colors underline decoration-[#D97757]/50 underline-offset-4"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-text)] hover:text-[var(--text-heading-primary)] transition-colors underline decoration-[var(--accent-border)] underline-offset-4"
           >
             <span>{lang === 'en' ? 'Open Project Catalog' : 'Buka Katalog Proyek'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -431,10 +425,10 @@ export const HomePage: React.FC = () => {
       {/* RELEASED ROBLOX GAMES & BLENDER 3D SHOWCASE */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6" aria-label="Game Roblox Rilis & Galeri Karya">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#F2F0EB] tracking-tight mb-1.5">
+          <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-heading-primary)] tracking-tight mb-1.5">
             {lang === 'en' ? locale.sections.releasedGamesTitle : 'Game Roblox Rilis Publik'}
           </h2>
-          <p className="text-sm text-[#9E9B95]">
+          <p className="text-sm text-[var(--text-secondary)]">
             {lang === 'en'
               ? locale.sections.releasedGamesSub
               : 'Dua game Roblox publik yang telah dirilis dan dapat dimainkan langsung.'}
@@ -448,30 +442,30 @@ export const HomePage: React.FC = () => {
             return (
               <div
                 key={game.id}
-                className="rounded-2xl border border-[#272B35] bg-[#181B21] p-6 sm:p-8"
+                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 sm:p-8"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-6 space-y-4">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#6B9E78]/15 border border-[#6B9E78]/40 px-3 py-1 text-xs font-mono text-[#6B9E78]">
-                        <span className="h-2 w-2 rounded-full bg-[#6B9E78]" />
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--status-ready-bg)] border border-[var(--status-ready-border)] px-3 py-1 text-xs font-mono text-[var(--status-ready-text)]">
+                        <span className="h-2 w-2 rounded-full bg-[var(--status-ready-dot)]" />
                         {game.statusLabel}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#111317] border border-[#272B35] px-3 py-1 text-xs font-mono text-[#9E9B95]">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-3 py-1 text-xs font-mono text-[var(--text-secondary)]">
                         {game.platform}
                       </span>
                     </div>
 
-                    <h3 className="text-2xl sm:text-3xl font-bold text-[#F2F0EB] tracking-tight">
+                    <h3 className="text-2xl sm:text-3xl font-bold text-[var(--text-heading-primary)] tracking-tight">
                       {game.name}
                     </h3>
-                    <p className="text-sm font-medium text-[#D97757]">{game.tagline}</p>
-                    <p className="text-sm text-[#D6D3CD] leading-relaxed">{game.description}</p>
+                    <p className="text-sm font-medium text-[var(--accent-text)]">{game.tagline}</p>
+                    <p className="text-sm text-[var(--text-body)] leading-relaxed">{game.description}</p>
 
                     <ul className="space-y-2 pt-1">
                       {game.highlights.map((item, idx) => (
-                        <li key={idx} className="flex items-start gap-2 text-xs text-[#D6D3CD]">
-                          <CheckCircle2 className="w-4 h-4 text-[#6B9E78] shrink-0 mt-0.5" />
+                        <li key={idx} className="flex items-start gap-2 text-xs text-[var(--text-body)]">
+                          <CheckCircle2 className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -487,14 +481,14 @@ export const HomePage: React.FC = () => {
                   </div>
 
                   <div className="lg:col-span-6 space-y-3">
-                    <div className="overflow-hidden rounded-xl border border-[#272B35] bg-[#111317] aspect-video">
+                    <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] aspect-video">
                       <img
                         src={activeSlide.src}
                         alt={activeSlide.caption}
                         className="w-full h-full object-cover"
                       />
                     </div>
-                    <div className="flex items-center justify-between gap-2 text-xs text-[#9E9B95]">
+                    <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
                       <span className="font-mono">{activeSlide.caption}</span>
                       <span>
                         {slideIdx + 1} / {game.gallery.length}
@@ -508,8 +502,8 @@ export const HomePage: React.FC = () => {
                           onClick={() => setActiveGalleryIdx((prev) => ({ ...prev, [game.id]: idx }))}
                           className={`overflow-hidden rounded-lg border aspect-video transition-all cursor-pointer ${
                             idx === slideIdx
-                              ? 'border-[#D97757] ring-2 ring-[#D97757]/40'
-                              : 'border-[#272B35] opacity-75 hover:opacity-100'
+                              ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/35'
+                              : 'border-[var(--border-subtle)] opacity-75 hover:opacity-100'
                           }`}
                         >
                           <img src={img.src} alt={img.caption} className="w-full h-full object-cover" />
@@ -527,10 +521,10 @@ export const HomePage: React.FC = () => {
       {/* STUDIO SCREENSHOT GALLERY */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Galeri Screenshot Proyek">
         <div className="mb-6">
-          <h2 className="text-xl sm:text-2xl font-bold text-[#F2F0EB] tracking-tight mb-1.5">
+          <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-heading-primary)] tracking-tight mb-1.5">
             {lang === 'en' ? locale.sections.screenshotsTitle : 'Galeri Proyek & Purwarupa Nyata'}
           </h2>
-          <p className="text-sm text-[#9E9B95]">
+          <p className="text-sm text-[var(--text-secondary)]">
             {lang === 'en'
               ? locale.sections.screenshotsSub
               : 'Cuplikan langsung aplikasi mobile, sistem Blender 3D, dan tooling studio yang sedang dibangun.'}
@@ -540,9 +534,9 @@ export const HomePage: React.FC = () => {
           {screenshots.map((shot) => (
             <div
               key={shot.id}
-              className="group rounded-2xl border border-[#272B35] bg-[#181B21] overflow-hidden hover:border-[#D97757]/50 transition-all"
+              className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] overflow-hidden hover:border-[var(--border-highlight)] transition-all"
             >
-              <div className="aspect-video bg-[#111317] overflow-hidden">
+              <div className="aspect-video bg-[var(--bg-surface)] overflow-hidden">
                 <img
                   src={shot.image}
                   alt={shot.title}
@@ -550,9 +544,9 @@ export const HomePage: React.FC = () => {
                 />
               </div>
               <div className="p-4 space-y-1.5">
-                <span className="inline-block text-[11px] font-mono text-[#D97757]">{shot.category}</span>
-                <h3 className="text-sm font-bold text-[#F2F0EB]">{shot.title}</h3>
-                <p className="text-xs text-[#9E9B95] leading-relaxed">{shot.summary}</p>
+                <span className="inline-block text-[11px] font-mono text-[var(--accent-text)]">{shot.category}</span>
+                <h3 className="text-sm font-bold text-[var(--text-heading-primary)]">{shot.title}</h3>
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{shot.summary}</p>
               </div>
             </div>
           ))}
@@ -562,10 +556,10 @@ export const HomePage: React.FC = () => {
       {/* YOUTUBE & CONTENT LAB */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Channel YouTube Studio">
         <div className="mb-6">
-          <h2 className="text-xl sm:text-2xl font-bold text-[#F2F0EB] tracking-tight mb-1.5">
+          <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-heading-primary)] tracking-tight mb-1.5">
             {lang === 'en' ? locale.sections.youtubeTitle : 'YouTube & Content Lab'}
           </h2>
-          <p className="text-sm text-[#9E9B95]">
+          <p className="text-sm text-[var(--text-secondary)]">
             {lang === 'en'
               ? locale.sections.youtubeSub
               : 'Dokumentasi proses pengembangan game, devlog Roblox, dan storytelling sains visual.'}
@@ -575,18 +569,18 @@ export const HomePage: React.FC = () => {
           {youtubeChannels.map((ch) => (
             <div
               key={ch.id}
-              className="rounded-2xl border border-[#272B35] bg-[#181B21] p-6 flex flex-col justify-between gap-5 hover:border-[#6B9E78]/50 transition-all"
+              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 flex flex-col justify-between gap-5 hover:border-[var(--border-highlight)] transition-all"
             >
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-mono border bg-[#111317] text-[#D97757] border-[#272B35]">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-mono border bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent-border)]">
                     {ch.handle}
                   </span>
-                  <span className="text-xs font-mono text-[#78756F]">YouTube Channel</span>
+                  <span className="text-xs font-mono text-[var(--text-metadata)]">YouTube Channel</span>
                 </div>
-                <h3 className="text-xl font-bold text-[#F2F0EB]">{ch.name}</h3>
-                <p className="text-xs font-medium text-[#6B9E78]">{ch.focus}</p>
-                <p className="text-sm text-[#D6D3CD] leading-relaxed">{ch.description}</p>
+                <h3 className="text-xl font-bold text-[var(--text-heading-primary)]">{ch.name}</h3>
+                <p className="text-xs font-medium text-[var(--text-secondary)]">{ch.focus}</p>
+                <p className="text-sm text-[var(--text-body)] leading-relaxed">{ch.description}</p>
               </div>
               <div>
                 <SakugaButton href={ch.url} target="_blank" variant="secondary">
@@ -601,24 +595,24 @@ export const HomePage: React.FC = () => {
 
       {/* ABOUT PREVIEW & CRAFTSMANSHIP */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-[#272B35] bg-[#181B21] p-6 sm:p-10">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 sm:p-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-3.5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg border border-[#272B35] bg-[#111317] text-xs font-mono text-[#D97757]">
-                <Terminal className="w-3.5 h-3.5 text-[#D97757]" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--accent-text)]">
+                <Terminal className="w-3.5 h-3.5" />
                 <span>{profile.role}</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-bold text-[#F2F0EB] tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-heading-primary)] tracking-tight">
                 {locale.sections.aboutPreviewTitle}
               </h2>
-              <p className="text-sm text-[#D6D3CD] leading-relaxed">
+              <p className="text-sm text-[var(--text-body)] leading-relaxed">
                 {profile.bio}
               </p>
 
               <div className="space-y-2 pt-1">
                 {profile.philosophy.slice(0, 3).map((item, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5 text-xs text-[#D6D3CD]">
-                    <Zap className="w-3.5 h-3.5 text-[#D97757] shrink-0 mt-0.5" />
+                  <div key={idx} className="flex items-start gap-2.5 text-xs text-[var(--text-body)]">
+                    <Zap className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </div>
                 ))}
@@ -627,46 +621,46 @@ export const HomePage: React.FC = () => {
               <div className="pt-3 flex items-center gap-4">
                 <Link
                   to="/about"
-                  className="inline-flex items-center gap-2 text-xs font-semibold text-[#D97757] hover:text-[#F2F0EB] transition-colors underline decoration-[#D97757]/50 underline-offset-4"
+                  className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--accent-text)] hover:text-[var(--text-heading-primary)] transition-colors underline decoration-[var(--accent-border)] underline-offset-4"
                 >
                   <span>{locale.sections.readMoreAbout}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
                 <Link
                   to="/projects"
-                  className="inline-flex items-center gap-1.5 text-xs text-[#9E9B95] hover:text-[#F2F0EB] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] transition-colors"
                 >
                   <span>{lang === 'en' ? 'Feedback & Bug Report Form' : 'Formulir Feedback & Masukan'}</span>
                 </Link>
               </div>
             </div>
 
-            <div className="lg:col-span-5 rounded-xl border border-[#272B35] bg-[#111317] p-5 space-y-3">
-              <h3 className="text-xs font-mono uppercase tracking-wider text-[#9E9B95]">
+            <div className="lg:col-span-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]">
                 {lang === 'en' ? 'Studio Engineering Pillars' : 'Pilar Rekayasa Studio'}
               </h3>
               <div className="space-y-2.5">
-                <div className="p-3 rounded-lg bg-[#181B21] border border-[#272B35]">
-                  <div className="text-xs font-medium text-[#6B9E78] mb-0.5">
+                <div className="p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border-subtle)]">
+                  <div className="text-xs font-semibold text-[var(--text-heading-primary)] mb-0.5">
                     {lang === 'en' ? '14-Day Closed Testing' : 'Closed Testing 14 Hari'}
                   </div>
-                  <div className="text-[11px] text-[#9E9B95]">
+                  <div className="text-[11px] text-[var(--text-secondary)]">
                     {lang === 'en'
                       ? 'Meets the 20-tester requirement for Google Play Console.'
                       : 'Memenuhi persyaratan uji coba 20 penguji Google Play Console.'}
                   </div>
                 </div>
-                <div className="p-3 rounded-lg bg-[#181B21] border border-[#272B35]">
-                  <div className="text-xs font-medium text-[#7FA1C3] mb-0.5">
+                <div className="p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border-subtle)]">
+                  <div className="text-xs font-semibold text-[var(--text-heading-primary)] mb-0.5">
                     {lang === 'en' ? 'Zero-Cost Architecture' : 'Arsitektur Bebas Biaya'}
                   </div>
-                  <div className="text-[11px] text-[#9E9B95]">
+                  <div className="text-[11px] text-[var(--text-secondary)]">
                     100% Zero-Cost Stack: Cloudflare Pages + Google Apps Script.
                   </div>
                 </div>
-                <div className="p-3 rounded-lg bg-[#181B21] border border-[#272B35]">
-                  <div className="text-xs font-medium text-[#D4A359] mb-0.5">Zero Bloatware</div>
-                  <div className="text-[11px] text-[#9E9B95]">
+                <div className="p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border-subtle)]">
+                  <div className="text-xs font-semibold text-[var(--text-heading-primary)] mb-0.5">Zero Bloatware</div>
+                  <div className="text-[11px] text-[var(--text-secondary)]">
                     {lang === 'en'
                       ? 'Efficient, lightweight, low memory and battery footprint.'
                       : 'Efisien, ringan, hemat konsumsi memori dan baterai perangkat.'}

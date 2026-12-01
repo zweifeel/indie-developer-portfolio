@@ -932,8 +932,7 @@ export async function fetchAdminProgressPreview(slug: string): Promise<{
   // Maps them into the same shape as PublicProjectProgress
   const previewRoadmap: PublicRoadmapItem[] = doc.roadmap
     .filter((m) => m.publicationStatus !== 'hidden')
-    .slice()
-    .sort((a, b) => a.order - b.order)
+    .toSorted((a, b) => a.order - b.order)
     .map((m) => ({
       id: m.id,
       title: m.title,
@@ -949,8 +948,7 @@ export async function fetchAdminProgressPreview(slug: string): Promise<{
 
   const previewFeatures: PublicFeatureItem[] = doc.features
     .filter((f) => f.publicationStatus !== 'hidden')
-    .slice()
-    .sort((a, b) => a.order - b.order)
+    .toSorted((a, b) => a.order - b.order)
     .map((f) => ({
       id: f.id,
       milestoneId: f.milestoneId,
@@ -978,8 +976,7 @@ export async function fetchAdminProgressPreview(slug: string): Promise<{
 
   const previewEvents: PublicProgressEvent[] = (doc.events || [])
     .filter((e) => e.publicationStatus !== 'hidden')
-    .slice()
-    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    .toSorted((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
     .map((e) => ({
       id: e.id,
       eventType: e.eventType,

@@ -25,8 +25,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
     <article
       className={`group relative flex flex-col justify-between rounded-2xl border transition-colors duration-200 ${
         featuredHighlight
-          ? 'bg-[#1C2029] border-[#3A404E] hover:border-[#D97757]/60'
-          : 'bg-[#181B21] border-[#272B35] hover:border-[#3A404E] hover:bg-[#1C2029]'
+          ? 'bg-[var(--bg-card)] border-[var(--border-default)] hover:border-[var(--accent)]'
+          : 'bg-[var(--bg-card)] border-[var(--border-subtle)] hover:border-[var(--border-highlight)] hover:bg-[var(--bg-card-hover)]'
       } p-6 sm:p-7`}
     >
       <div>
@@ -41,12 +41,12 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             />
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-lg font-bold tracking-tight text-[#F2F0EB]">
+                <h3 className="text-lg font-bold tracking-tight text-[var(--text-heading-primary)]">
                   {project.name}
                 </h3>
                 {project.featured && (
                   <span
-                    className="inline-flex items-center rounded-md bg-[#111317] px-2 py-0.5 text-[10px] font-mono text-[#D97757] border border-[#D97757]/35"
+                    className="inline-flex items-center rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-mono text-[var(--accent-text)] border border-[var(--accent-border)]"
                     title={lang === 'en' ? 'Featured Project' : 'Proyek Unggulan'}
                   >
                     {lang === 'en' ? 'Featured' : 'Unggulan'}
@@ -54,10 +54,10 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
                 )}
               </div>
               {project.tagline && (
-                <p className="text-xs font-mono text-[#7FA1C3] mt-0.5">{project.tagline}</p>
+                <p className="text-xs font-mono text-[var(--text-secondary)] mt-0.5">{project.tagline}</p>
               )}
               {project.version && (
-                <span className="text-xs font-mono text-[#78756F]">v{project.version}</span>
+                <span className="text-xs font-mono text-[var(--text-metadata)]">v{project.version}</span>
               )}
             </div>
           </div>
@@ -67,8 +67,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <CategoryBadge category={project.category} />
           {isClosedTesting && project.registrationOpen && (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#D97757] bg-[#111317] border border-[#D97757]/40 rounded-md px-2 py-0.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#D97757]" />
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--accent-text)] bg-[var(--accent-soft)] border border-[var(--accent-border)] rounded-md px-2 py-0.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
               <span>
                 {lang === 'en'
                   ? `Needs Testers (${project.testerRequirementDays || 14} Days)`
@@ -77,20 +77,20 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             </span>
           )}
           {isReady && (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#6B9E78] bg-[#111317] border border-[#6B9E78]/40 rounded-md px-2 py-0.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#6B9E78]" />
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--status-ready-text)] bg-[var(--status-ready-bg)] border border-[var(--status-ready-border)] rounded-md px-2 py-0.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-ready-dot)]" />
               <span>{lang === 'en' ? 'Google Play Ready' : 'Siap Rilis Google Play'}</span>
             </span>
           )}
           {isPreReg && (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#7FA1C3] bg-[#111317] border border-[#7FA1C3]/40 rounded-md px-2 py-0.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#7FA1C3]" />
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-body)] bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-md px-2 py-0.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
               <span>{project.testingUrl ? 'Pra-Registrasi Dibuka' : 'Pre-Registration'}</span>
             </span>
           )}
         </div>
 
-        <p className="text-sm text-[#D6D3CD] line-clamp-3 leading-relaxed mb-4">
+        <p className="text-sm text-[var(--text-body)] line-clamp-3 leading-relaxed mb-4">
           {project.shortDescription}
         </p>
 
@@ -99,7 +99,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             {project.tags.map((tag) => (
               <span
                 key={tag}
-                className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[#111317] border border-[#272B35] text-[#9E9B95]"
+                className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)]"
               >
                 #{tag}
               </span>
@@ -108,8 +108,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         )}
       </div>
 
-      <div className="pt-4 border-t border-[#272B35] flex items-center justify-between">
-        <span className="text-xs text-[#78756F]">
+      <div className="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between">
+        <span className="text-xs text-[var(--text-metadata)]">
           {project.lastUpdated
             ? `Update: ${new Date(project.lastUpdated).toLocaleDateString(lang === 'en' ? 'en-US' : 'id-ID', { month: 'short', year: 'numeric' })}`
             : lang === 'en'
@@ -118,13 +118,13 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         </span>
         <Link
           to={`/projects/${project.slug}`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F2F0EB] hover:text-[#D97757] transition-colors min-h-[44px] py-2 px-1"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-heading-primary)] hover:text-[var(--accent-text)] transition-colors min-h-[44px] py-2 px-1"
           aria-label={`Lihat rincian lengkap proyek ${project.name}`}
         >
-          <span className="underline decoration-[#3A404E] underline-offset-4 group-hover:decoration-[#D97757]">
+          <span className="underline decoration-[var(--border-default)] underline-offset-4 group-hover:decoration-[var(--accent)]">
             {lang === 'en' ? 'Project Details' : 'Detail Proyek'}
           </span>
-          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1 text-[#D97757]" />
+          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1 text-[var(--accent-text)]" />
         </Link>
       </div>
     </article>

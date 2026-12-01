@@ -864,12 +864,12 @@ interface CrewAnimationController {
   // WebGL Fallback View
   if (!webglSupported) {
     return (
-      <div className="p-8 rounded-3xl border border-[#272B35] bg-[#181B21] text-center space-y-4">
-        <Building2 className="w-12 h-12 text-[#D97757] mx-auto" />
-        <h3 className="text-xl font-bold text-[#F2F0EB]">
+      <div className="p-8 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-center space-y-4">
+        <Building2 className="w-12 h-12 text-[var(--accent-text)] mx-auto" />
+        <h3 className="text-xl font-bold text-[var(--text-heading-primary)]">
           {vo.webglUnavailableTitle}
         </h3>
-        <p className="text-xs text-[#D6D3CD] max-w-md mx-auto">
+        <p className="text-xs text-[var(--text-body)] max-w-md mx-auto">
           {vo.webglUnavailableDesc}
         </p>
       </div>
@@ -879,7 +879,7 @@ interface CrewAnimationController {
   return (
     <div
       ref={containerRef}
-      className={`relative w-full rounded-3xl border border-[#272B35] bg-[#111317] overflow-hidden select-none ${className}`}
+      className={`relative w-full rounded-3xl border border-[var(--border-subtle)] bg-[#0F1218] overflow-hidden select-none ${className}`}
       style={{ minHeight: isMobile ? '500px' : '620px' }}
       data-testid="three-campus-canvas-container"
       onContextMenu={(e) => e.preventDefault()} // prevent default right-click context menu so right-drag pan is smooth
@@ -898,14 +898,14 @@ interface CrewAnimationController {
 
       {/* 2. Top Room Navigator Toolbar (Responsive Mobile-Safe, Zero Neon) */}
       <div className="absolute top-3 left-3 right-3 z-20 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 pointer-events-none">
-        <div className="flex flex-nowrap items-center gap-1.5 pointer-events-auto bg-[#181B21]/95 backdrop-blur-md p-1.5 rounded-xl border border-[#272B35] min-w-0 flex-1 max-w-full overflow-x-auto scrollbar-none">
+        <div className="flex flex-nowrap items-center gap-1.5 pointer-events-auto bg-[var(--bg-card)]/95 backdrop-blur-md p-1.5 rounded-xl border border-[var(--border-subtle)] min-w-0 flex-1 max-w-full overflow-x-auto scrollbar-none">
           <button
             type="button"
             onClick={() => handleSelectRoom(null)}
             className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer ${
               !selectedRoomId
-                ? 'bg-[#D97757]/20 text-[#D97757] border border-[#D97757]/60'
-                : 'bg-[#111317] text-[#9E9B95] hover:text-[#F2F0EB] border border-[#272B35]'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]'
+                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] border border-[var(--border-subtle)]'
             }`}
           >
             <Compass className="w-3.5 h-3.5" />
@@ -921,8 +921,8 @@ interface CrewAnimationController {
                 onClick={() => handleSelectRoom(r)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer ${
                   isSelected
-                    ? 'bg-[#D97757]/20 text-[#D97757] border border-[#D97757]/60'
-                    : 'bg-[#111317] text-[#9E9B95] hover:text-[#F2F0EB] border border-[#272B35]'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]'
+                    : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] border border-[var(--border-subtle)]'
                 }`}
               >
                 <span>{r.projectName}</span>
@@ -932,26 +932,26 @@ interface CrewAnimationController {
         </div>
 
         {/* View Mode (Orbit vs Pan), Zoom, and Reset Controls */}
-        <div className="flex items-center gap-1.5 pointer-events-auto bg-[#181B21]/95 backdrop-blur-md p-1.5 rounded-xl border border-[#272B35] shrink-0">
+        <div className="flex items-center gap-1.5 pointer-events-auto bg-[var(--bg-card)]/95 backdrop-blur-md p-1.5 rounded-xl border border-[var(--border-subtle)] shrink-0">
           {/* Mode Switcher: Orbit vs Pan */}
           <button
             type="button"
             onClick={() => setControlMode((prev) => (prev === 'orbit' ? 'pan' : 'orbit'))}
             className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
               controlMode === 'pan'
-                ? 'bg-[#D4A359]/20 text-[#D4A359] border border-[#D4A359]/60'
-                : 'bg-[#111317] text-[#D6D3CD] hover:text-[#F2F0EB] border border-[#272B35]'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]'
+                : 'bg-[var(--bg-surface)] text-[var(--text-body)] hover:text-[var(--text-heading-primary)] border border-[var(--border-subtle)]'
             }`}
             title={controlMode === 'pan' ? vo.panTitle : vo.orbitTitle}
           >
             {controlMode === 'pan' ? (
               <>
-                <Move className="w-3.5 h-3.5 text-[#D4A359]" />
+                <Move className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                 <span className="hidden sm:inline">{vo.panLabel}</span>
               </>
             ) : (
               <>
-                <RotateCw className="w-3.5 h-3.5 text-[#6B9E78]" />
+                <RotateCw className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                 <span className="hidden sm:inline">{vo.orbitLabel}</span>
               </>
             )}
@@ -962,7 +962,7 @@ interface CrewAnimationController {
             onClick={() => {
               desiredCameraState.current = applyPointerZoom(desiredCameraState.current, -10);
             }}
-            className="p-1.5 rounded-xl text-[#9E9B95] hover:text-[#F2F0EB] hover:bg-[#1C2029] transition-colors"
+            className="p-1.5 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
             title={vo.zoomInTitle}
           >
             <Maximize2 className="w-4 h-4" />
@@ -973,7 +973,7 @@ interface CrewAnimationController {
             onClick={() => {
               desiredCameraState.current = applyPointerZoom(desiredCameraState.current, 10);
             }}
-            className="p-1.5 rounded-xl text-[#9E9B95] hover:text-[#F2F0EB] hover:bg-[#1C2029] transition-colors"
+            className="p-1.5 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
             title={vo.zoomOutTitle}
           >
             <Minimize2 className="w-4 h-4" />
@@ -982,7 +982,7 @@ interface CrewAnimationController {
           <button
             type="button"
             onClick={() => handleSelectRoom(null)}
-            className="p-1.5 rounded-xl text-[#9E9B95] hover:text-[#F2F0EB] hover:bg-[#1C2029] transition-colors"
+            className="p-1.5 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
             title={vo.resetTitle}
           >
             <RotateCcw className="w-4 h-4" />
@@ -1002,13 +1002,13 @@ interface CrewAnimationController {
               className="absolute -translate-x-1/2 -translate-y-full transition-all duration-200 pointer-events-none"
               style={{ left: screenPos.left, top: screenPos.top }}
             >
-              <div className="px-3 py-1.5 rounded-2xl border border-[#272B35] bg-[#181B21]/95 backdrop-blur-md text-[#F2F0EB] shadow-2xl text-[11px] font-medium max-w-[220px] text-center animate-bounce">
-                <span className="text-[10px] text-[#D97757] font-bold block truncate">
+              <div className="px-3 py-1.5 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)]/95 backdrop-blur-md text-[var(--text-heading-primary)] shadow-2xl text-[11px] font-medium max-w-[220px] text-center animate-bounce">
+                <span className="text-[10px] text-[var(--accent-text)] font-bold block truncate">
                   {bubble.speakerName}
                 </span>
                 <span className="leading-tight block">{bubble.text}</span>
               </div>
-              <div className="w-2 h-2 bg-[#181B21] border-r border-b border-[#272B35] rotate-45 mx-auto -mt-1" />
+              <div className="w-2 h-2 bg-[var(--bg-card)] border-r border-b border-[var(--border-default)] rotate-45 mx-auto -mt-1" />
             </div>
           );
         })}
@@ -1017,21 +1017,21 @@ interface CrewAnimationController {
       {/* 4. Project Room Focus Drawer (Displays when a Room is Selected) */}
       {activeRoom && (
         <div className="absolute left-4 right-4 bottom-4 sm:left-auto sm:right-4 sm:bottom-4 sm:top-20 z-20 w-auto sm:w-80 max-h-[50vh] sm:max-h-none pointer-events-auto">
-          <div className="h-full rounded-3xl border border-[#272B35] bg-[#181B21]/95 backdrop-blur-lg shadow-2xl p-4 sm:p-5 flex flex-col justify-between overflow-y-auto space-y-3 sm:space-y-4">
+          <div className="h-full rounded-3xl border border-[var(--border-default)] bg-[var(--bg-card)]/95 backdrop-blur-lg shadow-2xl p-4 sm:p-5 flex flex-col justify-between overflow-y-auto space-y-3 sm:space-y-4">
             <div className="space-y-3">
-              <div className="flex items-center justify-between border-b border-[#272B35] pb-3">
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
                 <div>
-                  <span className="text-[10px] font-mono text-[#D97757] uppercase tracking-wider block">
+                  <span className="text-[10px] font-mono text-[var(--accent-text)] uppercase tracking-wider block">
                     {activeRoom.category}
                   </span>
-                  <h4 className="text-base font-bold text-[#F2F0EB]">
+                  <h4 className="text-base font-bold text-[var(--text-heading-primary)]">
                     {activeRoom.projectName}
                   </h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleSelectRoom(null)}
-                  className="px-2.5 py-1 rounded-lg bg-[#111317] hover:bg-[#1C2029] text-[#9E9B95] hover:text-[#F2F0EB] border border-[#272B35] text-xs font-mono transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-card-hover)] text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] border border-[var(--border-subtle)] text-xs font-mono transition-colors cursor-pointer"
                   title={vo.closeRoomTitle}
                 >
                   {vo.closeRoom}
@@ -1040,21 +1040,21 @@ interface CrewAnimationController {
 
               {/* In Room Crew */}
               <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#6B9E78]">
-                  <Users className="w-3.5 h-3.5" />
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-heading-secondary)]">
+                  <Users className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                   <span>{vo.inRoomLabel} ({activeRoomCrew.inside.length}):</span>
                 </div>
                 <div className="space-y-1.5">
                   {activeRoomCrew.inside.map((c) => (
                     <div
                       key={c.id}
-                      className="p-2 rounded-xl bg-[#111317] border border-[#272B35] text-xs flex items-center justify-between"
+                      className="p-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs flex items-center justify-between"
                     >
                       <div>
-                        <span className="font-semibold text-[#F2F0EB] block">{c.name}</span>
-                        <span className="text-[10px] text-[#9E9B95]">{c.deskItem}</span>
+                        <span className="font-semibold text-[var(--text-heading-primary)] block">{c.name}</span>
+                        <span className="text-[10px] text-[var(--text-metadata)]">{c.deskItem}</span>
                       </div>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#6B9E78]/15 text-[#6B9E78] border border-[#6B9E78]/40">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]">
                         {c.isSleeping ? vo.statusSleeping : vo.statusFocus}
                       </span>
                     </div>
@@ -1064,19 +1064,19 @@ interface CrewAnimationController {
 
               {/* Away Crew */}
               {activeRoomCrew.away.length > 0 && (
-                <div className="space-y-2 pt-2 border-t border-[#272B35]">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#D4A359]">
-                    <Compass className="w-3.5 h-3.5" />
+                <div className="space-y-2 pt-2 border-t border-[var(--border-subtle)]">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+                    <Compass className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                     <span>{vo.awayLabel} ({activeRoomCrew.away.length}):</span>
                   </div>
                   <div className="space-y-1.5">
                     {activeRoomCrew.away.map((c) => (
                       <div
                         key={c.id}
-                        className="p-2 rounded-xl bg-[#111317] border border-[#D4A359]/30 text-xs space-y-0.5"
+                        className="p-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs space-y-0.5"
                       >
-                        <span className="font-semibold text-[#D4A359] block">{c.name}</span>
-                        <p className="text-[11px] text-[#D6D3CD]">{c.currentActivityLog}</p>
+                        <span className="font-semibold text-[var(--text-heading-primary)] block">{c.name}</span>
+                        <p className="text-[11px] text-[var(--text-body)]">{c.currentActivityLog}</p>
                       </div>
                     ))}
                   </div>
@@ -1085,10 +1085,10 @@ interface CrewAnimationController {
             </div>
 
             {/* Room Footer Action */}
-            <div className="pt-3 border-t border-[#272B35] space-y-2">
+            <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
               <Link
                 to={`/projects/${activeRoom.projectSlug}`}
-                className="w-full py-2.5 rounded-xl bg-[#D97757] hover:bg-[#C26546] text-[#111317] font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md"
+                className="w-full py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-md"
               >
                 <span>{vo.roomDetailCta} {activeRoom.projectName}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
