@@ -127,3 +127,18 @@ export const PROJECT_THEMATIC_SPECS: Record<string, ThematicRoomSpec> = {
     thematicProps: ['server_terminal', 'shelf_B_large_decorated', 'cabinet_medium_decorated'],
   },
 };
+
+const GAME_THEME_FALLBACK_SLUGS = ['idle-master', 'the-broken-origin', 'idle-mining'] as const;
+const APP_THEME_FALLBACK_SLUGS = ['dompetnalar', 'mobile-kasir', 'worklume'] as const;
+
+export function resolveThematicRoomSpec(
+  slug: string,
+  category: string,
+  roomIndex: number
+): ThematicRoomSpec {
+  const direct = PROJECT_THEMATIC_SPECS[slug.toLowerCase()];
+  if (direct) return direct;
+  const pool = category.toUpperCase() === 'GAME' ? GAME_THEME_FALLBACK_SLUGS : APP_THEME_FALLBACK_SLUGS;
+  const key = pool[Math.abs(roomIndex) % pool.length];
+  return PROJECT_THEMATIC_SPECS[key] || PROJECT_THEMATIC_SPECS['dompetnalar'];
+}

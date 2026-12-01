@@ -9,7 +9,10 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import * as THREE from 'three';
 import type { Project } from '../types/project';
+import rawProjects from '../data/projects.json';
+import { buildFullCampusProjects } from '../data/workspaceCatalog';
 import {
   calculateRoomCoordinates,
   provisionProcedural3DCampus,
@@ -47,6 +50,7 @@ import {
 import {
   getAgentLaneOffset,
 } from '../components/virtual-office/three/collisionSystem';
+import { buildUnifiedCampusGround } from '../components/virtual-office/three/officeGeometryBuilder';
 
 const MOCK_PROJECTS: Project[] = [
   {
@@ -718,6 +722,16 @@ describe('Virtual Office 3D — Suite (Lapis 1 & 2)', () => {
       expect(sawHandoff).toBe(true);
       expect(sawRunnerCarry).toBe(true);
       expect(sawTableServed).toBe(true);
+
+      // Guarantee ZERO seated crew members overlap on the same sofa/pool/sport cushion!
+      const stationaryLoungePool = livingSimCrew.filter(
+        (c) => c.currentState === 'AT_LOUNGE' || c.currentState === 'POOL_RELAXING'
+      );
+      for (let i = 0; i < stationaryLoungePool.length; i++) {
+        for (let j = i + 1; j < stationaryLoungePool.length; j++) {
+          expect(calculateGroundDistance(stationaryLoungePool[i].currentPos, stationaryLoungePool[j].currentPos)).toBeGreaterThanOrEqual(0.9);
+        }
+      }
     });
 
     it('choreographs /bangunkan startle and /lembur brisk return to chairs', () => {
@@ -750,6 +764,40 @@ describe('Virtual Office 3D — Suite (Lapis 1 & 2)', () => {
       );
       expect(afterLembur.nextCrew[3].currentState).toBe('WALKING');
       expect(afterLembur.nextCrew[3].targetPos).not.toBeNull();
+    });
+
+    it('provisions full 20-project campus (6 core + 14 workspace = 20 rooms, 100 crew) with scaled plinth and zero overlap', () => {
+      const coreProjects = rawProjects as unknown as Project[];
+      const full20 = buildFullCampusProjects(coreProjects, 'id');
+      expect(full20).toHaveLength(20);
+      expect(new Set(full20.map((p) => p.slug.toLowerCase())).size).toBe(20);
+
+      const { rooms, crew } = provisionProcedural3DCampus(full20);
+      expect(rooms).toHaveLength(20);
+      expect(crew).toHaveLength(100);
+      expect(rooms[0].centerPos[2]).toBe(-24);
+      expect(rooms[19].centerPos[2]).toBe(192);
+
+      const seeded = seedInitialLivingCampusDistribution(crew, rooms);
+      const centralActive = seeded.filter(
+        (c) =>
+          c.currentState === 'AT_LOUNGE' ||
+          c.currentState === 'POOL_RELAXING' ||
+          c.currentState === 'EXERCISING' ||
+          c.currentState === 'PLAYING_BILLIARD' ||
+          c.currentState === 'AT_PANTRY'
+      );
+      expect(centralActive.length).toBeGreaterThanOrEqual(10);
+      for (let i = 0; i < centralActive.length; i++) {
+        for (let j = i + 1; j < centralActive.length; j++) {
+          expect(calculateGroundDistance(centralActive[i].currentPos, centralActive[j].currentPos)).toBeGreaterThanOrEqual(0.9);
+        }
+      }
+
+      const ground = buildUnifiedCampusGround(rooms.length);
+      const bbox = new THREE.Box3().setFromObject(ground);
+      expect(bbox.max.z).toBeGreaterThanOrEqual(200);
+      expect(bbox.max.z - bbox.min.z).toBeGreaterThanOrEqual(230);
     });
   });
 });

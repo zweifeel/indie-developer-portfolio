@@ -83,16 +83,26 @@ export function assembleProcedural3DCampus(projects: readonly Project[] | Projec
   poolGlow.position.set(-0.8, 2.0, 12.5);
   scene.add(poolGlow);
 
-  // 2. Unified Solid Campus Foundation Slab & Corridors (Eliminates All Blue Voids)
-  const campusGround = buildUnifiedCampusGround();
+  // 2. Provision Rooms & Crew first so Foundation Plinth scales dynamically to all rooms
+  const { rooms, crew } = provisionProcedural3DCampus(projects);
+
+  // Add warm spine fill lights across South Wing rows when campus expands beyond 6 offices
+  if (rooms.length > 6) {
+    [60, 115, 175].forEach((sz) => {
+      const southFill = new THREE.PointLight(0xfff1d6, 0.9, 75, 1.4);
+      southFill.position.set(0, 22, sz);
+      scene.add(southFill);
+    });
+  }
+
+  // 3. Unified Solid Campus Foundation Slab & Corridors (Eliminates All Blue Voids)
+  const campusGround = buildUnifiedCampusGround(rooms.length);
   scene.add(campusGround);
 
-  // 3. Shared Facilities (Lobby, Collaboration Plaza, Pantry)
+  // 4. Shared Facilities (Lobby, Collaboration Plaza, Pantry)
   const sharedGroup = buildSharedFacilitiesGroup(SHARED_FACILITIES);
   scene.add(sharedGroup);
 
-  // 4. Procedural Thematic Rooms & Workstations
-  const { rooms, crew } = provisionProcedural3DCampus(projects);
   const crewMeshMap = new Map<string, THREE.Group>();
   const roomMeshMap = new Map<string, THREE.Group>();
 

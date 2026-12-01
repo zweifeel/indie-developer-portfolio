@@ -43,6 +43,31 @@ export function stepCrewMovement(
   const arrivedLogs: StudioActivityLog[] = [];
   const timestamp = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
+  const claimedSlotsThisFrame: Vector3Tuple[] = [];
+  const isFacilitySlotOccupied = (slotPos: Vector3Tuple, selfId: string): boolean => {
+    const busyInExisting = crewList.some(
+      (other) =>
+        other.id !== selfId &&
+        (other.currentState === 'AT_LOUNGE' ||
+          other.currentState === 'POOL_RELAXING' ||
+          other.currentState === 'EXERCISING' ||
+          other.currentState === 'PLAYING_BILLIARD') &&
+        calculateGroundDistance(other.currentPos, slotPos) < 0.9
+    );
+    const busyInFrame = claimedSlotsThisFrame.some((p) => calculateGroundDistance(p, slotPos) < 0.9);
+    return busyInExisting || busyInFrame;
+  };
+  const findFreeFacilitySlot = (
+    pool: FacilitySeatSlot[],
+    nearPos: Vector3Tuple,
+    selfId: string
+  ): FacilitySeatSlot | null => {
+    const free = pool.filter((s) => !isFacilitySlotOccupied(s.pos, selfId));
+    if (free.length === 0) return null;
+    free.sort((a, b) => calculateGroundDistance(nearPos, a.pos) - calculateGroundDistance(nearPos, b.pos));
+    return free[0];
+  };
+
   let updatedCrew: ProjectCrewMember3D[] = crewList.map((crew): ProjectCrewMember3D => {
     if (!crew.targetPos) {
       return crew;
@@ -117,10 +142,33 @@ export function stepCrewMovement(
         const distToChair = calculateGroundDistance(arrivedPos, targetChair);
 
         if (crew.pendingSeat) {
-          nextState = crew.pendingSeat.targetState;
-          finalPos = [...crew.pendingSeat.pos];
-          finalFacing = crew.pendingSeat.facingAngleY;
-          logMsg = crew.pendingSeat.logMsg;
+          const psTarget = crew.pendingSeat;
+          if (psTarget.targetState === 'WORKING_AT_DESK' || !isFacilitySlotOccupied(psTarget.pos, crew.id)) {
+            if (psTarget.targetState !== 'WORKING_AT_DESK') claimedSlotsThisFrame.push(psTarget.pos);
+            nextState = psTarget.targetState;
+            finalPos = [...psTarget.pos];
+            finalFacing = psTarget.facingAngleY;
+            logMsg = psTarget.logMsg;
+          } else {
+            // Chosen seat became occupied while walking: find next open slot in same facility or chat cleanly nearby!
+            const altPool =
+              psTarget.targetState === 'AT_LOUNGE'
+                ? LOUNGE_SEAT_SLOTS
+                : psTarget.targetState === 'POOL_RELAXING'
+                  ? POOL_ACTIVITY_SLOTS
+                  : SPORT_ACTIVITY_SLOTS;
+            const altSlot = findFreeFacilitySlot(altPool, arrivedPos, crew.id);
+            if (altSlot) {
+              claimedSlotsThisFrame.push(altSlot.pos);
+              nextState = altSlot.state;
+              finalPos = [...altSlot.pos];
+              finalFacing = altSlot.facingAngleY;
+              logMsg = altSlot.logMsg;
+            } else {
+              nextState = 'CHATTING';
+              logMsg = 'Berdiri mengobrol santai bersama rekan tim.';
+            }
+          }
         } else if (distToChair < 0.85) {
           nextState = 'WORKING_AT_DESK';
           finalPos = [...targetChair];
@@ -134,44 +182,44 @@ export function stepCrewMovement(
           const distToLounge = calculateGroundDistance(arrivedPos, SHARED_FACILITIES[1].centerPos);
 
           if (distToSport < 6.2 && arrivedPos[2] < -7.5 && arrivedPos[2] > -17.0) {
-            const sp =
-              arrivedPos[0] < -0.5
-                ? SPORT_ACTIVITY_SLOTS[0]
-                : Math.abs(arrivedPos[0] - 1.5) < 1.0
-                  ? SPORT_ACTIVITY_SLOTS[1]
-                  : SPORT_ACTIVITY_SLOTS[2];
-            nextState = sp.state;
-            finalPos = [...sp.pos];
-            finalFacing = sp.facingAngleY;
-            logMsg = sp.logMsg;
+            const sp = findFreeFacilitySlot(SPORT_ACTIVITY_SLOTS, arrivedPos, crew.id);
+            if (sp) {
+              claimedSlotsThisFrame.push(sp.pos);
+              nextState = sp.state;
+              finalPos = [...sp.pos];
+              finalFacing = sp.facingAngleY;
+              logMsg = sp.logMsg;
+            } else {
+              nextState = 'CHATTING';
+              logMsg = 'Menyaksikan rekan berolahraga di Zona Rekreasi.';
+            }
           } else if (distToPool < 6.2 && arrivedPos[2] > 7.5 && arrivedPos[2] < 17.0) {
-            const seatIdx = Math.abs(crew.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0)) % POOL_ACTIVITY_SLOTS.length;
-            const ps = POOL_ACTIVITY_SLOTS[seatIdx];
-            nextState = ps.state;
-            finalPos = [...ps.pos];
-            finalFacing = ps.facingAngleY;
-            logMsg = ps.logMsg;
+            const ps = findFreeFacilitySlot(POOL_ACTIVITY_SLOTS, arrivedPos, crew.id);
+            if (ps) {
+              claimedSlotsThisFrame.push(ps.pos);
+              nextState = ps.state;
+              finalPos = [...ps.pos];
+              finalFacing = ps.facingAngleY;
+              logMsg = ps.logMsg;
+            } else {
+              nextState = 'CHATTING';
+              logMsg = 'Menikmati angin segar berdiri di dek Pool Terrace.';
+            }
           } else if (distToPantry < 5) {
             nextState = 'AT_PANTRY';
             logMsg = `Tiba di Artisan Cafe untuk menikmati espresso hangat.`;
           } else if (distToLounge < 5.5) {
-            // Find nearest seat in LOUNGE_SEAT_SLOTS matching approach point
-            let closestSeat = LOUNGE_SEAT_SLOTS[0];
-            let bestD = Infinity;
-            for (const sl of LOUNGE_SEAT_SLOTS) {
-              const d = Math.min(
-                calculateGroundDistance(arrivedPos, sl.approachPos),
-                calculateGroundDistance(arrivedPos, sl.pos)
-              );
-              if (d < bestD) {
-                bestD = d;
-                closestSeat = sl;
-              }
+            const freeLounge = findFreeFacilitySlot(LOUNGE_SEAT_SLOTS, arrivedPos, crew.id);
+            if (freeLounge) {
+              claimedSlotsThisFrame.push(freeLounge.pos);
+              nextState = freeLounge.state;
+              finalPos = [...freeLounge.pos];
+              finalFacing = freeLounge.facingAngleY;
+              logMsg = freeLounge.logMsg;
+            } else {
+              nextState = 'CHATTING';
+              logMsg = 'Berdiskusi hangat bersama rekan di Collaboration Lounge.';
             }
-            nextState = closestSeat.state;
-            finalPos = [...closestSeat.pos];
-            finalFacing = closestSeat.facingAngleY;
-            logMsg = closestSeat.logMsg;
           } else {
             // In-room activity
             const dice = Math.random();
@@ -272,20 +320,23 @@ export function stepCrewMovement(
         // 2. Cleanly settle into pendingSeat / safe idle state instead of walking blindly through walls!
         if (crew.pendingSeat && calculateGroundDistance(current, target) < 2.2) {
           const settled = crew.pendingSeat;
-          return {
-            ...crew,
-            currentPos: [...settled.pos],
-            targetPos: null,
-            pathQueue: [],
-            pendingSeat: null,
-            currentState: settled.targetState,
-            facingAngleY: settled.facingAngleY,
-            activityHoldUntil: now + 16000,
-            currentActivityLog: settled.logMsg,
-            stuckCounter: 0,
-            lastPosSnapshot: [...settled.pos],
-            lastTargetDist: undefined,
-          };
+          if (settled.targetState === 'WORKING_AT_DESK' || !isFacilitySlotOccupied(settled.pos, crew.id)) {
+            if (settled.targetState !== 'WORKING_AT_DESK') claimedSlotsThisFrame.push(settled.pos);
+            return {
+              ...crew,
+              currentPos: [...settled.pos],
+              targetPos: null,
+              pathQueue: [],
+              pendingSeat: null,
+              currentState: settled.targetState,
+              facingAngleY: settled.facingAngleY,
+              activityHoldUntil: now + 16000,
+              currentActivityLog: settled.logMsg,
+              stuckCounter: 0,
+              lastPosSnapshot: [...settled.pos],
+              lastTargetDist: undefined,
+            };
+          }
         }
         const safeFallbackState: CrewAIState =
           Math.abs(current[0]) <= 6.5 && Math.abs(current[2]) <= 6.5
@@ -413,6 +464,18 @@ export function evaluateRandomDecisions(
           type: 'movement',
         });
       } else if (dice < 0.65) {
+        // Cap simultaneous campus-wide central facility occupants so 20 rooms never crowd central zones
+        const centralAwayCount = updatedCrew.filter(
+          (c) =>
+            c.currentState === 'AT_PANTRY' ||
+            c.currentState === 'AT_LOUNGE' ||
+            c.currentState === 'EXERCISING' ||
+            c.currentState === 'PLAYING_BILLIARD' ||
+            c.currentState === 'POOL_RELAXING' ||
+            (c.currentState === 'WALKING' && c.pendingSeat != null)
+        ).length;
+        if (centralAwayCount >= 18) return;
+
         // Pick an UNOCCUPIED activity slot across Lounge, Cafe, Sport/Gym/Billiard, or Pool Terrace!
         const isSlotTaken = (slotPos: Vector3Tuple): boolean =>
           updatedCrew.some(
@@ -432,11 +495,15 @@ export function evaluateRandomDecisions(
         POOL_ACTIVITY_SLOTS.filter((s) => !isSlotTaken(s.pos)).forEach((s) =>
           freeSlots.push({ destId: 'pool_terrace', slot: s, target: s.approachPos })
         );
-        const pantryWps = SHARED_FACILITIES[2].waypoints;
-        freeSlots.push({
-          destId: 'pantry_coffee_bar',
-          target: pantryWps[Math.floor(Math.random() * pantryWps.length)],
-        });
+        const freePantryWps = SHARED_FACILITIES[2].waypoints.filter((wp) => !isSlotTaken(wp));
+        if (freePantryWps.length > 0) {
+          freeSlots.push({
+            destId: 'pantry_coffee_bar',
+            target: freePantryWps[Math.floor(Math.random() * freePantryWps.length)],
+          });
+        }
+
+        if (freeSlots.length === 0) return;
 
         const chosen = freeSlots[Math.floor(Math.random() * freeSlots.length)];
         const route = buildCorridorRoute(candidate.currentPos, chosen.target, matchingRoom);

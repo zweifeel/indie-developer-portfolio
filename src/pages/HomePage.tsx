@@ -23,7 +23,7 @@ import { SakugaButton } from '../components/SakugaButton';
 import { InteractiveStudioBackground } from '../components/InteractiveStudioBackground';
 import { useLanguage } from '../context/LanguageContext';
 import { getLocalizedShowcaseCatalog } from '../data/showcaseCatalog';
-import { getLocalizedWorkspaceCatalog } from '../data/workspaceCatalog';
+import { getLocalizedWorkspaceCatalog, buildFullCampusProjects } from '../data/workspaceCatalog';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useSiteSettings } from '../services/cmsSettingsService';
 import type { Project } from '../types/project';
@@ -56,7 +56,8 @@ export const HomePage: React.FC = () => {
   const dompetNalar = readyProjects[0];
   const worklume = allProjects.find((p) => p.slug === 'worklume');
 
-  const hqConfig = useMemo(() => provisionVirtualHQ(allProjects), [allProjects]);
+  const campusProjects = useMemo(() => buildFullCampusProjects(allProjects, lang), [allProjects, lang]);
+  const hqConfig = useMemo(() => provisionVirtualHQ(campusProjects), [campusProjects]);
 
   return (
     <div className="relative space-y-16 sm:space-y-24 pb-16 overflow-x-hidden">
@@ -197,7 +198,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* VIRTUAL DEVELOPMENT OFFICE — UNIFIED 3D WEBGL CAMPUS */}
-      <VirtualOfficeHub projects={allProjects} hqConfig={hqConfig} />
+      <VirtualOfficeHub projects={campusProjects} hqConfig={hqConfig} />
 
       {/* Backend Unavailable Banner */}
       {isUnavailable && (

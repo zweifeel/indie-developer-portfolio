@@ -28,43 +28,43 @@ export interface FacilitySeatSlot {
 
 export const LOUNGE_SEAT_SLOTS: FacilitySeatSlot[] = [
   {
-    pos: [-0.75, 0, -2.58],
-    approachPos: [-0.75, 0, -1.42],
+    pos: [-0.95, 0, -2.36],
+    approachPos: [-0.95, 0, -1.38],
     facingAngleY: 0,
     state: 'AT_LOUNGE',
     logMsg: 'Duduk di Sofa Lounge & berdiskusi santai dengan tim.',
   },
   {
-    pos: [0.75, 0, -2.58],
-    approachPos: [0.75, 0, -1.42],
+    pos: [0.95, 0, -2.36],
+    approachPos: [0.95, 0, -1.38],
     facingAngleY: 0,
     state: 'AT_LOUNGE',
     logMsg: 'Duduk di Sofa Lounge & berdiskusi santai dengan tim.',
   },
   {
-    pos: [-0.75, 0, 2.58],
-    approachPos: [-0.75, 0, 1.42],
+    pos: [-0.95, 0, 2.36],
+    approachPos: [-0.95, 0, 1.38],
     facingAngleY: Math.PI,
     state: 'AT_LOUNGE',
     logMsg: 'Duduk di Sofa Lounge & berdiskusi santai dengan tim.',
   },
   {
-    pos: [0.75, 0, 2.58],
-    approachPos: [0.75, 0, 1.42],
+    pos: [0.95, 0, 2.36],
+    approachPos: [0.95, 0, 1.38],
     facingAngleY: Math.PI,
     state: 'AT_LOUNGE',
     logMsg: 'Duduk di Sofa Lounge & berdiskusi santai dengan tim.',
   },
   {
-    pos: [-2.52, 0, 0],
-    approachPos: [-1.52, 0, 0],
+    pos: [-2.28, 0, 0],
+    approachPos: [-1.42, 0, 0],
     facingAngleY: Math.PI / 2,
     state: 'AT_LOUNGE',
     logMsg: 'Duduk santai di Armchair Lounge bersama rekan tim.',
   },
   {
-    pos: [2.52, 0, 0],
-    approachPos: [1.52, 0, 0],
+    pos: [2.28, 0, 0],
+    approachPos: [1.42, 0, 0],
     facingAngleY: -Math.PI / 2,
     state: 'AT_LOUNGE',
     logMsg: 'Duduk santai di Armchair Lounge bersama rekan tim.',
@@ -311,10 +311,10 @@ export function resolveWalkableStandOffPoint(pos: Vector3Tuple): Vector3Tuple | 
   }
   // Lounge North / South sofas & Armchairs -> step into clear rug aisle before routing!
   if (Math.abs(pos[0]) <= 3.6 && Math.abs(pos[2]) <= 3.6) {
-    if (pos[2] < -1.8) return [pos[0], 0, -1.42];
-    if (pos[2] > 1.8) return [pos[0], 0, 1.42];
-    if (pos[0] < -1.8) return [-1.52, 0, pos[2]];
-    if (pos[0] > 1.8) return [1.52, 0, pos[2]];
+    if (pos[2] < -1.8) return [pos[0], 0, -1.38];
+    if (pos[2] > 1.8) return [pos[0], 0, 1.38];
+    if (pos[0] < -1.8) return [-1.42, 0, pos[2]];
+    if (pos[0] > 1.8) return [1.42, 0, pos[2]];
   }
   return null;
 }
@@ -943,10 +943,16 @@ export function provisionProcedural3DCampus(projects?: readonly Project[] | Proj
   return { rooms, crew };
 }
 
+const CAFE_SEED_SLOTS: Vector3Tuple[] = [
+  [-2.0, 0, 23.4],
+  [-0.6, 0, 23.4],
+  [0.8, 0, 23.4],
+  [2.2, 0, 23.4],
+];
+
 /**
  * Seed an expressive, immediately-alive opening campus snapshot for live WebGL preview
- * (~60% seated typing at desks, ~40% actively exercising, playing billiard, chatting in lounge,
- * relaxing at pool terrace, or grabbing espresso at the cafe bar).
+ * (~75-80% seated typing across 20 offices, with non-overlapping crew enjoying Lounge, Sport/Billiard, Pool, and Cafe).
  */
 export function seedInitialLivingCampusDistribution(
   crew: ProjectCrewMember3D[],
@@ -957,12 +963,13 @@ export function seedInitialLivingCampusDistribution(
   let loungeIdx = 0;
   let sportIdx = 0;
   let poolIdx = 0;
+  let cafeIdx = 0;
   let sleeperPlaced = false;
   const now = Date.now();
 
   rooms.forEach((room, rIdx) => {
     const roomCrew = result.filter((c) => c.projectId === room.projectId);
-    // Desk indices 0, 1, 2 (3 of 5 = 60%) remain seated at desks; indices 3 & 4 populate live zones
+    // Keep at least 3 crew members seated at desks; seed unique central slots without overlap
     if (roomCrew[0] && !sleeperPlaced) {
       roomCrew[0].currentState = 'SLEEPING';
       roomCrew[0].isSleeping = true;
@@ -981,7 +988,7 @@ export function seedInitialLivingCampusDistribution(
         activeRestA.currentState = seat.state;
         activeRestA.activityHoldUntil = now + 20000;
         activeRestA.currentActivityLog = seat.logMsg;
-      } else if (poolIdx < POOL_ACTIVITY_SLOTS.length) {
+      } else if (poolIdx < 3 && poolIdx < POOL_ACTIVITY_SLOTS.length) {
         const ps = POOL_ACTIVITY_SLOTS[poolIdx++];
         activeRestA.currentPos = [...ps.pos];
         activeRestA.facingAngleY = ps.facingAngleY;
@@ -992,20 +999,20 @@ export function seedInitialLivingCampusDistribution(
     }
 
     if (activeRestB) {
-      if (sportIdx < SPORT_ACTIVITY_SLOTS.length) {
+      if (sportIdx < 3 && sportIdx < SPORT_ACTIVITY_SLOTS.length) {
         const sp = SPORT_ACTIVITY_SLOTS[sportIdx++];
         activeRestB.currentPos = [...sp.pos];
         activeRestB.facingAngleY = sp.facingAngleY;
         activeRestB.currentState = sp.state;
         activeRestB.activityHoldUntil = now + 22000;
         activeRestB.currentActivityLog = sp.logMsg;
-      } else if (rIdx % 2 === 0) {
-        activeRestB.currentPos = [-1.4 + (rIdx % 3) * 1.4, 0, 23.4];
+      } else if (cafeIdx < CAFE_SEED_SLOTS.length) {
+        activeRestB.currentPos = [...CAFE_SEED_SLOTS[cafeIdx++]];
         activeRestB.facingAngleY = 0;
         activeRestB.currentState = 'AT_PANTRY';
         activeRestB.activityHoldUntil = now + 18000;
         activeRestB.currentActivityLog = 'Menikmati espresso hangat di Artisan Cafe Bar.';
-      } else {
+      } else if (rIdx % 2 === 1) {
         activeRestB.currentPos = [room.centerPos[0] + 1.2, 0, room.centerPos[2] + 0.4];
         activeRestB.facingAngleY = Math.PI / 2;
         activeRestB.currentState = 'CHATTING';

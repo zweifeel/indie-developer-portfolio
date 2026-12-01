@@ -106,9 +106,9 @@ export function applyCameraPan(
   const moveX = (-deltaX * rightX + deltaY * forwardX) * factor;
   const moveZ = (-deltaX * rightZ + deltaY * forwardZ) * factor;
 
-  // Clamp target coordinates to keep within campus boundaries
+  // Clamp target coordinates to keep within expanded 20-room campus boundaries
   const newX = Math.max(-65, Math.min(65, state.target[0] + moveX));
-  const newZ = Math.max(-65, Math.min(65, state.target[2] + moveZ));
+  const newZ = Math.max(-45, Math.min(215, state.target[2] + moveZ));
 
   return {
     ...state,
@@ -123,7 +123,7 @@ export function applyPointerZoom(
   state: CameraState,
   zoomDelta: number,
   minDist = 12,
-  maxDist = 90
+  maxDist = 125
 ): CameraState {
   const newDistance = Math.max(minDist, Math.min(maxDist, state.distance + zoomDelta));
   return {

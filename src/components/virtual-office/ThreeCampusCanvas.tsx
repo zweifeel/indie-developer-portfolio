@@ -35,6 +35,7 @@ import {
   generateCampusObstacles,
   seedInitialLivingCampusDistribution,
 } from '../../data/virtualOffice3DConfig';
+import { isCoreProjectSlug } from '../../data/workspaceCatalog';
 import {
   assembleProcedural3DCampus,
   syncCrewMeshes,
@@ -182,7 +183,11 @@ interface CrewAnimationController {
   const isDragging = useRef<boolean>(false);
   const isAutoTransitioning = useRef<boolean>(false);
   const previousPointer = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const { locale } = useLanguage();
+  const selectedRoomIdRef = useRef<string | null>(selectedRoomId);
+  useEffect(() => {
+    selectedRoomIdRef.current = selectedRoomId;
+  }, [selectedRoomId]);
+  const { lang, locale } = useLanguage();
 
   // Initialize scene data
   const { initialRooms, initialCrew } = useMemo(() => {
@@ -385,7 +390,10 @@ interface CrewAnimationController {
               if (member.carryingProp && isBlender) return 'Walk_Carry';
               return isBlender ? 'Walk_Cycle' : 'Walking_A';
             case 'EXERCISING':
-              return isBlender ? 'Exercise_Workout' : 'Cheer';
+              if (!isBlender) return 'Cheer';
+              return Math.abs(member.currentPos[0] - 1.5) < 0.7 && member.currentPos[2] < -13.2
+                ? 'Run_Treadmill'
+                : 'Exercise_Workout';
             case 'PLAYING_BILLIARD':
               return isBlender ? 'Play_Billiard' : 'Interact';
             case 'POOL_RELAXING':
@@ -607,9 +615,45 @@ interface CrewAnimationController {
               rug.position.set(room.centerPos[0], 0.02, room.centerPos[2]);
               roomGroup.add(rug);
             } else {
-              const shelf = await loadKayKitFurnitureModel('shelf_B_large_decorated');
-              shelf.position.set(room.centerPos[0] - 4.2, 0, room.bounds.minZ + 0.8);
-              roomGroup.add(shelf);
+              const styleIdx = room.roomIndex % 3;
+              if (room.category === 'GAME') {
+                const shelf = await loadKayKitFurnitureModel('shelf_B_large_decorated');
+                shelf.position.set(room.centerPos[0] - 5.2, 0, room.bounds.minZ + 1.0);
+                roomGroup.add(shelf);
+                const lamp = await loadKenneyFurnitureModel('lampRoundFloor');
+                lamp.position.set(room.centerPos[0] + 6.0, 0, room.bounds.minZ + 0.9);
+                roomGroup.add(lamp);
+                const rug = await loadKenneyFurnitureModel(styleIdx === 0 ? 'rugRound' : 'rugRectangle');
+                rug.position.set(room.centerPos[0], 0.02, room.centerPos[2]);
+                roomGroup.add(rug);
+              } else if (styleIdx === 0) {
+                const cabinet = await loadKayKitFurnitureModel('cabinet_medium_decorated');
+                cabinet.position.set(room.centerPos[0] - 5.2, 0, room.bounds.minZ + 1.0);
+                roomGroup.add(cabinet);
+                const bookcase = await loadKenneyFurnitureModel('bookcaseOpen');
+                bookcase.position.set(room.centerPos[0] + 5.2, 0, room.bounds.minZ + 0.9);
+                roomGroup.add(bookcase);
+                const rug = await loadKenneyFurnitureModel('rugRectangle');
+                rug.position.set(room.centerPos[0], 0.02, room.centerPos[2]);
+                roomGroup.add(rug);
+              } else if (styleIdx === 1) {
+                const couch = await loadKenneyFurnitureModel('loungeDesignSofa');
+                couch.position.set(room.centerPos[0] - 5.2, 0, room.bounds.minZ + 1.4);
+                roomGroup.add(couch);
+                const rug = await loadKenneyFurnitureModel('rugRound');
+                rug.position.set(room.centerPos[0], 0.02, room.centerPos[2]);
+                roomGroup.add(rug);
+              } else {
+                const shelf = await loadKayKitFurnitureModel('shelf_B_large_decorated');
+                shelf.position.set(room.centerPos[0] - 4.8, 0, room.bounds.minZ + 0.9);
+                roomGroup.add(shelf);
+                const chair = await loadKenneyFurnitureModel('loungeDesignChair');
+                chair.position.set(room.centerPos[0] + 5.5, 0, room.bounds.minZ + 1.4);
+                roomGroup.add(chair);
+                const rug = await loadKenneyFurnitureModel('rugRound');
+                rug.position.set(room.centerPos[0], 0.02, room.centerPos[2]);
+                roomGroup.add(rug);
+              }
             }
           } catch {
             // Safe fallback
@@ -651,44 +695,15 @@ interface CrewAnimationController {
           // Safe fallback
         }
 
-        // 5. Load Corridor Rest Zones, Planters & Blender Reception Desk
+        // 5. Place Reception Desk, Side Showcase Kiosks & Edge Planters (keep Highway Corridors X=±10.5 100% clear!)
         try {
-          const corridorBenchW1 = await loadKayKitFurnitureModel('bench');
-          corridorBenchW1.position.set(-10, 0, -12);
-          corridorBenchW1.rotation.y = Math.PI / 2;
-          assembled.scene.add(corridorBenchW1);
-
-          const corridorPlantW1 = await loadKenneyFurnitureModel('pottedPlant');
-          corridorPlantW1.position.set(-10, 0, -14);
-          assembled.scene.add(corridorPlantW1);
-
-          const corridorBenchE1 = await loadKayKitFurnitureModel('bench');
-          corridorBenchE1.position.set(10, 0, -12);
-          corridorBenchE1.rotation.y = -Math.PI / 2;
-          assembled.scene.add(corridorBenchE1);
-
-          const corridorPlantE1 = await loadKenneyFurnitureModel('pottedPlant');
-          corridorPlantE1.position.set(10, 0, -14);
-          assembled.scene.add(corridorPlantE1);
-
-          const corridorBenchW2 = await loadKayKitFurnitureModel('bench');
-          corridorBenchW2.position.set(-10, 0, 12);
-          corridorBenchW2.rotation.y = Math.PI / 2;
-          assembled.scene.add(corridorBenchW2);
-
-          const corridorBenchE2 = await loadKayKitFurnitureModel('bench');
-          corridorBenchE2.position.set(10, 0, 12);
-          corridorBenchE2.rotation.y = -Math.PI / 2;
-          assembled.scene.add(corridorBenchE2);
-
-          // 6. Custom Blender 5.2.2 LTS Studio Showcase Kiosks, Reception & Planters
           const kioskReception = await loadBlenderStudioProp('studio_showcase_kiosk');
           kioskReception.position.set(-4.2, 0, -20.5);
           kioskReception.rotation.y = Math.PI / 6;
           assembled.scene.add(kioskReception);
 
           const kioskLounge = await loadBlenderStudioProp('studio_showcase_kiosk');
-          kioskLounge.position.set(5.4, 0, 5.4);
+          kioskLounge.position.set(4.6, 0, -5.0);
           kioskLounge.rotation.y = -Math.PI / 4;
           assembled.scene.add(kioskLounge);
 
@@ -704,7 +719,6 @@ interface CrewAnimationController {
           const planterCoords: Array<[number, number, number]> = [
             [-5.2, 0, -19.5],
             [5.2, 0, -19.5],
-            [-5.2, 0, 4.8],
             [5.2, 0, 19.5],
           ];
           for (const [px, py, pz] of planterCoords) {
@@ -904,7 +918,14 @@ interface CrewAnimationController {
               targetClip = ctrl.isBlender ? 'Walk_Cycle' : 'Walking_A';
             }
           } else if (c.currentState === 'EXERCISING') {
-            targetClip = ctrl.isBlender ? 'Exercise_Workout' : 'Cheer';
+            if (!ctrl.isBlender) {
+              targetClip = 'Cheer';
+            } else {
+              targetClip =
+                Math.abs(c.currentPos[0] - 1.5) < 0.7 && c.currentPos[2] < -13.2
+                  ? 'Run_Treadmill'
+                  : 'Exercise_Workout';
+            }
           } else if (c.currentState === 'PLAYING_BILLIARD') {
             targetClip = ctrl.isBlender ? 'Play_Billiard' : 'Interact';
           } else if (c.currentState === 'AT_PANTRY' || c.currentState === 'INSPECTING_SCREEN') {
@@ -1082,18 +1103,28 @@ interface CrewAnimationController {
           .filter((b): b is ChatBubbleData => Boolean(b));
         setActiveBubbles(active);
 
-        // Select up to 10 diverse highlights for compact Name Pills so view stays crisp & readable
+        // Select prioritized highlights for compact Name Pills so 20-office view stays crisp & readable
+        const focusedId = selectedRoomIdRef.current;
+        const focusedRoomObj = focusedId
+          ? roomsRef.current.find((r) => r.roomId === focusedId || r.projectSlug === focusedId)
+          : null;
+        const focusedRoomCrew = focusedRoomObj
+          ? crewStateRef.current.filter((c) => c.projectId === focusedRoomObj.projectId)
+          : [];
+
         const pillCandidates = [
+          ...focusedRoomCrew,
           ...crewStateRef.current.filter((c) => c.startleUntil && wallNow < c.startleUntil),
           ...crewStateRef.current.filter((c) => c.carryingProp),
           ...crewStateRef.current.filter((c) => c.currentState === 'PLAYING_BILLIARD' || c.currentState === 'EXERCISING'),
           ...crewStateRef.current.filter((c) => c.currentState === 'AT_LOUNGE' || c.currentState === 'POOL_RELAXING'),
-          ...crewStateRef.current.filter((c) => c.currentState === 'WORKING_AT_DESK').slice(0, 3),
+          ...crewStateRef.current.filter((c) => c.currentState === 'WORKING_AT_DESK').slice(0, 4),
         ];
+        const maxPills = focusedRoomObj ? 12 : 14;
         const uniquePills: typeof pillCandidates = [];
         const seenIds = new Set<string>();
         for (const cand of pillCandidates) {
-          if (!seenIds.has(cand.id) && uniquePills.length < 10) {
+          if (!seenIds.has(cand.id) && uniquePills.length < maxPills) {
             seenIds.add(cand.id);
             uniquePills.push(cand);
           }
@@ -1341,6 +1372,13 @@ interface CrewAnimationController {
             <span>{vo.overviewBtn}</span>
           </button>
 
+          <span
+            data-testid="campus-room-count-badge"
+            className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)] shrink-0 whitespace-nowrap"
+          >
+            {initialRooms.length} {lang === 'en' ? 'Offices' : 'Kantor'}
+          </span>
+
           {initialRooms.map((r) => {
             const isSelected = selectedRoomId === r.roomId;
             return (
@@ -1554,10 +1592,16 @@ interface CrewAnimationController {
             {/* Room Footer Action */}
             <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
               <Link
-                to={`/projects/${activeRoom.projectSlug}`}
+                to={isCoreProjectSlug(activeRoom.projectSlug) ? `/projects/${activeRoom.projectSlug}` : '/projects'}
                 className="w-full py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-md"
               >
-                <span>{vo.roomDetailCta} {activeRoom.projectName}</span>
+                <span>
+                  {isCoreProjectSlug(activeRoom.projectSlug)
+                    ? `${vo.roomDetailCta} ${activeRoom.projectName}`
+                    : lang === 'en'
+                      ? `Open Workspace Catalog (${activeRoom.projectName})`
+                      : `Buka Katalog Workspace (${activeRoom.projectName})`}
+                </span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

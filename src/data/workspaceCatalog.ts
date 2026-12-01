@@ -1,3 +1,5 @@
+import type { Project } from '../types/project';
+
 export type WorkspaceDomain =
   | 'GAME'
   | 'APPLICATION'
@@ -366,4 +368,65 @@ export const WORKSPACE_PROJECTS_EN: readonly WorkspaceProjectItem[] = [
 
 export function getLocalizedWorkspaceCatalog(lang: 'id' | 'en'): readonly WorkspaceProjectItem[] {
   return lang === 'en' ? WORKSPACE_PROJECTS_EN : WORKSPACE_PROJECTS_ID;
+}
+
+export const CORE_PROJECT_SLUGS = new Set([
+  'dompetnalar',
+  'idle-master',
+  'mobile-kasir',
+  'idle-mining',
+  'the-broken-origin',
+  'worklume',
+]);
+
+export function isCoreProjectSlug(slug: string): boolean {
+  return CORE_PROJECT_SLUGS.has(slug.toLowerCase());
+}
+
+export function buildFullCampusProjects(
+  coreProjects: readonly Project[],
+  lang: 'id' | 'en' = 'id'
+): Project[] {
+  const merged: Project[] = [...coreProjects];
+  const seen = new Set(coreProjects.map((p) => p.slug.toLowerCase()));
+
+  for (const item of getLocalizedWorkspaceCatalog(lang)) {
+    const slug = item.id.toLowerCase();
+    if (seen.has(slug)) continue;
+    seen.add(slug);
+
+    const upperStatus = item.statusLabel.toUpperCase();
+    const status =
+      upperStatus.includes('RILIS') ||
+      upperStatus.includes('LIVE') ||
+      upperStatus.includes('PRODUCTION') ||
+      Boolean(item.externalUrl)
+        ? 'RELEASED'
+        : upperStatus.includes('AKTIF') || upperStatus.includes('ACTIVE') || upperStatus.includes('ITERASI')
+          ? 'WORK_IN_PROGRESS'
+          : 'INTERNAL_TESTING';
+
+    merged.push({
+      id: item.id,
+      slug: item.id,
+      name: item.name,
+      category: item.domain === 'GAME' ? 'GAME' : 'APPLICATION',
+      status,
+      shortDescription: item.summary,
+      fullDescription: item.highlights.join(' • ') || item.summary,
+      tagline: item.summary,
+      icon: item.icon || '/assets/icons/default-app.png',
+      screenshots: item.icon ? [item.icon] : [],
+      version: '1.0.0',
+      lastUpdated: '2026-12-01',
+      registrationOpen: false,
+      featured: false,
+      tags: item.engineOrStack
+        .split('•')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    });
+  }
+
+  return merged;
 }

@@ -7,15 +7,15 @@
 
 ## 📌 Identitas Proyek & Status
 - **Nama Proyek:** SleepyKoala Studio — Indie Developer Portfolio
-- **Tanggal Diperbarui:** 2026-12-01 20:50:00
-- **Status Terakhir:** Siap Dilanjutkan (Plan v5 + Fix Navigasi/Duduk 12-Klip/Handoff Pizza Meja Lounge — Server Preview `127.0.0.1:4173` Aktif, Commit Lokal Tanpa Push)
+- **Tanggal Diperbarui:** 2026-12-01 21:36:00
+- **Status Terakhir:** Siap Dilanjutkan (20 Kantor Proyek Kampus Virtual + Perbaikan Run_Treadmill, Sofa Lounge Non-Overlap & Koridor Jalan Bersih — Server Preview `127.0.0.1:4173` Aktif, Commit Lokal Tanpa Push)
 - **Fitur Aktif Berikutnya:**
-  1. Tinjau langsung hasil di Chrome (`http://127.0.0.1:4173/`) — uji `/pizza`, `/kopi`, `/bangunkan`, `/lembur`, Pool Terrace, Sofa Lounge, Gym & Biliar; jalankan `git push` atau `npm run deploy:live` hanya jika Owner memberikan instruksi rilis publik.
+  1. Tinjau langsung hasil 20 kantor di Chrome (`http://127.0.0.1:4173/`); jalankan `git push` atau `npm run deploy:live` hanya jika Owner memberikan instruksi rilis publik.
 - **Kondisi Kesehatan Sistem:**
-  - 🧪 Pengujian Otomatis: **36 / 36 Virtual Office 3D (`virtualOffice3D.test.ts`), 44 / 44 Non-Git Suites (`816` tests under `maxWorkers=2`), & 33 / 33 `gitAutomation.test.ts` Lulus (`45/45` Total Files)**
-  - 🔍 Pengecekan Kode: **0 Error TypeScript, 0 Error Linter (`npm run lint`, 32 warnings), Build Vite Selesai (`FINSMART_VISIBLE_BUNDLE_HITS=0`)**
-  - 🌐 Verifikasi Live Chrome (`vite preview`): **`stalledWalkers: 0`, 12 Klip Rigged (`Lie_Lounger_Relax` Pool + `Sit_Sofa_Relax` Lounge + `Sit_Chair_Work` + `Walk_Carry`), `/pizza` Handoff -> Carry -> Meja Kopi Lounge (`tablePropPos`), 20 Kartu Proyek (`/projects`), 0 Teks FinSmart, Mobile `390×844` (`scrollWidth: 390 <= 390`, 0 console error) PASS**
-  - 🛡️ Keamanan & Privasi: **0 Secrets Bocor, 0 PII (No HP/NIK) Bocor (`security:scan`, `security:privacy`, `security:files` 2753/2753, `security:test` 31/31 PASS)**
+  - 🧪 Pengujian Otomatis: **45 / 45 Suites (`822` tests) Lulus 100% (`npm test -- --run --fileParallelism=false`)**
+  - 🔍 Pengecekan Kode: **0 Error TypeScript, 0 Error Linter (`npm run lint`, 32 warnings), Build Vite Selesai (`0` visible FinSmart text)**
+  - 🌐 Verifikasi Live Chrome (`vite preview`): **Lencana `20 Kantor`, `100` Crew AI, `Run_Treadmill` 13-klip Blender, Sofa Non-Overlap, Koridor Jalan `X = ±10.2` Bersih, Fokus Sayap Selatan (`Ironhearth: Forge & Hunt` ➔ `/projects`), `/pizza` Handoff + Meja Lounge, `/projects` 20 Kartu, Mobile `390×844` (`scrollWidth: 390 <= 390`, 0 console error) PASS**
+  - 🛡️ Keamanan & Privasi: **0 Secrets Bocor, 0 PII (No HP/NIK) Bocor (`security:scan` 2659 files, `security:privacy` 2659 files, `security:files` 2754/2754, `security:test` 31/31 PASS)**
   - 💰 Biaya Operasional: **Rp 0 / $0.00 (100% FOSS: Blender 5.2.2 LTS, Three.js MIT, Vite, Vitest)**
 
 ---
@@ -41,6 +41,7 @@
 ---
 
 ## 📜 Log Riwayat Selesai (Verified E2E)
+- [2026-12-01 21:36:00] Verified E2E: Expand 3D Virtual Office to All 20 Projects (100 Crew AI, Scaled Plinth/Lighting/Camera, `/projects` Drawer Link) + Fix `Run_Treadmill` Jogging, Non-Overlapping Lounge Sofa, & Clear Corridor Roads (Commit Lokal, Preview Live)
 - [2026-12-01 20:50:00] Verified E2E: Fix Crew AI Walk-in-Place, Align 12-Clip Sitting/Lounger Poses (`Lie_Lounger_Relax` + `Walk_Carry`), Clear Lounge Doorway Collider & Face-to-Face Pizza/Coffee Table Handoff (Commit Lokal, Preview Live)
 - [2026-12-01 19:24:00] Verified E2E: Plan v5 — Living Isometric Diorama (Sport/Billiard + Pool Terrace), Organic 10-Clip Rigged Crew AI, Zero Desk Clipping, Interactive Command Choreography (/pizza, /kopi, /bangunkan, /lembur), & Zero Visible FinSmart (Commit Lokal, Tanpa Push)
 - [2026-12-01 18:05:00] Verified E2E: Plan v4 — Full Workspace Catalog (20 Projects), DompetNalar Play Store Link, Zero FinSmart, Concept Art, & Blender 3D Office + Rigged 7-Clip Crew AI (Commit Lokal, Tanpa Push)

@@ -432,7 +432,9 @@ export function stepVisitorChoreography(
               !nextCrew.some(
                 (other) =>
                   other.id !== runner.id &&
-                  Math.hypot(other.currentPos[0] - slot.pos[0], other.currentPos[2] - slot.pos[2]) < 0.85
+                  (Math.hypot(other.currentPos[0] - slot.pos[0], other.currentPos[2] - slot.pos[2]) < 0.95 ||
+                    (other.pendingSeat &&
+                      Math.hypot(other.pendingSeat.pos[0] - slot.pos[0], other.pendingSeat.pos[2] - slot.pos[2]) < 0.95))
               )
           );
           if (freeSlot) {
