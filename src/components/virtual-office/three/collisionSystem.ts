@@ -64,9 +64,9 @@ export function resolveObstacleCollision(
     }
   }
 
-  // Campus Ground Boundary Clamp (supports dynamic multi-row campus up to row 10+)
-  const clampedX = Math.max(-34, Math.min(34, targetX));
-  const clampedZ = Math.max(-38, Math.min(220, targetZ));
+  // Campus Ground Boundary Clamp (supports compact 4x5 square campus [-60..60] x [-62..62])
+  const clampedX = Math.max(-60, Math.min(60, targetX));
+  const clampedZ = Math.max(-62, Math.min(62, targetZ));
 
   return [clampedX, targetY, clampedZ];
 }

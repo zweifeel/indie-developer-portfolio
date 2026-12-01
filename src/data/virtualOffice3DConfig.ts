@@ -373,13 +373,21 @@ export function buildCorridorRoute(
 
   const [cx, , cz] = room.centerPos;
   const isWest = room.wing === 'west';
+  const isOuterWing = Math.abs(cx) > 30;
   const insideDoorX = isWest ? cx + 7.5 : cx - 7.5;
   const outsideDoorX = isWest ? cx + 9.5 : cx - 9.5;
+  const outerAvenueX = isWest ? -34.0 : 34.0;
   const highwayX = isWest ? -10.5 : 10.5;
+  const crossBoulevardZ = cz === 0 ? -12.0 : cz < 0 ? cz + 12.0 : cz - 12.0;
 
-  const isInsideRoom = isWest ? safeStart[0] < cx + 7.8 : safeStart[0] > cx - 7.8;
-  const isDestInsideRoom = (isWest ? destPos[0] < cx + 7.8 : destPos[0] > cx - 7.8) &&
-    Math.abs(destPos[2] - cz) < 6.5;
+  const isInsideRoom =
+    safeStart[0] >= room.bounds.minX - 0.5 &&
+    safeStart[0] <= room.bounds.maxX + 0.5 &&
+    Math.abs(safeStart[2] - cz) < 6.8;
+  const isDestInsideRoom =
+    destPos[0] >= room.bounds.minX - 0.5 &&
+    destPos[0] <= room.bounds.maxX + 0.5 &&
+    Math.abs(destPos[2] - cz) < 6.8;
 
   const connectorZ_outbound = isWest ? cz - 0.45 : cz + 0.45;
   const connectorZ_inbound = isWest ? cz + 0.45 : cz - 0.45;
@@ -431,7 +439,13 @@ export function buildCorridorRoute(
     route.push([cx, 0, cz]);
     route.push([insideDoorX, 0, connectorZ_outbound]);
     route.push([outsideDoorX, 0, connectorZ_outbound]);
-    route.push([highwayX, 0, connectorZ_outbound]);
+    if (isOuterWing) {
+      route.push([outerAvenueX, 0, connectorZ_outbound]);
+      route.push([outerAvenueX, 0, crossBoulevardZ]);
+      route.push([highwayX, 0, crossBoulevardZ]);
+    } else {
+      route.push([highwayX, 0, connectorZ_outbound]);
+    }
 
     if (isDestPantry) {
       route.push([highwayX, 0, 15.0]);
@@ -594,7 +608,16 @@ export function buildCorridorRoute(
     route.push([highwayX, 0, 9.2]);
   } else {
     const startHighwayX = safeStart[0] < 0 ? -10.5 : 10.5;
-    route.push([startHighwayX, 0, safeStart[2]]);
+    if (Math.abs(safeStart[0]) > 28) {
+      const startOuterX = safeStart[0] < 0 ? -34.0 : 34.0;
+      const startCrossZ =
+        safeStart[2] < -24 ? -36.0 : safeStart[2] < 0 ? -12.0 : safeStart[2] < 24 ? 12.0 : 36.0;
+      route.push([startOuterX, 0, safeStart[2]]);
+      route.push([startOuterX, 0, startCrossZ]);
+      route.push([startHighwayX, 0, startCrossZ]);
+    } else {
+      route.push([startHighwayX, 0, safeStart[2]]);
+    }
     if (Math.sign(startHighwayX) !== Math.sign(highwayX)) {
       const safeCrosswayZ = safeStart[2] < 0 ? -15.0 : 15.0;
       route.push([startHighwayX, 0, safeCrosswayZ]);
@@ -608,7 +631,13 @@ export function buildCorridorRoute(
     return dedupeRoute(route);
   }
 
-  route.push([highwayX, 0, connectorZ_inbound]);
+  if (isOuterWing) {
+    route.push([highwayX, 0, crossBoulevardZ]);
+    route.push([outerAvenueX, 0, crossBoulevardZ]);
+    route.push([outerAvenueX, 0, connectorZ_inbound]);
+  } else {
+    route.push([highwayX, 0, connectorZ_inbound]);
+  }
   route.push([outsideDoorX, 0, connectorZ_inbound]);
   route.push([insideDoorX, 0, connectorZ_inbound]);
   route.push([cx, 0, cz]);
@@ -807,8 +836,35 @@ const DESK_ITEMS: Record<CoreCrewRole, string> = {
   PUBLISHER: 'Google Play Console Dashboard',
 };
 
+const COMPACT_SQUARE_SLOTS: ReadonlyArray<readonly [number, number]> = [
+  // 0..5: Inner West & East Wings around Central Facilities (preserves core 6 layout)
+  [-22, -24],
+  [22, -24],
+  [-22, 0],
+  [22, 0],
+  [-22, 24],
+  [22, 24],
+  // 6..11: Outer West & East Wings across X = ±34 Avenues
+  [-46, -24],
+  [46, -24],
+  [-46, 0],
+  [46, 0],
+  [-46, 24],
+  [46, 24],
+  // 12..15: North Courtyard Row (Z = -48)
+  [-22, -48],
+  [22, -48],
+  [-46, -48],
+  [46, -48],
+  // 16..19: South Courtyard Row (Z = +48)
+  [-22, 48],
+  [22, 48],
+  [-46, 48],
+  [46, 48],
+];
+
 /**
- * Calculates coordinates for procedural room placement.
+ * Calculates coordinates for procedural room placement in a compact symmetric 4×5 square grid.
  * Even indices placed on West Wing (x < 0), Odd indices placed on East Wing (x > 0).
  */
 export function calculateRoomCoordinates(index: number): {
@@ -817,13 +873,21 @@ export function calculateRoomCoordinates(index: number): {
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
   cameraFocusPos: Vector3Tuple;
 } {
-  const isWest = index % 2 === 0;
-  const row = Math.floor(index / 2);
-  const x = isWest ? -22 : 22;
-  const z = -24 + row * 24;
+  let x: number;
+  let z: number;
+
+  if (index < COMPACT_SQUARE_SLOTS.length) {
+    [x, z] = COMPACT_SQUARE_SLOTS[index];
+  } else {
+    const extra = index - COMPACT_SQUARE_SLOTS.length;
+    const extraRow = Math.floor(extra / 4);
+    const extraCol = extra % 4;
+    x = extraCol === 0 ? -22 : extraCol === 1 ? 22 : extraCol === 2 ? -46 : 46;
+    z = 72 + extraRow * 24;
+  }
 
   return {
-    wing: isWest ? 'west' : 'east',
+    wing: x < 0 ? 'west' : 'east',
     centerPos: [x, 0, z],
     bounds: {
       minX: x - 8,

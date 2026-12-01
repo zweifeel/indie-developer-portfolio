@@ -19,8 +19,8 @@ export interface CameraState {
 export const CAMPUS_OVERVIEW_PRESET: CameraState = {
   target: [0, 0, 0],
   orbitAngleHorizontal: Math.PI / 4, // 45 degrees isometric
-  orbitAngleVertical: Math.PI / 4.8, // ~37.5 degrees rich isometric angle
-  distance: 56,
+  orbitAngleVertical: Math.PI / 4.2, // ~42.8 degrees overview framing compact 4x5 square campus
+  distance: 84,
 };
 
 export const ROOM_FOCUS_DISTANCE = 22;
@@ -73,7 +73,7 @@ export function stepCameraInterpolation(
   const rawPitch = lerp(current.orbitAngleVertical, desired.orbitAngleVertical, alpha);
   const orbitAngleVertical = Math.max(0.24, Math.min(Math.PI / 2.15, rawPitch));
   const rawDistance = lerp(current.distance, desired.distance, alpha);
-  const distance = Math.max(10, Math.min(95, rawDistance));
+  const distance = Math.max(10, Math.min(145, rawDistance));
 
   return {
     target,
@@ -106,9 +106,9 @@ export function applyCameraPan(
   const moveX = (-deltaX * rightX + deltaY * forwardX) * factor;
   const moveZ = (-deltaX * rightZ + deltaY * forwardZ) * factor;
 
-  // Clamp target coordinates to keep within expanded 20-room campus boundaries
-  const newX = Math.max(-65, Math.min(65, state.target[0] + moveX));
-  const newZ = Math.max(-45, Math.min(215, state.target[2] + moveZ));
+  // Clamp target coordinates to keep within compact 4x5 square campus boundaries
+  const newX = Math.max(-60, Math.min(60, state.target[0] + moveX));
+  const newZ = Math.max(-60, Math.min(60, state.target[2] + moveZ));
 
   return {
     ...state,
@@ -123,7 +123,7 @@ export function applyPointerZoom(
   state: CameraState,
   zoomDelta: number,
   minDist = 12,
-  maxDist = 125
+  maxDist = 145
 ): CameraState {
   const newDistance = Math.max(minDist, Math.min(maxDist, state.distance + zoomDelta));
   return {

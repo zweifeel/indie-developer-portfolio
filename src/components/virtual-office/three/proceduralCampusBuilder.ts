@@ -83,15 +83,26 @@ export function assembleProcedural3DCampus(projects: readonly Project[] | Projec
   poolGlow.position.set(-0.8, 2.0, 12.5);
   scene.add(poolGlow);
 
-  // 2. Provision Rooms & Crew first so Foundation Plinth scales dynamically to all rooms
+  // 2. Provision Rooms & Crew first so Shadow Bounds & Foundation Plinth scale to the 4x5 square campus
   const { rooms, crew } = provisionProcedural3DCampus(projects);
 
-  // Add warm spine fill lights across South Wing rows when campus expands beyond 6 offices
   if (rooms.length > 6) {
-    [60, 115, 175].forEach((sz) => {
-      const southFill = new THREE.PointLight(0xfff1d6, 0.9, 75, 1.4);
-      southFill.position.set(0, 22, sz);
-      scene.add(southFill);
+    dirLight.shadow.camera.far = 180;
+    dirLight.shadow.camera.left = -62;
+    dirLight.shadow.camera.right = 62;
+    dirLight.shadow.camera.top = 62;
+    dirLight.shadow.camera.bottom = -62;
+
+    // 4 balanced quadrant warm fill lights illuminating Outer West/East & North/South wings evenly
+    [
+      [-34, 24, -24],
+      [34, 24, -24],
+      [-34, 24, 24],
+      [34, 24, 24],
+    ].forEach(([lx, ly, lz]) => {
+      const quadFill = new THREE.PointLight(0xfff1d6, 0.85, 85, 1.35);
+      quadFill.position.set(lx, ly, lz);
+      scene.add(quadFill);
     });
   }
 

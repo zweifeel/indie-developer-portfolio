@@ -766,7 +766,7 @@ describe('Virtual Office 3D — Suite (Lapis 1 & 2)', () => {
       expect(afterLembur.nextCrew[3].targetPos).not.toBeNull();
     });
 
-    it('provisions full 20-project campus (6 core + 14 workspace = 20 rooms, 100 crew) with scaled plinth and zero overlap', () => {
+    it('provisions full 20-project campus (6 core + 14 workspace = 20 rooms, 100 crew) in compact 4x5 square grid with zero overlap', () => {
       const coreProjects = rawProjects as unknown as Project[];
       const full20 = buildFullCampusProjects(coreProjects, 'id');
       expect(full20).toHaveLength(20);
@@ -775,8 +775,30 @@ describe('Virtual Office 3D — Suite (Lapis 1 & 2)', () => {
       const { rooms, crew } = provisionProcedural3DCampus(full20);
       expect(rooms).toHaveLength(20);
       expect(crew).toHaveLength(100);
-      expect(rooms[0].centerPos[2]).toBe(-24);
-      expect(rooms[19].centerPos[2]).toBe(192);
+      expect(rooms[0].centerPos).toEqual([-22, 0, -24]);
+      expect(rooms[6].centerPos).toEqual([-46, 0, -24]);
+      expect(rooms[19].centerPos).toEqual([46, 0, 48]);
+
+      // All 20 offices remain compact (within ±50x, ±52z) and never overlap one another
+      rooms.forEach((r) => {
+        expect(Math.abs(r.centerPos[0])).toBeLessThanOrEqual(50);
+        expect(Math.abs(r.centerPos[2])).toBeLessThanOrEqual(52);
+      });
+      for (let i = 0; i < rooms.length; i++) {
+        for (let j = i + 1; j < rooms.length; j++) {
+          const a = rooms[i].bounds;
+          const b = rooms[j].bounds;
+          const overlaps =
+            a.minX < b.maxX && a.maxX > b.minX && a.minZ < b.maxZ && a.maxZ > b.minZ;
+          expect(overlaps).toBe(false);
+        }
+      }
+
+      // Outer West room routes via Outer Avenue (±34) + Cross-Boulevard without cutting through Inner West room
+      const outerWestRoom = rooms[8]; // [-46, 0, 0]
+      const routeToLounge = buildCorridorRoute(outerWestRoom.centerPos, [0, 0, 0], outerWestRoom);
+      expect(routeToLounge.some((pt) => Math.abs(pt[0] + 34) < 0.2)).toBe(true);
+      expect(routeToLounge.some((pt) => Math.abs(pt[2] + 12) < 0.2)).toBe(true);
 
       const seeded = seedInitialLivingCampusDistribution(crew, rooms);
       const centralActive = seeded.filter(
@@ -796,8 +818,12 @@ describe('Virtual Office 3D — Suite (Lapis 1 & 2)', () => {
 
       const ground = buildUnifiedCampusGround(rooms.length);
       const bbox = new THREE.Box3().setFromObject(ground);
-      expect(bbox.max.z).toBeGreaterThanOrEqual(200);
-      expect(bbox.max.z - bbox.min.z).toBeGreaterThanOrEqual(230);
+      const widthX = bbox.max.x - bbox.min.x;
+      const depthZ = bbox.max.z - bbox.min.z;
+      expect(widthX).toBeGreaterThanOrEqual(110);
+      expect(depthZ).toBeGreaterThanOrEqual(110);
+      expect(widthX / depthZ).toBeGreaterThan(0.85);
+      expect(widthX / depthZ).toBeLessThan(1.15);
     });
   });
 });

@@ -11,6 +11,7 @@
  */
 
 import * as THREE from 'three';
+import { calculateRoomCoordinates } from '../../../data/virtualOffice3DConfig';
 import {
   DynamicProjectRoom3D,
   SharedFacility3D,
@@ -63,42 +64,54 @@ export function buildUnifiedCampusGround(roomCount: number = 6): THREE.Group {
   const group = new THREE.Group();
   group.name = 'unified_campus_foundation';
 
-  const rowsCount = Math.max(3, Math.ceil(Math.max(roomCount, 6) / 2));
-  const minZ = -34;
-  const maxZ = Math.max(34, -24 + (rowsCount - 1) * 24 + 12);
+  const effectiveRoomCount = Math.max(roomCount, 6);
+  const roomLayouts = Array.from({ length: effectiveRoomCount }, (_, i) =>
+    calculateRoomCoordinates(i)
+  );
+  const minRoomMinX = Math.min(...roomLayouts.map((r) => r.bounds.minX));
+  const maxRoomMaxX = Math.max(...roomLayouts.map((r) => r.bounds.maxX));
+  const minRoomMinZ = Math.min(...roomLayouts.map((r) => r.bounds.minZ));
+  const maxRoomMaxZ = Math.max(...roomLayouts.map((r) => r.bounds.maxZ));
+
+  const minX = Math.min(-32, minRoomMinX - 5);
+  const maxX = Math.max(32, maxRoomMaxX + 5);
+  const minZ = Math.min(-34, minRoomMinZ - 5.5);
+  const maxZ = Math.max(34, maxRoomMaxZ + 5.5);
+  const slabWidthX = maxX - minX;
   const slabDepthZ = maxZ - minZ;
+  const slabCenterX = (minX + maxX) / 2;
   const slabCenterZ = (minZ + maxZ) / 2;
 
   // 1. Dark Warm Architectural Diorama Plinth floating over Midnight Navy (#0B1120)
-  // Dynamically sized to frame all active campus wings & facilities without cutting off south offices
-  const slabGeo = new THREE.BoxGeometry(64, 0.55, slabDepthZ);
+  // Dynamically sized to form a compact square tech campus framing all 4x5 rooms cleanly
+  const slabGeo = new THREE.BoxGeometry(slabWidthX, 0.55, slabDepthZ);
   const slabTex = createOfficeTileTexture('#1a2232', '#111827');
   const slabMat = new THREE.MeshLambertMaterial({ color: 0x1e2536 });
   if (slabTex) slabMat.map = slabTex;
   const slab = new THREE.Mesh(slabGeo, slabMat);
-  slab.position.set(0, -0.34, slabCenterZ);
+  slab.position.set(slabCenterX, -0.34, slabCenterZ);
   slab.receiveShadow = true;
   group.add(slab);
 
   // 1b. Stepped Warm Walnut Perimeter Base & Recessed Amber Diorama Rim Strip
-  const borderGeo = new THREE.BoxGeometry(65.2, 0.24, slabDepthZ + 1.2);
+  const borderGeo = new THREE.BoxGeometry(slabWidthX + 1.2, 0.24, slabDepthZ + 1.2);
   const borderMat = new THREE.MeshLambertMaterial({ color: 0x2c1e14 });
   const border = new THREE.Mesh(borderGeo, borderMat);
-  border.position.set(0, -0.52, slabCenterZ);
+  border.position.set(slabCenterX, -0.52, slabCenterZ);
   group.add(border);
 
   const amberRimMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-  const rimN = new THREE.Mesh(new THREE.BoxGeometry(64.4, 0.05, 0.14), amberRimMat);
-  rimN.position.set(0, -0.06, minZ);
-  const rimS = new THREE.Mesh(new THREE.BoxGeometry(64.4, 0.05, 0.14), amberRimMat);
-  rimS.position.set(0, -0.06, maxZ);
+  const rimN = new THREE.Mesh(new THREE.BoxGeometry(slabWidthX + 0.4, 0.05, 0.14), amberRimMat);
+  rimN.position.set(slabCenterX, -0.06, minZ);
+  const rimS = new THREE.Mesh(new THREE.BoxGeometry(slabWidthX + 0.4, 0.05, 0.14), amberRimMat);
+  rimS.position.set(slabCenterX, -0.06, maxZ);
   const rimW = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, slabDepthZ), amberRimMat);
-  rimW.position.set(-32.0, -0.06, slabCenterZ);
+  rimW.position.set(minX, -0.06, slabCenterZ);
   const rimE = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, slabDepthZ), amberRimMat);
-  rimE.position.set(32.0, -0.06, slabCenterZ);
+  rimE.position.set(maxX, -0.06, slabCenterZ);
   group.add(rimN, rimS, rimW, rimE);
 
-  // 2. Central Spine Corridor (Warm Honey-Oak Deck connecting North, Central & South Boulevards)
+  // 2. Central Spine Corridor (Warm Honey-Oak Deck connecting North, Central & South Plazas)
   const spineGeo = new THREE.BoxGeometry(25, 0.04, slabDepthZ - 6);
   const spineTex = createParquetFloorTexture();
   const spineMat = new THREE.MeshLambertMaterial({ color: 0x7c5333 });
@@ -108,7 +121,7 @@ export function buildUnifiedCampusGround(roomCount: number = 6): THREE.Group {
   spine.receiveShadow = true;
   group.add(spine);
 
-  // 2b. Refined Warm Charcoal Highway Strips on West/East Spine (100% obstacle-free lanes)
+  // 2b. Refined Warm Charcoal Highway Strips on Inner West/East Spine (100% obstacle-free lanes)
   const runnerGeo = new THREE.BoxGeometry(2.6, 0.045, slabDepthZ - 10);
   const runnerTex = createCorridorRunnerTexture('#262d3b', '#363f52');
   const runnerMat = new THREE.MeshLambertMaterial({ color: 0x262d3b });
@@ -119,8 +132,7 @@ export function buildUnifiedCampusGround(roomCount: number = 6): THREE.Group {
   runnerE.position.set(10.2, -0.04, slabCenterZ);
   group.add(runnerW, runnerE);
 
-  // 3. West & East Wing Connector Walkways (Connecting Spine to All Project Rooms)
-  const rows: number[] = Array.from({ length: rowsCount }, (_, r) => -24 + r * 24);
+  // 2c. Outer West/East Avenues (X = ±34) & Orthogonal Cross-Boulevards (Z = -36, -12, +12, +36)
   const planterCurbMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
   const greeneryMat = new THREE.MeshLambertMaterial({ color: 0x15803d });
   const lightGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.35, 8);
@@ -139,25 +151,40 @@ export function buildUnifiedCampusGround(roomCount: number = 6): THREE.Group {
     return bollard;
   };
 
-  rows.forEach((z) => {
-    const westWalkGeo = new THREE.BoxGeometry(9.0, 0.04, 5.4);
-    const westWalk = new THREE.Mesh(westWalkGeo, spineMat);
-    westWalk.position.set(-17.5, -0.05, z);
-    group.add(westWalk);
+  if (effectiveRoomCount > 6) {
+    const outerDeckGeo = new THREE.BoxGeometry(8.0, 0.04, slabDepthZ - 6);
+    const outerDeckW = new THREE.Mesh(outerDeckGeo, spineMat);
+    outerDeckW.position.set(-34.0, -0.05, slabCenterZ);
+    const outerDeckE = new THREE.Mesh(outerDeckGeo, spineMat);
+    outerDeckE.position.set(34.0, -0.05, slabCenterZ);
+    group.add(outerDeckW, outerDeckE);
 
-    const eastWalkGeo = new THREE.BoxGeometry(9.0, 0.04, 5.4);
-    const eastWalk = new THREE.Mesh(eastWalkGeo, spineMat);
-    eastWalk.position.set(17.5, -0.05, z);
-    group.add(eastWalk);
+    const outerRunnerGeo = new THREE.BoxGeometry(2.6, 0.045, slabDepthZ - 10);
+    const outerRunnerW = new THREE.Mesh(outerRunnerGeo, runnerMat);
+    outerRunnerW.position.set(-34.0, -0.04, slabCenterZ);
+    const outerRunnerE = new THREE.Mesh(outerRunnerGeo, runnerMat);
+    outerRunnerE.position.set(34.0, -0.04, slabCenterZ);
+    group.add(outerRunnerW, outerRunnerE);
 
-    // Warm Amber Bollard Guide Lights flanking connectors (outside X=±10.2 lanes)
-    group.add(createBollard(-13.5, z - 3.4));
-    group.add(createBollard(-13.5, z + 3.4));
-    group.add(createBollard(13.5, z - 3.4));
-    group.add(createBollard(13.5, z + 3.4));
+    [-36, -12, 12, 36].forEach((cz) => {
+      const crossDeckGeo = new THREE.BoxGeometry(23.8, 0.04, 5.0);
+      const crossRunnerGeo = new THREE.BoxGeometry(23.8, 0.045, 2.4);
 
-    // South Wing Boulevard Planter Islands centered at X = 0 (far from X = ±10.2 lanes)
-    if (z >= 48) {
+      const deckW = new THREE.Mesh(crossDeckGeo, spineMat);
+      deckW.position.set(-22.1, -0.05, cz);
+      const runW = new THREE.Mesh(crossRunnerGeo, runnerMat);
+      runW.position.set(-22.1, -0.04, cz);
+
+      const deckE = new THREE.Mesh(crossDeckGeo, spineMat);
+      deckE.position.set(22.1, -0.05, cz);
+      const runE = new THREE.Mesh(crossRunnerGeo, runnerMat);
+      runE.position.set(22.1, -0.04, cz);
+
+      group.add(deckW, runW, deckE, runE);
+    });
+
+    // North & South Central Plaza Planter Islands at (0, 0, ±48), keeping X=±10.2 lanes clear
+    [-48, 48].forEach((pz) => {
       const island = new THREE.Group();
       const curb = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.24, 4.2), planterCurbMat);
       curb.position.y = 0.12;
@@ -168,8 +195,31 @@ export function buildUnifiedCampusGround(roomCount: number = 6): THREE.Group {
       island.add(curb, foliageL, foliageR);
       island.add(createBollard(-2.6, 0));
       island.add(createBollard(2.6, 0));
-      island.position.set(0, 0, z);
+      island.position.set(0, 0, pz);
       group.add(island);
+    });
+  }
+
+  // 3. Wing Connector Walkways (Connecting Inner Highways / Outer Avenues to Every Room Doorway)
+  roomLayouts.forEach((layout) => {
+    const [cx, , cz] = layout.centerPos;
+    const isWest = layout.wing === 'west';
+    const isOuter = Math.abs(cx) > 30;
+
+    if (isOuter) {
+      const walkGeo = new THREE.BoxGeometry(5.0, 0.04, 5.4);
+      const walk = new THREE.Mesh(walkGeo, spineMat);
+      walk.position.set(isWest ? -36.5 : 36.5, -0.05, cz);
+      group.add(walk);
+      group.add(createBollard(isWest ? -36.0 : 36.0, cz - 3.4));
+      group.add(createBollard(isWest ? -36.0 : 36.0, cz + 3.4));
+    } else {
+      const walkGeo = new THREE.BoxGeometry(9.0, 0.04, 5.4);
+      const walk = new THREE.Mesh(walkGeo, spineMat);
+      walk.position.set(isWest ? -17.5 : 17.5, -0.05, cz);
+      group.add(walk);
+      group.add(createBollard(isWest ? -13.5 : 13.5, cz - 3.4));
+      group.add(createBollard(isWest ? -13.5 : 13.5, cz + 3.4));
     }
   });
 

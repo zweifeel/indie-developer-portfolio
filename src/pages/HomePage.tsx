@@ -59,6 +59,45 @@ export const HomePage: React.FC = () => {
   const campusProjects = useMemo(() => buildFullCampusProjects(allProjects, lang), [allProjects, lang]);
   const hqConfig = useMemo(() => provisionVirtualHQ(campusProjects), [campusProjects]);
 
+  const unifiedStats = useMemo(() => {
+    const workspaceReadyOrLive = workspaceProjects.filter((w) => {
+      const upper = w.statusLabel.toUpperCase();
+      return (
+        upper.includes('RILIS') ||
+        upper.includes('RELEASE') ||
+        upper.includes('ENTERPRISE READY') ||
+        upper.includes('PRODUK SIAP') ||
+        upper.includes('PRODUCT READY')
+      );
+    }).length;
+    const totalReadyAndLive =
+      stats.readyForReleaseProjects + stats.releasedProjects + workspaceReadyOrLive;
+    const totalPortfolioCount = stats.totalProjects + workspaceProjects.length;
+    const totalActiveAndWip = Math.max(
+      0,
+      totalPortfolioCount - totalReadyAndLive - stats.activeRecruitmentCount
+    );
+    const totalGamesAll =
+      stats.totalGames + workspaceProjects.filter((w) => w.domain === 'GAME').length;
+    const totalAppsAll =
+      stats.totalApplications +
+      workspaceProjects.filter(
+        (w) => w.domain === 'APPLICATION' || w.domain === 'DESKTOP_WEB' || w.domain === 'AI_TOOLING'
+      ).length;
+    const totalMediaAll = workspaceProjects.filter(
+      (w) => w.domain === 'MEDIA_YT' || w.domain === 'DIGITAL_PRODUCT'
+    ).length;
+
+    return {
+      totalReadyAndLive,
+      totalActiveAndWip,
+      totalGamesAll,
+      totalAppsAll,
+      totalMediaAll,
+      totalPortfolioCount,
+    };
+  }, [stats, workspaceProjects]);
+
   return (
     <div className="relative space-y-16 sm:space-y-24 pb-16 overflow-x-hidden">
       <InteractiveStudioBackground />
@@ -140,14 +179,16 @@ export const HomePage: React.FC = () => {
           {/* Ready For Release */}
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
             <div className="flex items-center justify-between mb-3 text-[var(--text-secondary)]">
-              <span className="text-xs font-mono uppercase tracking-wider">{locale.stats.readyForRelease}</span>
+              <span className="text-xs font-mono uppercase tracking-wider">
+                {lang === 'en' ? 'Released & Ready' : 'Rilis & Siap Rilis'}
+              </span>
               <CheckCircle2 className="w-4 h-4 text-[var(--status-ready-dot)]" />
             </div>
             <div className="text-2xl sm:text-3xl font-bold text-[var(--text-heading-primary)] tracking-tight">
-              {stats.readyForReleaseProjects}
+              {unifiedStats.totalReadyAndLive}
             </div>
             <div className="mt-1 text-xs text-[var(--text-metadata)]">
-              {lang === 'en' ? 'DompetNalar ready to launch' : 'DompetNalar siap rilis'}
+              {lang === 'en' ? 'Play Store, Roblox & Ready Products' : 'Play Store, Roblox & Produk Siap'}
             </div>
           </div>
 
@@ -172,10 +213,10 @@ export const HomePage: React.FC = () => {
               <Clock className="w-4 h-4 text-[var(--text-metadata)]" />
             </div>
             <div className="text-2xl sm:text-3xl font-bold text-[var(--text-heading-primary)] tracking-tight">
-              {stats.workInProgressProjects}
+              {unifiedStats.totalActiveAndWip}
             </div>
             <div className="mt-1 text-xs text-[var(--text-metadata)]">
-              {lang === 'en' ? 'Worklume & 3 Games' : 'Worklume & 3 Game'}
+              {lang === 'en' ? 'Games, Apps, YouTube & AI Studio' : 'Game, App, YouTube & AI Studio'}
             </div>
           </div>
 
@@ -187,11 +228,13 @@ export const HomePage: React.FC = () => {
               </span>
               <Gamepad2 className="w-4 h-4 text-[var(--text-metadata)]" />
             </div>
-            <div className="text-xl sm:text-2xl font-bold text-[var(--text-heading-primary)] tracking-tight">
-              {stats.totalGames} Game / {stats.totalApplications} App
+            <div className="text-lg sm:text-xl font-bold text-[var(--text-heading-primary)] tracking-tight leading-snug">
+              {unifiedStats.totalGamesAll} Game · {unifiedStats.totalAppsAll} App · {unifiedStats.totalMediaAll} Media
             </div>
             <div className="mt-1 text-xs text-[var(--text-metadata)]">
-              {lang === 'en' ? 'Portfolio distribution' : 'Distribusi portofolio'}
+              {lang === 'en'
+                ? `Distribution across ${unifiedStats.totalPortfolioCount} projects`
+                : `Distribusi ${unifiedStats.totalPortfolioCount} proyek portofolio`}
             </div>
           </div>
         </div>
