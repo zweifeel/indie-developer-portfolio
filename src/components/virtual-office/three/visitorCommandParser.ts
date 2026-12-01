@@ -17,11 +17,18 @@ import {
   COFFEE_REACTIONS,
 } from '../../../data/virtualOfficeDialogueBank';
 
+export interface ChoreographyTrigger {
+  type: 'PIZZA_DELIVERY' | 'COFFEE_DELIVERY' | 'WAKE_STARTLE' | 'LEMBUR_RETURN' | 'PARTY';
+  targetCrewId?: string;
+  targetProjectId?: string | null;
+}
+
 export interface CommandParseResult {
   feedback: VisitorCommandFeedback;
   updatedCrew: ProjectCrewMember3D[];
   activityLog?: StudioActivityLog;
   visualEffect?: 'WAKE_EXCLAMATION' | 'COFFEE_FLOAT' | 'PIZZA_APPEAR' | 'CRUNCH_LIGHT' | 'CONFETTI_BURST';
+  choreographyTrigger?: ChoreographyTrigger;
 }
 
 /**
@@ -55,6 +62,7 @@ export function executeVisitorCommand(
     if (target) {
       target.isSleeping = false;
       target.currentState = 'WORKING_AT_DESK';
+      target.startleUntil = now + 2200;
       const reaction = WAKE_UP_REACTIONS[Math.floor(Math.random() * WAKE_UP_REACTIONS.length)];
       target.currentActivityLog = 'Terbangun kaget dan kembali mengetik kode!';
       target.activeChatBubble = {
@@ -81,6 +89,11 @@ export function executeVisitorCommand(
         feedback,
         updatedCrew,
         visualEffect: 'WAKE_EXCLAMATION',
+        choreographyTrigger: {
+          type: 'WAKE_STARTLE',
+          targetCrewId: target.id,
+          targetProjectId: target.projectId,
+        },
         activityLog: {
           id: `log_${now}`,
           timestamp,
@@ -123,6 +136,11 @@ export function executeVisitorCommand(
         },
         updatedCrew,
         visualEffect: 'COFFEE_FLOAT',
+        choreographyTrigger: {
+          type: 'COFFEE_DELIVERY',
+          targetCrewId: target.id,
+          targetProjectId: target.projectId,
+        },
         activityLog: {
           id: `log_${now}`,
           timestamp,
@@ -167,6 +185,11 @@ export function executeVisitorCommand(
       },
       updatedCrew,
       visualEffect: 'PIZZA_APPEAR',
+      choreographyTrigger: {
+        type: 'PIZZA_DELIVERY',
+        targetCrewId: diners[0]?.id,
+        targetProjectId: focusedRoomProjectId || null,
+      },
       activityLog: {
         id: `log_${now}`,
         timestamp,
@@ -209,6 +232,10 @@ export function executeVisitorCommand(
       },
       updatedCrew,
       visualEffect: 'CRUNCH_LIGHT',
+      choreographyTrigger: {
+        type: 'LEMBUR_RETURN',
+        targetProjectId: focusedRoomProjectId || null,
+      },
       activityLog: {
         id: `log_${now}`,
         timestamp,

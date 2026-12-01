@@ -33,6 +33,7 @@ import {
 } from '../../types/virtualOffice3D';
 import {
   generateCampusObstacles,
+  seedInitialLivingCampusDistribution,
 } from '../../data/virtualOffice3DConfig';
 import {
   assembleProcedural3DCampus,
@@ -49,6 +50,12 @@ import {
 import {
   executeVisitorCommand,
 } from './three/visitorCommandParser';
+import {
+  ChoreographyState,
+  createInitialChoreographyState,
+  startVisitorChoreography,
+  stepVisitorChoreography,
+} from './three/visitorChoreographyController';
 import {
   CameraState,
   CAMPUS_OVERVIEW_PRESET,
@@ -111,6 +118,15 @@ interface CrewAnimationController {
   const [lastFeedback, setLastFeedback] = useState<VisitorCommandFeedback | null>(null);
   const [activityLogs, setActivityLogs] = useState<StudioActivityLog[]>([]);
   const [activeBubbles, setActiveBubbles] = useState<ChatBubbleData[]>([]);
+  const [crewOverlayTags, setCrewOverlayTags] = useState<
+    Array<{ id: string; name: string; state: string; worldPos: [number, number, number]; isStartled: boolean }>
+  >([]);
+  const [spotlightCrew, setSpotlightCrew] = useState<{
+    name: string;
+    role: string;
+    projectName: string;
+    activity: string;
+  } | null>(null);
   const [controlMode, setControlMode] = useState<'orbit' | 'pan'>('pan');
 
   // Mobile viewport responsiveness
@@ -143,6 +159,13 @@ interface CrewAnimationController {
   const animationMixersRef = useRef<THREE.AnimationMixer[]>([]);
   const crewAnimControllersRef = useRef<Map<string, CrewAnimationController>>(new Map());
   const campusObstaclesRef = useRef<ObstacleBox3D[]>([]);
+  const choreographyRef = useRef<ChoreographyState>(createInitialChoreographyState());
+  const courierActorMeshesRef = useRef<
+    Map<string, { group: THREE.Group; mixer: THREE.AnimationMixer; propMesh: THREE.Group }>
+  >(new Map());
+  const crewCarryMeshesRef = useRef<Map<string, { pizza: THREE.Group; coffee: THREE.Group }>>(new Map());
+  const loungeTableServeGroupRef = useRef<THREE.Group | null>(null);
+  const poolWaterMeshRef = useRef<THREE.Mesh | null>(null);
 
   // Drag interaction refs & auto-transition override
   const isDragging = useRef<boolean>(false);
@@ -207,11 +230,23 @@ interface CrewAnimationController {
     }
   }, [initialFocusedSlug, initialRooms, handleSelectRoom]);
 
-  // Execute Visitor Command via Parser
+  // Execute Visitor Command via Parser + Choreography Engine
   const handleExecuteCommand = useCallback((rawInput: string) => {
     const focusedRoomSlug = activeRoom?.projectSlug || null;
     const result = executeVisitorCommand(rawInput, crewStateRef.current, focusedRoomSlug);
-    crewStateRef.current = result.updatedCrew;
+    let nextCrew = result.updatedCrew;
+    if (result.choreographyTrigger) {
+      const choreo = startVisitorChoreography(
+        result.choreographyTrigger,
+        choreographyRef.current,
+        nextCrew,
+        roomsRef.current,
+        Date.now()
+      );
+      choreographyRef.current = choreo.nextState;
+      nextCrew = choreo.nextCrew;
+    }
+    crewStateRef.current = nextCrew;
     setLastFeedback(result.feedback);
 
     if (result.feedback.success) {
@@ -247,14 +282,49 @@ interface CrewAnimationController {
     camera.lookAt(currentCameraState.current.target[0], currentCameraState.current.target[1], currentCameraState.current.target[2]);
     cameraRef.current = camera;
 
-    // 2. Scene Assembly
+    // 2. Scene Assembly (seeded with expressive alive initial distribution for live diorama!)
     const assembled = assembleProcedural3DCampus(projects);
+    const livingCrew = seedInitialLivingCampusDistribution(assembled.crew, assembled.rooms);
+    assembled.crew.splice(0, assembled.crew.length, ...livingCrew);
+    syncCrewMeshes(assembled.crew, assembled.crewMeshMap);
+
     sceneRef.current = assembled.scene;
     crewMeshMapRef.current = assembled.crewMeshMap;
     crewStateRef.current = assembled.crew;
     roomsRef.current = assembled.rooms;
+    campusObstaclesRef.current = generateCampusObstacles(assembled.rooms, assembled.crew);
 
-    // 2b. Enhance with Authentic KayKit 3D Models & Animations
+    // Clear old runtime refs
+    courierActorMeshesRef.current.clear();
+    crewCarryMeshesRef.current.clear();
+
+    // Pool Shimmering Water Mesh inside Pool Terrace basin ([-0.8, 0.045, 12.5])
+    const poolWaterGeo = new THREE.PlaneGeometry(4.2, 3.4, 8, 8);
+    const poolWaterMat = new THREE.MeshStandardMaterial({
+      color: 0x22d3ee,
+      emissive: 0x0891b2,
+      emissiveIntensity: 0.45,
+      roughness: 0.12,
+      metalness: 0.25,
+      transparent: true,
+      opacity: 0.88,
+    });
+    const poolWaterMesh = new THREE.Mesh(poolWaterGeo, poolWaterMat);
+    poolWaterMesh.rotation.x = -Math.PI / 2;
+    poolWaterMesh.position.set(-0.8, 0.045, 12.5);
+    poolWaterMesh.name = 'pool_water_shimmer';
+    assembled.scene.add(poolWaterMesh);
+    poolWaterMeshRef.current = poolWaterMesh;
+
+    // Reusable Lounge Coffee Table delivery surface container ([0, 0.47, 0])
+    const loungeServeGroup = new THREE.Group();
+    loungeServeGroup.position.set(0, 0.465, 0);
+    loungeServeGroup.visible = false;
+    loungeServeGroup.name = 'lounge_table_delivery_prop';
+    assembled.scene.add(loungeServeGroup);
+    loungeTableServeGroupRef.current = loungeServeGroup;
+
+    // 2b. Enhance with Authentic Blender 5.2.2 LTS Diorama, Rigged 10-Clip Crew & Props
     const enhanceWithKayKitModels = async () => {
       try {
         const {
@@ -271,7 +341,58 @@ interface CrewAnimationController {
         animationMixersRef.current = [];
         crewAnimControllersRef.current.clear();
 
-        // 1. Load Rigged & 7-Clip Animated Blender 5.2.2 LTS Office Workers (KayKit fallback)
+        // Preload shared delivery props (Pizza Box & Coffee Tray)
+        let masterPizzaProp: THREE.Group | null = null;
+        let masterCoffeeProp: THREE.Group | null = null;
+        try {
+          masterPizzaProp = await loadBlenderStudioProp('prop_pizza_box');
+          masterCoffeeProp = await loadBlenderStudioProp('prop_coffee_tray');
+          if (loungeTableServeGroupRef.current && masterPizzaProp) {
+            const tablePizza = masterPizzaProp.clone(true);
+            tablePizza.name = 'table_pizza_box';
+            loungeTableServeGroupRef.current.add(tablePizza);
+          }
+          if (loungeTableServeGroupRef.current && masterCoffeeProp) {
+            const tableCoffee = masterCoffeeProp.clone(true);
+            tableCoffee.name = 'table_coffee_tray';
+            tableCoffee.visible = false;
+            loungeTableServeGroupRef.current.add(tableCoffee);
+          }
+        } catch {
+          // Optional props fallback
+        }
+
+        // Helper mapping state -> initial Blender clip
+        const pickClipForCrew = (member: ProjectCrewMember3D, isBlender: boolean): string => {
+          if (member.startleUntil && Date.now() < member.startleUntil) {
+            return isBlender ? 'Wake_Startle' : 'Cheer';
+          }
+          switch (member.currentState) {
+            case 'WALKING':
+              return isBlender ? 'Walk_Cycle' : 'Walking_A';
+            case 'EXERCISING':
+              return isBlender ? 'Exercise_Workout' : 'Cheer';
+            case 'PLAYING_BILLIARD':
+              return isBlender ? 'Play_Billiard' : 'Interact';
+            case 'AT_LOUNGE':
+            case 'POOL_RELAXING':
+              return isBlender ? 'Sit_Sofa_Relax' : 'Sit_Floor_Idle';
+            case 'SLEEPING':
+              return isBlender ? 'Sleep_Nap' : 'Lie_Idle';
+            case 'CELEBRATING':
+            case 'STRETCHING':
+              return isBlender ? 'Stretch_Cheer' : 'Cheer';
+            case 'CHATTING':
+              return isBlender ? 'Talk_Chat' : 'Idle';
+            case 'AT_PANTRY':
+            case 'INSPECTING_SCREEN':
+              return isBlender ? 'Idle_Stand' : 'Interact';
+            default:
+              return isBlender ? 'Sit_Chair_Work' : 'Sit_Chair_Idle';
+          }
+        };
+
+        // 1. Load Rigged & 10-Clip Animated Blender 5.2.2 LTS Office Workers (KayKit fallback)
         for (let idx = 0; idx < assembled.crew.length; idx++) {
           const member = assembled.crew[idx];
           const charType = resolveAdventurerForProject(member.projectId, idx);
@@ -293,7 +414,20 @@ interface CrewAnimationController {
               parentGroup.clear(); // remove placeholder
               parentGroup.add(workerMesh);
 
-              // Setup AnimationMixer for BOTH rigged Blender workers (7 clips) and KayKit fallback
+              // Attach hidden carry props for pizza / coffee runner animations
+              if (masterPizzaProp || masterCoffeeProp) {
+                const carryPizza = (masterPizzaProp ? masterPizzaProp.clone(true) : new THREE.Group());
+                carryPizza.position.set(0, 0.94, 0.36);
+                carryPizza.visible = false;
+                const carryCoffee = (masterCoffeeProp ? masterCoffeeProp.clone(true) : new THREE.Group());
+                carryCoffee.position.set(0, 0.94, 0.36);
+                carryCoffee.visible = false;
+                parentGroup.add(carryPizza);
+                parentGroup.add(carryCoffee);
+                crewCarryMeshesRef.current.set(member.id, { pizza: carryPizza, coffee: carryCoffee });
+              }
+
+              // Setup AnimationMixer for BOTH rigged Blender workers (10 clips) and KayKit fallback
               const clips = isBlender
                 ? getBlenderWorkerAnimations(workerVariant)
                 : getCharacterAnimations(charType);
@@ -304,20 +438,23 @@ interface CrewAnimationController {
                   actionsMap.set(clip.name, mixer.clipAction(clip));
                 });
 
-                const initialClipName = isBlender ? 'Sit_Chair_Work' : 'Sit_Chair_Idle';
-                const sitClipAction =
+                const initialClipName = pickClipForCrew(member, isBlender);
+                const initialAction =
                   actionsMap.get(initialClipName) ||
-                  actionsMap.get('Sit_Chair_Idle') ||
+                  actionsMap.get('Sit_Chair_Work') ||
                   actionsMap.get('Idle_Stand') ||
                   actionsMap.get('Idle') ||
                   mixer.clipAction(clips[0]);
 
-                sitClipAction.play();
+                // Stagger animation phase so crew never look synchronized like robots
+                const dur = initialAction.getClip().duration || 2.0;
+                initialAction.time = (idx * 0.43) % dur;
+                initialAction.play();
 
                 crewAnimControllersRef.current.set(member.id, {
                   mixer,
                   actions: actionsMap,
-                  currentAction: sitClipAction,
+                  currentAction: initialAction,
                   currentClipName: initialClipName,
                   isBlender,
                 });
@@ -558,6 +695,90 @@ interface CrewAnimationController {
             planter.position.set(px, py, pz);
             assembled.scene.add(planter);
           }
+
+          // 7. New Blender Sport & Billiard Recreation Zone ([0, 0, -12.5]) & Pool Deck Terrace ([0, 0, +12.5])
+          try {
+            const sportZone = await loadBlenderStudioProp('env_sport_recreation_zone');
+            sportZone.position.set(0, 0, -12.5);
+            assembled.scene.add(sportZone);
+          } catch {
+            // Optional fallback
+          }
+
+          try {
+            const poolTerrace = await loadBlenderStudioProp('env_pool_terrace');
+            poolTerrace.position.set(0, 0, 12.5);
+            assembled.scene.add(poolTerrace);
+          } catch {
+            // Optional fallback
+          }
+
+          // 8. Pre-create reusable Courier NPC actors for /pizza and /kopi choreography
+          try {
+            const pizzaCourierMesh = await loadBlenderOfficeWorker(
+              {
+                skinTone: '#e0ac69',
+                hairColor: '#1f1a17',
+                hairStyle: 'short_neat',
+                topType: 'polo_cardigan',
+                topColor: '#dc2626', // Bright courier red uniform
+                accentColor: '#fef3c7',
+                pantsColor: '#1e293b',
+                shoesColor: '#f8fafc',
+              },
+              'male'
+            );
+            const pizzaBoxClone = masterPizzaProp ? masterPizzaProp.clone(true) : new THREE.Group();
+            pizzaBoxClone.position.set(0, 0.96, 0.38);
+            const pizzaGroup = new THREE.Group();
+            pizzaGroup.name = 'npc_pizza_courier';
+            pizzaGroup.visible = false;
+            pizzaGroup.add(pizzaCourierMesh);
+            pizzaGroup.add(pizzaBoxClone);
+            assembled.scene.add(pizzaGroup);
+            const pizzaClips = getBlenderWorkerAnimations('male');
+            const pizzaMixer = new THREE.AnimationMixer(pizzaCourierMesh);
+            const walkClip = pizzaClips.find((cl) => cl.name === 'Walk_Cycle') || pizzaClips[0];
+            if (walkClip) pizzaMixer.clipAction(walkClip).play();
+            courierActorMeshesRef.current.set('pizza', {
+              group: pizzaGroup,
+              mixer: pizzaMixer,
+              propMesh: pizzaBoxClone,
+            });
+
+            const baristaMesh = await loadBlenderOfficeWorker(
+              {
+                skinTone: '#f3d2b3',
+                hairColor: '#2b1d14',
+                hairStyle: 'bob_cut',
+                topType: 'vest_formal',
+                topColor: '#78350f', // Barista espresso apron brown
+                accentColor: '#f59e0b',
+                pantsColor: '#18181b',
+                shoesColor: '#f8fafc',
+              },
+              'female'
+            );
+            const coffeeTrayClone = masterCoffeeProp ? masterCoffeeProp.clone(true) : new THREE.Group();
+            coffeeTrayClone.position.set(0, 0.96, 0.38);
+            const baristaGroup = new THREE.Group();
+            baristaGroup.name = 'npc_coffee_barista';
+            baristaGroup.visible = false;
+            baristaGroup.add(baristaMesh);
+            baristaGroup.add(coffeeTrayClone);
+            assembled.scene.add(baristaGroup);
+            const baristaClips = getBlenderWorkerAnimations('female');
+            const baristaMixer = new THREE.AnimationMixer(baristaMesh);
+            const baristaWalk = baristaClips.find((cl) => cl.name === 'Walk_Cycle') || baristaClips[0];
+            if (baristaWalk) baristaMixer.clipAction(baristaWalk).play();
+            courierActorMeshesRef.current.set('coffee', {
+              group: baristaGroup,
+              mixer: baristaMixer,
+              propMesh: coffeeTrayClone,
+            });
+          } catch {
+            // Headless fallback
+          }
         } catch {
           // Safe fallback
         }
@@ -567,7 +788,7 @@ interface CrewAnimationController {
     };
     enhanceWithKayKitModels();
 
-    // 3. WebGL Renderer
+    // 3. WebGL Renderer with warm ACESFilmicToneMapping
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
@@ -579,6 +800,8 @@ interface CrewAnimationController {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
       rendererRef.current = renderer;
     } catch {
       return;
@@ -603,6 +826,7 @@ interface CrewAnimationController {
     let lastTime = performance.now();
     let decisionTimer = 0;
     let dialogueTimer = 0;
+    let overlaySyncTimer = 0;
 
     const animate = (time: number) => {
       animationFrameId = requestAnimationFrame(animate);
@@ -610,20 +834,34 @@ interface CrewAnimationController {
       const deltaMs = time - lastTime;
       const deltaSec = Math.min(deltaMs / 1000, 0.1);
       lastTime = time;
+      const wallNow = Date.now();
 
       // Update KayKit AnimationMixers & Blender Worker procedural animations
       animationMixersRef.current.forEach((mixer) => mixer.update(deltaSec));
 
-      // Dynamically blend rigged Blender (7 NLA clips) or KayKit fallback animations based on crew state
+      // Shimmer Pool Terrace water plane smoothly
+      if (poolWaterMeshRef.current) {
+        const wMat = poolWaterMeshRef.current.material as THREE.MeshStandardMaterial;
+        wMat.emissiveIntensity = 0.42 + Math.sin(time * 0.0025) * 0.12;
+        poolWaterMeshRef.current.position.y = 0.045 + Math.sin(time * 0.002) * 0.006;
+      }
+
+      // Dynamically blend rigged Blender (10 NLA clips) or KayKit fallback animations based on crew state
       crewStateRef.current.forEach((c) => {
         const ctrl = crewAnimControllersRef.current.get(c.id);
         if (ctrl) {
           let targetClip = ctrl.isBlender ? 'Sit_Chair_Work' : 'Sit_Chair_Idle';
-          if (c.currentState === 'WALKING') {
+          if (c.startleUntil && wallNow < c.startleUntil) {
+            targetClip = ctrl.isBlender ? 'Wake_Startle' : 'Cheer';
+          } else if (c.currentState === 'WALKING') {
             targetClip = ctrl.isBlender ? 'Walk_Cycle' : 'Walking_A';
+          } else if (c.currentState === 'EXERCISING') {
+            targetClip = ctrl.isBlender ? 'Exercise_Workout' : 'Cheer';
+          } else if (c.currentState === 'PLAYING_BILLIARD') {
+            targetClip = ctrl.isBlender ? 'Play_Billiard' : 'Interact';
           } else if (c.currentState === 'AT_PANTRY' || c.currentState === 'INSPECTING_SCREEN') {
             targetClip = ctrl.isBlender ? 'Idle_Stand' : 'Interact';
-          } else if (c.currentState === 'AT_LOUNGE') {
+          } else if (c.currentState === 'AT_LOUNGE' || c.currentState === 'POOL_RELAXING') {
             targetClip = ctrl.isBlender ? 'Sit_Sofa_Relax' : 'Sit_Floor_Idle';
           } else if (c.currentState === 'SLEEPING') {
             targetClip = ctrl.isBlender ? 'Sleep_Nap' : 'Lie_Idle';
@@ -644,9 +882,9 @@ interface CrewAnimationController {
 
             if (nextAction && nextAction !== ctrl.currentAction) {
               if (ctrl.currentAction) {
-                ctrl.currentAction.fadeOut(0.25);
+                ctrl.currentAction.fadeOut(0.22);
               }
-              nextAction.reset().fadeIn(0.25).play();
+              nextAction.reset().fadeIn(0.22).play();
               ctrl.currentAction = nextAction;
               ctrl.currentClipName = targetClip;
             }
@@ -678,11 +916,71 @@ interface CrewAnimationController {
         currentCameraState.current.target[2]
       );
 
+      // Step Active Visitor Choreography (Pizza Courier & Coffee Barista)
+      const choreoStep = stepVisitorChoreography(
+        choreographyRef.current,
+        crewStateRef.current,
+        deltaSec,
+        wallNow
+      );
+      choreographyRef.current = choreoStep.nextState;
+      crewStateRef.current = choreoStep.nextCrew;
+
+      // Sync Courier Actor Meshes & Props
+      const activePizzaDeliv = choreographyRef.current.deliveries.find((d) => d.kind === 'pizza');
+      const activeCoffeeDeliv = choreographyRef.current.deliveries.find((d) => d.kind === 'coffee');
+      const pizzaActor = courierActorMeshesRef.current.get('pizza');
+      if (pizzaActor) {
+        pizzaActor.group.visible = Boolean(activePizzaDeliv);
+        if (activePizzaDeliv) {
+          pizzaActor.group.position.set(
+            activePizzaDeliv.courierPos[0],
+            activePizzaDeliv.courierPos[1],
+            activePizzaDeliv.courierPos[2]
+          );
+          pizzaActor.group.rotation.y = activePizzaDeliv.courierFacingY;
+          pizzaActor.propMesh.visible = activePizzaDeliv.courierCarrying;
+          pizzaActor.mixer.update(deltaSec);
+        }
+      }
+      const coffeeActor = courierActorMeshesRef.current.get('coffee');
+      if (coffeeActor) {
+        coffeeActor.group.visible = Boolean(activeCoffeeDeliv);
+        if (activeCoffeeDeliv) {
+          coffeeActor.group.position.set(
+            activeCoffeeDeliv.courierPos[0],
+            activeCoffeeDeliv.courierPos[1],
+            activeCoffeeDeliv.courierPos[2]
+          );
+          coffeeActor.group.rotation.y = activeCoffeeDeliv.courierFacingY;
+          coffeeActor.propMesh.visible = activeCoffeeDeliv.courierCarrying;
+          coffeeActor.mixer.update(deltaSec);
+        }
+      }
+
+      // Sync Runner Carry Props & Lounge Coffee Table Prop
+      crewStateRef.current.forEach((c) => {
+        const carry = crewCarryMeshesRef.current.get(c.id);
+        if (carry) {
+          carry.pizza.visible = c.carryingProp === 'pizza';
+          carry.coffee.visible = c.carryingProp === 'coffee';
+        }
+      });
+      if (loungeTableServeGroupRef.current) {
+        const hasTablePizza = choreographyRef.current.deliveries.some((d) => d.kind === 'pizza' && d.tablePropPos);
+        const hasTableCoffee = choreographyRef.current.deliveries.some((d) => d.kind === 'coffee' && d.tablePropPos);
+        loungeTableServeGroupRef.current.visible = hasTablePizza || hasTableCoffee;
+        loungeTableServeGroupRef.current.children.forEach((ch) => {
+          if (ch.name === 'table_pizza_box') ch.visible = hasTablePizza;
+          if (ch.name === 'table_coffee_tray') ch.visible = hasTableCoffee;
+        });
+      }
+
       // Autonomous Movement step with obstacle collision resolution
       const moveResult = stepCrewMovement(
         crewStateRef.current,
         deltaSec,
-        time,
+        wallNow,
         campusObstaclesRef.current
       );
       crewStateRef.current = moveResult.updatedCrew;
@@ -694,7 +992,7 @@ interface CrewAnimationController {
       decisionTimer += deltaMs;
       if (decisionTimer > 3500) {
         decisionTimer = 0;
-        const decResult = evaluateRandomDecisions(crewStateRef.current, time, roomsRef.current);
+        const decResult = evaluateRandomDecisions(crewStateRef.current, wallNow, roomsRef.current);
         crewStateRef.current = decResult.updatedCrew;
         if (decResult.decisionLogs.length > 0) {
           setActivityLogs((prev) => [...decResult.decisionLogs, ...prev.slice(0, 40)]);
@@ -705,20 +1003,99 @@ interface CrewAnimationController {
       dialogueTimer += deltaMs;
       if (dialogueTimer > 4000) {
         dialogueTimer = 0;
-        crewStateRef.current = evaluateAutonomousBubbles(crewStateRef.current, time);
+        crewStateRef.current = evaluateAutonomousBubbles(crewStateRef.current, wallNow);
       }
 
       // Clean expired bubbles
-      crewStateRef.current = updateBubbleExpirations(crewStateRef.current, time);
+      crewStateRef.current = updateBubbleExpirations(crewStateRef.current, wallNow);
 
       // Sync 3D Mesh positions
       syncCrewMeshes(crewStateRef.current, crewMeshMapRef.current);
 
-      // Update projected bubbles for 2D HTML overlay
-      const active = crewStateRef.current
-        .map((c) => c.activeChatBubble)
-        .filter((b): b is ChatBubbleData => Boolean(b));
-      setActiveBubbles(active);
+      // Update HUD Name Pills, Bubbles & Debug Snapshot (~8Hz throttle to keep React ultra crisp)
+      overlaySyncTimer += deltaMs;
+      if (overlaySyncTimer > 120) {
+        overlaySyncTimer = 0;
+        const active = crewStateRef.current
+          .map((c) => c.activeChatBubble)
+          .filter((b): b is ChatBubbleData => Boolean(b));
+        setActiveBubbles(active);
+
+        // Select up to 10 diverse highlights for compact Name Pills so view stays crisp & readable
+        const pillCandidates = [
+          ...crewStateRef.current.filter((c) => c.startleUntil && wallNow < c.startleUntil),
+          ...crewStateRef.current.filter((c) => c.carryingProp),
+          ...crewStateRef.current.filter((c) => c.currentState === 'PLAYING_BILLIARD' || c.currentState === 'EXERCISING'),
+          ...crewStateRef.current.filter((c) => c.currentState === 'AT_LOUNGE' || c.currentState === 'POOL_RELAXING'),
+          ...crewStateRef.current.filter((c) => c.currentState === 'WORKING_AT_DESK').slice(0, 3),
+        ];
+        const uniquePills: typeof pillCandidates = [];
+        const seenIds = new Set<string>();
+        for (const cand of pillCandidates) {
+          if (!seenIds.has(cand.id) && uniquePills.length < 10) {
+            seenIds.add(cand.id);
+            uniquePills.push(cand);
+          }
+        }
+        setCrewOverlayTags(
+          uniquePills.map((c) => ({
+            id: c.id,
+            name: c.name,
+            state: c.currentState,
+            worldPos: [c.currentPos[0], c.currentPos[1] + 1.92, c.currentPos[2]],
+            isStartled: Boolean(c.startleUntil && wallNow < c.startleUntil),
+          }))
+        );
+
+        const highlight = pillCandidates[0] || crewStateRef.current[0];
+        if (highlight) {
+          setSpotlightCrew({
+            name: highlight.name,
+            role: highlight.role,
+            projectName: highlight.projectName,
+            activity: highlight.currentActivityLog,
+          });
+        }
+      }
+
+      // Expose read-only live telemetry for Anti-Fake-Pass automated Chrome verification
+      if (typeof window !== 'undefined') {
+        const stateCounts: Record<string, number> = {};
+        const sampleClips: Record<string, { clip: string; time: number }> = {};
+        let boneSig = 0;
+        crewStateRef.current.forEach((c, idx) => {
+          stateCounts[c.currentState] = (stateCounts[c.currentState] || 0) + 1;
+          const ctrl = crewAnimControllersRef.current.get(c.id);
+          if (ctrl && idx < 6) {
+            sampleClips[c.name] = {
+              clip: ctrl.currentClipName,
+              time: Number((ctrl.currentAction?.time || 0).toFixed(3)),
+            };
+          }
+          if (idx < 8) {
+            const grp = crewMeshMapRef.current.get(c.id);
+            grp?.traverse((node) => {
+              if ((node as THREE.Bone).isBone && (node.name === 'chest' || node.name === 'forearm.L' || node.name === 'head')) {
+                boneSig +=
+                  Math.abs(node.quaternion.x) +
+                  Math.abs(node.quaternion.y) +
+                  Math.abs(node.quaternion.z);
+              }
+            });
+          }
+        });
+        (window as unknown as Record<string, unknown>).__sleepyKoalaOfficeDebug = {
+          crewCount: crewStateRef.current.length,
+          stateCounts,
+          sampleClips,
+          boneSignature: Number(boneSig.toFixed(4)),
+          deliveries: choreographyRef.current.deliveries.map((d) => ({
+            kind: d.kind,
+            phase: d.phase,
+            courierPos: d.courierPos,
+          })),
+        };
+      }
 
       // Render Scene
       renderer.render(assembled.scene, camera);
@@ -966,8 +1343,32 @@ interface CrewAnimationController {
         </div>
       </div>
 
-      {/* 3. Floating 3D Chat Bubbles (Projected Over Canvas) */}
+      {/* 3. Compact Reference-Grade Crew Name Pills + Floating Chat Bubbles (Projected Over Canvas) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-10">
+        {crewOverlayTags.map((tag) => {
+          const screenPos = projectToScreen(tag.worldPos);
+          if (!screenPos.visible) return null;
+          const dotColor =
+            tag.isStartled
+              ? 'bg-red-400 animate-ping'
+              : tag.state === 'WORKING_AT_DESK'
+                ? 'bg-emerald-400'
+                : 'bg-amber-400';
+
+          return (
+            <div
+              key={`pill_${tag.id}`}
+              className="absolute -translate-x-1/2 -translate-y-full pointer-events-none transition-all duration-150"
+              style={{ left: screenPos.left, top: screenPos.top }}
+            >
+              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#0F172A]/85 border border-white/15 text-white shadow-md text-[10px] font-medium whitespace-nowrap backdrop-blur-sm">
+                <span className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
+                <span>{tag.isStartled ? `❗ ${tag.name}` : tag.name}</span>
+              </div>
+            </div>
+          );
+        })}
+
         {activeBubbles.map((bubble) => {
           const screenPos = projectToScreen(bubble.worldPos);
           if (!screenPos.visible) return null;
@@ -978,7 +1379,7 @@ interface CrewAnimationController {
               className="absolute -translate-x-1/2 -translate-y-full transition-all duration-200 pointer-events-none"
               style={{ left: screenPos.left, top: screenPos.top }}
             >
-              <div className="px-3 py-1.5 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)]/95 backdrop-blur-md text-[var(--text-heading-primary)] shadow-2xl text-[11px] font-medium max-w-[220px] text-center animate-bounce">
+              <div className="px-3 py-1.5 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)]/95 backdrop-blur-md text-[var(--text-heading-primary)] shadow-2xl text-[11px] font-medium max-w-[220px] text-center">
                 <span className="text-[10px] text-[var(--accent-text)] font-bold block truncate">
                   {bubble.speakerName}
                 </span>
@@ -989,6 +1390,20 @@ interface CrewAnimationController {
           );
         })}
       </div>
+
+      {/* 3b. Spotlight Activity Vignette Card (Top-Left below toolbar on desktop, hidden on narrow mobile) */}
+      {spotlightCrew && !activeRoom && (
+        <div className="hidden md:block absolute top-16 left-4 z-15 max-w-[250px] pointer-events-none">
+          <div className="px-3.5 py-2.5 rounded-2xl bg-[#0F172A]/85 border border-white/15 backdrop-blur-md text-white shadow-xl">
+            <div className="text-[11px] font-bold text-amber-300 truncate">
+              {spotlightCrew.name} · {spotlightCrew.projectName}
+            </div>
+            <p className="text-[11px] text-slate-200 leading-snug line-clamp-2 mt-0.5">
+              {spotlightCrew.activity}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* 4. Project Room Focus Drawer (Displays when a Room is Selected) */}
       {activeRoom && (

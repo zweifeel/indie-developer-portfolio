@@ -63,60 +63,72 @@ export function buildUnifiedCampusGround(): THREE.Group {
   const group = new THREE.Group();
   group.name = 'unified_campus_foundation';
 
-  // 1. Solid Foundation Slab covering the extended campus (width 84m x depth 124m, covers row 0..3+)
-  const slabGeo = new THREE.BoxGeometry(84, 0.4, 124);
-  const slabTex = createOfficeTileTexture('#f8fafc', '#cbd5e1');
-  const slabMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
+  // 1. Dark Warm Architectural Diorama Plinth floating over Midnight Navy (#0B1120)
+  // Sized tightly to frame all active campus wings & facilities without vast empty concrete aprons
+  const slabGeo = new THREE.BoxGeometry(64, 0.55, 68);
+  const slabTex = createOfficeTileTexture('#1a2232', '#111827');
+  const slabMat = new THREE.MeshLambertMaterial({ color: 0x1e2536 });
   if (slabTex) slabMat.map = slabTex;
   const slab = new THREE.Mesh(slabGeo, slabMat);
-  slab.position.set(0, -0.3, 14);
+  slab.position.set(0, -0.34, 0);
   slab.receiveShadow = true;
   group.add(slab);
 
-  // 1b. Foundation Edge Trim
-  const borderGeo = new THREE.BoxGeometry(85, 0.15, 125);
-  const borderMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+  // 1b. Stepped Warm Walnut Perimeter Base & Recessed Amber Diorama Rim Strip
+  const borderGeo = new THREE.BoxGeometry(65.2, 0.24, 69.2);
+  const borderMat = new THREE.MeshLambertMaterial({ color: 0x2c1e14 });
   const border = new THREE.Mesh(borderGeo, borderMat);
-  border.position.set(0, -0.45, 14);
+  border.position.set(0, -0.52, 0);
   group.add(border);
 
-  // 2. Central Spine Corridor (North-South connecting Reception, Plaza, Pantry & South Wing)
-  const spineGeo = new THREE.BoxGeometry(26, 0.04, 112);
+  const amberRimMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+  const rimN = new THREE.Mesh(new THREE.BoxGeometry(64.4, 0.05, 0.14), amberRimMat);
+  rimN.position.set(0, -0.06, -34.0);
+  const rimS = new THREE.Mesh(new THREE.BoxGeometry(64.4, 0.05, 0.14), amberRimMat);
+  rimS.position.set(0, -0.06, 34.0);
+  const rimW = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 68.0), amberRimMat);
+  rimW.position.set(-32.0, -0.06, 0);
+  const rimE = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 68.0), amberRimMat);
+  rimE.position.set(32.0, -0.06, 0);
+  group.add(rimN, rimS, rimW, rimE);
+
+  // 2. Central Spine Corridor (Warm Honey-Oak Deck connecting Reception, Sport, Lounge, Pool, Cafe)
+  const spineGeo = new THREE.BoxGeometry(25, 0.04, 62);
   const spineTex = createParquetFloorTexture();
-  const spineMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+  const spineMat = new THREE.MeshLambertMaterial({ color: 0x7c5333 });
   if (spineTex) spineMat.map = spineTex;
   const spine = new THREE.Mesh(spineGeo, spineMat);
-  spine.position.set(0, -0.08, 12);
+  spine.position.set(0, -0.05, 0);
   spine.receiveShadow = true;
   group.add(spine);
 
-  // 2b. Central Spine Inlay Accent (Refined Charcoal with subtle trim, NOT solid blue)
-  const runnerGeo = new THREE.BoxGeometry(8.0, 0.05, 110);
-  const runnerTex = createCorridorRunnerTexture('#334155', '#475569');
-  const runnerMat = new THREE.MeshLambertMaterial({ color: STUDIO_PALETTE.corridorRunner });
+  // 2b. Refined Warm Charcoal Highway Strips on West/East Spine
+  const runnerGeo = new THREE.BoxGeometry(2.6, 0.045, 58);
+  const runnerTex = createCorridorRunnerTexture('#262d3b', '#363f52');
+  const runnerMat = new THREE.MeshLambertMaterial({ color: 0x262d3b });
   if (runnerTex) runnerMat.map = runnerTex;
-  const runner = new THREE.Mesh(runnerGeo, runnerMat);
-  runner.position.set(0, -0.06, 12);
-  group.add(runner);
+  const runnerW = new THREE.Mesh(runnerGeo, runnerMat);
+  runnerW.position.set(-10.2, -0.04, 0);
+  const runnerE = new THREE.Mesh(runnerGeo, runnerMat);
+  runnerE.position.set(10.2, -0.04, 0);
+  group.add(runnerW, runnerE);
 
   // 3. West & East Wing Connector Walkways (Connecting Spine to Project Rooms)
   const rows = [-24, 0, 24];
   rows.forEach((z) => {
-    // West connector
-    const westWalkGeo = new THREE.BoxGeometry(9.0, 0.04, 6.0);
+    const westWalkGeo = new THREE.BoxGeometry(9.0, 0.04, 5.4);
     const westWalk = new THREE.Mesh(westWalkGeo, spineMat);
-    westWalk.position.set(-17.5, -0.08, z);
+    westWalk.position.set(-17.5, -0.05, z);
     group.add(westWalk);
 
-    // East connector
-    const eastWalkGeo = new THREE.BoxGeometry(9.0, 0.04, 6.0);
+    const eastWalkGeo = new THREE.BoxGeometry(9.0, 0.04, 5.4);
     const eastWalk = new THREE.Mesh(eastWalkGeo, spineMat);
-    eastWalk.position.set(17.5, -0.08, z);
+    eastWalk.position.set(17.5, -0.05, z);
     group.add(eastWalk);
 
-    // Guide lights along walkways
-    const lightGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.5, 8);
-    const lightMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    // Warm Amber Bollard Guide Lights
+    const lightGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.35, 8);
+    const lightMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
     const postMat = new THREE.MeshLambertMaterial({ color: 0x18181b });
 
     const createBollard = (x: number, bz: number) => {
@@ -673,6 +685,10 @@ export function buildSharedFacilitiesGroup(facilities: SharedFacility3D[]): THRE
   const group = new THREE.Group();
 
   facilities.forEach((fac) => {
+    // Blender GLBs supply custom parquet decks & recessed pool basin for these new zones (skip double floor to prevent Z-fighting)
+    if (fac.facilityId === 'sport_recreation' || fac.facilityId === 'pool_terrace') {
+      return;
+    }
     const w = fac.bounds.maxX - fac.bounds.minX;
     const d = fac.bounds.maxZ - fac.bounds.minZ;
 

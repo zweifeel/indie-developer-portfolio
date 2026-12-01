@@ -61,7 +61,7 @@ export interface Stage3RepoConfig {
 export const STAGE3_REPOSITORY_MAP: Readonly<Record<string, Stage3RepoConfig>> = {
   'dompetnalar': {
     slug: 'dompetnalar',
-    canonicalName: 'DompetNalar (FinSmart)',
+    canonicalName: 'DompetNalar',
     expectedOwner: 'lunachroc07-dot',
     expectedRepo: 'finsmart',
     stage3Condition: 'VISIBILITY_UNVERIFIED',

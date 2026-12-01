@@ -59,6 +59,30 @@ export const SHARED_FACILITIES: SharedFacility3D[] = [
       [2.5, 0, 26],
     ],
   },
+  {
+    facilityId: 'sport_recreation',
+    name: 'Zona Olahraga, Gym & Meja Biliar',
+    centerPos: [0, 0, -12.5],
+    bounds: { minX: -6.0, maxX: 6.0, minZ: -16.2, maxZ: -8.8 },
+    waypoints: [
+      [-2.4, 0, -13.6], // Billiard spot
+      [1.5, 0, -13.1],  // Treadmill spot
+      [3.3, 0, -11.9],  // Yoga exercise mat spot
+      [4.2, 0, -13.6],  // Dumbbell rack spot
+    ],
+  },
+  {
+    facilityId: 'pool_terrace',
+    name: 'Teras Kolam Renang & Sun Deck',
+    centerPos: [0, 0, 12.5],
+    bounds: { minX: -6.0, maxX: 6.0, minZ: 8.8, maxZ: 16.2 },
+    waypoints: [
+      [3.1, 0, 10.6],   // Sun Lounger 1
+      [3.1, 0, 12.5],   // Sun Lounger 2
+      [3.1, 0, 14.4],   // Sun Lounger 3
+      [-4.2, 0, 12.5],  // Pool West Deck view
+    ],
+  },
 ];
 
 /**
@@ -222,35 +246,58 @@ export function buildCorridorRoute(
 
   // Helper: Safe departure waypoint from workstation chair into room clear central aisle (cz)
   const isAtDeskRow = Math.abs(startPos[2] - cz) > 1.0;
-  const stepOutFromDesk = (): Vector3Tuple => {
-    // If back row (z < cz), step forward/south into central aisle
+  const pushDepartureFromDesk = () => {
+    // Back row (z < cz): chair is already in central aisle side -> step directly into cz
     if (startPos[2] < cz) {
-      return [startPos[0], 0, cz];
+      route.push([startPos[0], 0, cz]);
+      return;
     }
-    // If front row (z > cz), step sideways to center column (cx) or lateral aisle first
-    const clearSideX = (Math.abs(startPos[0] - cx) > 1.5) ? (startPos[0] > cx ? startPos[0] - 1.5 : startPos[0] + 1.5) : cx;
-    return [clearSideX, 0, cz];
+    // Front row (z > cz + 2): step behind chair -> center open column cx -> cz (never crosses desk tabletop!)
+    if (startPos[2] > cz + 2.0 && Math.abs(startPos[0] - cx) > 1.0) {
+      const rearZ = Math.min(cz + 4.3, startPos[2] + 0.65);
+      route.push([startPos[0], 0, rearZ]);
+      route.push([cx, 0, rearZ]);
+    }
+    route.push([cx, 0, cz]);
+  };
+  const pushArrivalToRoomTarget = () => {
+    // Back row or central targets: approach straight from cz
+    if (destPos[2] <= cz + 2.0) {
+      if (Math.abs(destPos[0] - cx) > 1.0) {
+        route.push([destPos[0], 0, cz]);
+      }
+      route.push([destPos[0], 0, destPos[2]]);
+      return;
+    }
+    // Front row chairs (z > cz + 2): walk down clear center column cx -> behind chair -> step into chair
+    const rearZ = Math.min(cz + 4.3, destPos[2] + 0.65);
+    route.push([cx, 0, rearZ]);
+    if (Math.abs(destPos[0] - cx) > 1.0) {
+      route.push([destPos[0], 0, rearZ]);
+    }
+    route.push([destPos[0], 0, destPos[2]]);
   };
 
   // Facility detection
   const isDestPantry = destPos[2] >= 17.0 && Math.abs(destPos[0]) <= 6.5;
   const isDestReception = destPos[2] <= -17.0 && Math.abs(destPos[0]) <= 6.5;
+  const isDestSport = destPos[2] < -7.5 && destPos[2] > -17.0 && Math.abs(destPos[0]) <= 6.2;
+  const isDestPool = destPos[2] > 7.5 && destPos[2] < 17.0 && Math.abs(destPos[0]) <= 6.2;
   const isDestLounge = Math.abs(destPos[0]) <= 6.5 && Math.abs(destPos[2]) <= 6.5;
 
   const isStartPantry = startPos[2] >= 17.0 && Math.abs(startPos[0]) <= 6.5;
   const isStartReception = startPos[2] <= -17.0 && Math.abs(startPos[0]) <= 6.5;
+  const isStartSport = startPos[2] < -7.5 && startPos[2] > -17.0 && Math.abs(startPos[0]) <= 6.2;
+  const isStartPool = startPos[2] > 7.5 && startPos[2] < 17.0 && Math.abs(startPos[0]) <= 6.2;
   const isStartLounge = Math.abs(startPos[0]) <= 6.5 && Math.abs(startPos[2]) <= 6.5;
 
   // CASE 1: Navigating entirely inside the same room (e.g. from desk to whiteboard, or returning to chair)
   if (isInsideRoom && isDestInsideRoom) {
     if (isAtDeskRow) {
-      route.push(stepOutFromDesk());
+      pushDepartureFromDesk();
     }
     route.push([cx, 0, cz]);
-    if (Math.abs(destPos[0] - cx) > 1.0) {
-      route.push([destPos[0], 0, cz]);
-    }
-    route.push([destPos[0], 0, destPos[2]]);
+    pushArrivalToRoomTarget();
     return route;
   }
 
@@ -258,7 +305,7 @@ export function buildCorridorRoute(
   if (isInsideRoom) {
     // 1. Step safely out of desk into room central aisle
     if (isAtDeskRow) {
-      route.push(stepOutFromDesk());
+      pushDepartureFromDesk();
     }
     // 2. Move to room center nexus
     route.push([cx, 0, cz]);
@@ -297,6 +344,22 @@ export function buildCorridorRoute(
       return route;
     }
 
+    if (isDestSport) {
+      // Highway -> Sport & Recreation Deck (Z = -12.5, open West/East approach around side rails)
+      route.push([highwayX, 0, -9.2]);
+      route.push([isWest ? -5.0 : 5.0, 0, -9.2]);
+      route.push([destPos[0], 0, destPos[2]]);
+      return route;
+    }
+
+    if (isDestPool) {
+      // Highway -> Pool Deck Terrace (Z = +12.5)
+      route.push([highwayX, 0, 9.2]);
+      route.push([destPos[0] >= 0 ? 4.8 : -4.8, 0, 9.2]);
+      route.push([destPos[0], 0, destPos[2]]);
+      return route;
+    }
+
     // Generic campus corridor navigation
     route.push([highwayX, 0, destPos[2]]);
     route.push([destPos[0], 0, destPos[2]]);
@@ -319,6 +382,12 @@ export function buildCorridorRoute(
     // Exit Lounge via West or East door -> Highway
     route.push([isWest ? -6.5 : 6.5, 0, 0.0]);
     route.push([highwayX, 0, 0.0]);
+  } else if (isStartSport) {
+    route.push([isWest ? -5.0 : 5.0, 0, -9.2]);
+    route.push([highwayX, 0, -9.2]);
+  } else if (isStartPool) {
+    route.push([startPos[0] >= 0 ? 4.8 : -4.8, 0, 9.2]);
+    route.push([highwayX, 0, 9.2]);
   } else {
     // From generic campus position, route via start wing highway and safe crossway if switching wings
     const startHighwayX = startPos[0] < 0 ? -10.5 : 10.5;
@@ -338,12 +407,8 @@ export function buildCorridorRoute(
   route.push([insideDoorX, 0, connectorZ_inbound]);
   // 5. Move to room center nexus
   route.push([cx, 0, cz]);
-  // 6. Approach chair from central aisle
-  if (Math.abs(destPos[0] - cx) > 1.0) {
-    route.push([destPos[0], 0, cz]);
-  }
-  // 7. Step into chair / seatedPos
-  route.push([destPos[0], 0, destPos[2]]);
+  // 6-7. Approach chair cleanly (behind chair for front row, direct for back row)
+  pushArrivalToRoomTarget();
 
   // Deduplicate consecutive identical waypoints
   return route.filter((pt, idx) => {
@@ -377,17 +442,31 @@ export function generateCampusObstacles(
 ): ObstacleBox3D[] {
   const obstacles: ObstacleBox3D[] = [];
 
-  // 1. Workstations (Precise Desktop Footprint without trapping the seated employee chair)
+  // 1. Workstations:
+  //    a) desk_table_<id>: ALWAYS SOLID tabletop collider so nobody (not even the owner) walks through desks!
+  //    b) desk_<id>: Personal chair-protection box around seatedPos (excludes owner only so others never walk onto occupied chair)
   crew.forEach((c) => {
     const [hx, , hz] = c.homeDeskPos;
+    obstacles.push({
+      id: `desk_table_${c.id}`,
+      minX: hx - 1.05,
+      maxX: hx + 1.05,
+      minZ: hz - 0.54,
+      maxZ: hz + 0.34, // Clearance = 0.78 - 0.34 = 0.44m > 0.40m agent radius
+    });
     obstacles.push({
       id: `desk_${c.id}`,
       minX: hx - 1.25,
       maxX: hx + 1.25,
       minZ: hz - 0.70,
-      maxZ: hz + 1.15, // Encompasses task chair to protect employee personal workspace from other crew members
+      maxZ: hz + 1.15,
     });
   });
+
+  // Sport & Pool Zone Obstacles (keep billiard table, treadmill, dumbbells, and pool basin solid!)
+  obstacles.push({ id: 'sport_billiard_table', minX: -3.65, maxX: -1.15, minZ: -13.20, maxZ: -11.80 });
+  obstacles.push({ id: 'sport_treadmill', minX: 1.05, maxX: 1.95, minZ: -15.0, maxZ: -13.3 });
+  obstacles.push({ id: 'pool_water_basin', minX: -3.05, maxX: 1.45, minZ: 10.65, maxZ: 14.35 });
 
   // 2. Room Back, Front, and Outer Walls (with doorway opening at center Z)
   rooms.forEach((r) => {
@@ -598,11 +677,11 @@ export function provisionProcedural3DCampus(projects?: readonly Project[] | Proj
         centerPos[2] + offZ,
       ];
 
-      // Seated position on the chair behind the desk
+      // Seated position on the chair behind the desk (chair center Z = +0.78m, cushion Y = 0.45m)
       const seatedPos: Vector3Tuple = [
         centerPos[0] + offX,
         0,
-        centerPos[2] + offZ + 0.75,
+        centerPos[2] + offZ + 0.78,
       ];
 
       const namesPool = CANONICAL_NAMES[role];
@@ -666,4 +745,102 @@ export function provisionProcedural3DCampus(projects?: readonly Project[] | Proj
   });
 
   return { rooms, crew };
+}
+
+/**
+ * Seed an expressive, immediately-alive opening campus snapshot for live WebGL preview
+ * (~60% seated typing at desks, ~40% actively exercising, playing billiard, chatting in lounge,
+ * relaxing at pool terrace, or grabbing espresso at the cafe bar).
+ */
+export function seedInitialLivingCampusDistribution(
+  crew: ProjectCrewMember3D[],
+  rooms: DynamicProjectRoom3D[]
+): ProjectCrewMember3D[] {
+  const result = crew.map((c) => ({ ...c, currentPos: [...c.currentPos] as Vector3Tuple }));
+  const loungeSeats: Array<{ pos: Vector3Tuple; facing: number }> = [
+    { pos: [-0.75, 0, -2.55], facing: 0 },
+    { pos: [0.75, 0, 2.55], facing: Math.PI },
+    { pos: [-2.45, 0, 0], facing: Math.PI / 2 },
+    { pos: [2.45, 0, 0], facing: -Math.PI / 2 },
+  ];
+  const sportSlots: Array<{ pos: Vector3Tuple; facing: number; state: 'PLAYING_BILLIARD' | 'EXERCISING'; msg: string }> = [
+    { pos: [-2.4, 0, -13.65], facing: 0, state: 'PLAYING_BILLIARD', msg: 'Bermain biliar santai setelah sprint selesai.' },
+    { pos: [1.5, 0, -13.05], facing: Math.PI, state: 'EXERCISING', msg: 'Berolahraga joging di treadmill Gym.' },
+    { pos: [3.3, 0, -11.9], facing: 0, state: 'EXERCISING', msg: 'Latihan peregangan & kekuatan di matras Gym.' },
+  ];
+  const poolSlots: Array<{ pos: Vector3Tuple; facing: number; msg: string }> = [
+    { pos: [3.1, 0, 10.6], facing: -Math.PI / 2, msg: 'Bersantai menikmati udara segar di Pool Terrace.' },
+    { pos: [3.1, 0, 12.5], facing: -Math.PI / 2, msg: 'Istirahat sejenak di kursi santai kolam renang.' },
+  ];
+
+  let loungeIdx = 0;
+  let sportIdx = 0;
+  let poolIdx = 0;
+  let sleeperPlaced = false;
+  const now = Date.now();
+
+  rooms.forEach((room, rIdx) => {
+    const roomCrew = result.filter((c) => c.projectId === room.projectId);
+    // Desk indices 0, 1, 2 (3 of 5 = 60%) remain seated at desks; indices 3 & 4 populate live zones
+    if (roomCrew[0] && !sleeperPlaced) {
+      // One realistic snoozer at desk 0 so /bangunkan has an immediate sleepy candidate
+      roomCrew[0].currentState = 'SLEEPING';
+      roomCrew[0].isSleeping = true;
+      roomCrew[0].currentActivityLog = 'Tertidur sejenak menunggu proses build...';
+      sleeperPlaced = true;
+    }
+
+    const activeRestA = roomCrew[3];
+    const activeRestB = roomCrew[4];
+
+    if (activeRestA) {
+      if (loungeIdx < loungeSeats.length) {
+        const seat = loungeSeats[loungeIdx++];
+        activeRestA.currentPos = [...seat.pos];
+        activeRestA.facingAngleY = seat.facing;
+        activeRestA.currentState = 'AT_LOUNGE';
+        activeRestA.activityHoldUntil = now + 20000;
+        activeRestA.currentActivityLog = 'Duduk di Sofa Lounge & berdiskusi santai dengan tim.';
+      } else if (poolIdx < poolSlots.length) {
+        const ps = poolSlots[poolIdx++];
+        activeRestA.currentPos = [...ps.pos];
+        activeRestA.facingAngleY = ps.facing;
+        activeRestA.currentState = 'POOL_RELAXING';
+        activeRestA.activityHoldUntil = now + 22000;
+        activeRestA.currentActivityLog = ps.msg;
+      }
+    }
+
+    if (activeRestB) {
+      if (sportIdx < sportSlots.length) {
+        const sp = sportSlots[sportIdx++];
+        activeRestB.currentPos = [...sp.pos];
+        activeRestB.facingAngleY = sp.facing;
+        activeRestB.currentState = sp.state;
+        activeRestB.activityHoldUntil = now + 22000;
+        activeRestB.currentActivityLog = sp.msg;
+      } else if (rIdx % 2 === 0) {
+        activeRestB.currentPos = [-1.4 + (rIdx % 3) * 1.4, 0, 23.4];
+        activeRestB.facingAngleY = 0;
+        activeRestB.currentState = 'AT_PANTRY';
+        activeRestB.activityHoldUntil = now + 18000;
+        activeRestB.currentActivityLog = 'Menikmati espresso hangat di Artisan Cafe Bar.';
+      } else {
+        activeRestB.currentPos = [room.centerPos[0] + 1.2, 0, room.centerPos[2] + 0.4];
+        activeRestB.facingAngleY = Math.PI / 2;
+        activeRestB.currentState = 'CHATTING';
+        activeRestB.activityHoldUntil = now + 15000;
+        activeRestB.currentActivityLog = `Berdiskusi hangat di ruang ${room.projectName}.`;
+      }
+    }
+  });
+
+  // Pair Lounge Sofa buddies so they face/chat with each other
+  const loungeBuddies = result.filter((c) => c.currentState === 'AT_LOUNGE');
+  if (loungeBuddies.length >= 2) {
+    loungeBuddies[0].chatPartnerId = loungeBuddies[1].id;
+    loungeBuddies[1].chatPartnerId = loungeBuddies[0].id;
+  }
+
+  return result;
 }

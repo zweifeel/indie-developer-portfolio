@@ -19,8 +19,8 @@ export interface CameraState {
 export const CAMPUS_OVERVIEW_PRESET: CameraState = {
   target: [0, 0, 0],
   orbitAngleHorizontal: Math.PI / 4, // 45 degrees isometric
-  orbitAngleVertical: Math.PI / 5, // ~36 degrees pitch
-  distance: 65,
+  orbitAngleVertical: Math.PI / 4.8, // ~37.5 degrees rich isometric angle
+  distance: 56,
 };
 
 export const ROOM_FOCUS_DISTANCE = 22;

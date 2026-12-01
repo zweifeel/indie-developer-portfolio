@@ -39,34 +39,49 @@ export interface Assembled3DCampus {
  */
 export function assembleProcedural3DCampus(projects: readonly Project[] | Project[]): Assembled3DCampus {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0a0f1d); // Deep elegant night slate
+  scene.background = new THREE.Color(0x0b1120); // Deep midnight navy studio backdrop matching Concept Art V5
 
-  // 1. Lighting Setup
-  const ambientLight = new THREE.AmbientLight(0xfffbeb, 0.95); // Warm cozy ambient light
+  // 1. Warm Luxury Diorama Lighting Setup (Hemisphere + Soft Warm Key + Amber/Turquoise Zone Accents)
+  const hemiLight = new THREE.HemisphereLight(0xfff1d6, 0x0f172a, 0.80);
+  scene.add(hemiLight);
+
+  const ambientLight = new THREE.AmbientLight(0xfff4e0, 0.55);
   scene.add(ambientLight);
 
-  const dirLight = new THREE.DirectionalLight(0xffffff, 1.25);
-  dirLight.position.set(30, 50, 25);
+  const dirLight = new THREE.DirectionalLight(0xfff7ed, 1.30);
+  dirLight.position.set(28, 46, 26);
   dirLight.castShadow = true;
   dirLight.shadow.mapSize.width = 2048;
   dirLight.shadow.mapSize.height = 2048;
   dirLight.shadow.camera.near = 0.5;
-  dirLight.shadow.camera.far = 150;
-  dirLight.shadow.camera.left = -50;
-  dirLight.shadow.camera.right = 50;
-  dirLight.shadow.camera.top = 50;
-  dirLight.shadow.camera.bottom = -50;
+  dirLight.shadow.camera.far = 140;
+  dirLight.shadow.camera.left = -45;
+  dirLight.shadow.camera.right = 45;
+  dirLight.shadow.camera.top = 45;
+  dirLight.shadow.camera.bottom = -45;
   scene.add(dirLight);
 
-  // Soft cyan rim light from front-left
-  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
-  rimLight.position.set(-25, 25, -20);
+  // Soft cool indigo back-left rim light to silhouette glass partitions & roofs
+  const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.42);
+  rimLight.position.set(-28, 22, -24);
   scene.add(rimLight);
 
-  // Warm amber soft fill light from back-right
-  const fillLight = new THREE.DirectionalLight(0xfef08a, 0.3);
-  fillLight.position.set(20, 20, 30);
-  scene.add(fillLight);
+  // Warm cozy amber fill lights at Lounge, Sport/Billiard, Cafe, and Reception
+  const loungeGlow = new THREE.PointLight(0xf59e0b, 1.35, 20);
+  loungeGlow.position.set(0, 3.2, 0);
+  scene.add(loungeGlow);
+
+  const sportGlow = new THREE.PointLight(0xfbbf24, 1.15, 18);
+  sportGlow.position.set(0, 3.2, -12.5);
+  scene.add(sportGlow);
+
+  const cafeGlow = new THREE.PointLight(0xf59e0b, 1.30, 18);
+  cafeGlow.position.set(0, 3.2, 24.5);
+  scene.add(cafeGlow);
+
+  const poolGlow = new THREE.PointLight(0x22d3ee, 1.35, 16);
+  poolGlow.position.set(-0.8, 2.0, 12.5);
+  scene.add(poolGlow);
 
   // 2. Unified Solid Campus Foundation Slab & Corridors (Eliminates All Blue Voids)
   const campusGround = buildUnifiedCampusGround();

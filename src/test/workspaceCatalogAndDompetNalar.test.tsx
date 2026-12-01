@@ -12,6 +12,7 @@ import {
   WORKSPACE_PROJECTS_EN,
 } from '../data/workspaceCatalog';
 import { resetProjectsCache } from '../services/projectService';
+import { STAGE3_REPOSITORY_MAP } from '../services/githubWebhookService';
 import { LanguageProvider } from '../context/LanguageContext';
 import { ProjectsPage } from '../pages/ProjectsPage';
 import { ProjectDetailPage } from '../pages/ProjectDetailPage';
@@ -119,5 +120,10 @@ describe('Full Workspace Catalog (20 Projects), DompetNalar Play Store Link & Ze
           'https://play.google.com/store/apps/details?id=com.aistudio.finsmart.kptxvw'
       )
     ).toBe(true);
+  });
+
+  it('uses clean DompetNalar canonicalName without leftover visible FinSmart wording', () => {
+    expect(STAGE3_REPOSITORY_MAP['dompetnalar'].canonicalName).toBe('DompetNalar');
+    expect(STAGE3_REPOSITORY_MAP['dompetnalar'].canonicalName.toLowerCase()).not.toContain('finsmart');
   });
 });

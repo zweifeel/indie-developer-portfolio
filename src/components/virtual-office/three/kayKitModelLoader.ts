@@ -421,7 +421,20 @@ const blenderPropCache = new Map<string, THREE.Group>();
  * Load custom Blender 5.2.2 LTS studio props (.glb) for the 3D Campus
  */
 export async function loadBlenderStudioProp(
-  propName: 'studio_showcase_kiosk' | 'studio_planter' | 'office_desk_setup' | 'office_lounge_sofa' | 'env_room_west' | 'env_room_east' | 'env_lounge_pavilion' | 'env_reception_desk' | 'env_pantry_bar'
+  propName:
+    | 'studio_showcase_kiosk'
+    | 'studio_planter'
+    | 'office_desk_setup'
+    | 'office_lounge_sofa'
+    | 'env_room_west'
+    | 'env_room_east'
+    | 'env_lounge_pavilion'
+    | 'env_reception_desk'
+    | 'env_pantry_bar'
+    | 'env_sport_recreation_zone'
+    | 'env_pool_terrace'
+    | 'prop_pizza_box'
+    | 'prop_coffee_tray'
 ): Promise<THREE.Group> {
   if (blenderPropCache.has(propName)) {
     return cloneModelHierarchy(blenderPropCache.get(propName)!);

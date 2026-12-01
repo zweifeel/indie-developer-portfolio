@@ -109,8 +109,15 @@ export function resolveAgentCollisions(
 
   for (let i = 0; i < count; i++) {
     const a = result[i];
-    // Seated crew members are firmly anchored to their chairs
-    if (a.currentState === 'WORKING_AT_DESK' || a.currentState === 'SLEEPING') {
+    // Stationary seated / exercising / relaxing crew members stay anchored at their activity slots
+    if (
+      a.currentState === 'WORKING_AT_DESK' ||
+      a.currentState === 'SLEEPING' ||
+      a.currentState === 'AT_LOUNGE' ||
+      a.currentState === 'POOL_RELAXING' ||
+      a.currentState === 'EXERCISING' ||
+      a.currentState === 'PLAYING_BILLIARD'
+    ) {
       continue;
     }
 
@@ -122,8 +129,13 @@ export function resolveAgentCollisions(
       const dz = a.currentPos[2] - b.currentPos[2];
       const distSq = dx * dx + dz * dz;
 
-      // Interaction with seated agent: walking agent receives 100% of deflection force
-      if (b.currentState === 'WORKING_AT_DESK' || b.currentState === 'SLEEPING') {
+      // Interaction with seated/occupied agent: walking agent receives 100% of deflection force
+      if (
+        b.currentState === 'WORKING_AT_DESK' ||
+        b.currentState === 'SLEEPING' ||
+        b.currentState === 'AT_LOUNGE' ||
+        b.currentState === 'POOL_RELAXING'
+      ) {
         if (distSq < SEATED_SAFE_DISTANCE * SEATED_SAFE_DISTANCE && distSq > 0.0001) {
           const dist = Math.sqrt(distSq);
           const push = SEATED_SAFE_DISTANCE - dist;

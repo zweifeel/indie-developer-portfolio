@@ -21,6 +21,9 @@ export type CrewAIState =
   | 'WALKING'
   | 'AT_PANTRY'
   | 'AT_LOUNGE'
+  | 'EXERCISING'
+  | 'PLAYING_BILLIARD'
+  | 'POOL_RELAXING'
   | 'VISITING_OTHER_ROOM'
   | 'IN_MEETING'
   | 'SLEEPING'
@@ -95,6 +98,10 @@ export interface ProjectCrewMember3D {
   lastPosSnapshot?: Vector3Tuple; // Position snapshot for stagnation detection
   lastTargetDist?: number; // Distance to target snapshot for true progress detection
   escapeWaypoint?: Vector3Tuple | null; // Temporary emergency detour waypoint
+  startleUntil?: number; // Play Wake_Startle animation + ! pop until timestamp
+  activityHoldUntil?: number; // Dwell timer before leaving Gym/Billiard/Sofa/Pool
+  chatPartnerId?: string | null; // Paired crew partner ID for face-to-face chatting
+  carryingProp?: 'pizza' | 'coffee' | null; // Live prop carried during delivery handoff
 }
 
 /**
@@ -125,7 +132,7 @@ export interface DynamicProjectRoom3D {
  * Shared Common Facility (Lobby, Lounge, Pantry)
  */
 export interface SharedFacility3D {
-  facilityId: 'reception' | 'collaboration_plaza' | 'pantry_coffee_bar';
+  facilityId: 'reception' | 'collaboration_plaza' | 'pantry_coffee_bar' | 'sport_recreation' | 'pool_terrace';
   name: string;
   centerPos: Vector3Tuple;
   bounds: {

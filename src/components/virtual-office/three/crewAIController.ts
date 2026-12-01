@@ -59,9 +59,20 @@ export function stepCrewMovement(
     if (distance <= stepDistance || distance < 0.25) {
       // Arrived at current target waypoint
       const rawArrived: Vector3Tuple = [target[0], 0, target[2]];
-      const arrivedPos: Vector3Tuple = obstacles.length > 0
-        ? resolveObstacleCollision(current, rawArrived, obstacles)
-        : rawArrived;
+      // Allow employee into their own chair without being repelled by their personal desk protection box,
+      // while ALWAYS keeping solid desk_table_* and all other obstacles solid!
+      const effectiveArrivedObstacles = obstacles.filter((obs) => obs.id !== `desk_${crew.id}`);
+      const targetChairCheck = crew.seatedPos || [crew.homeDeskPos[0], 0, crew.homeDeskPos[2] + 0.78];
+      const isFinalChairReturn =
+        (!crew.pathQueue || crew.pathQueue.length === 0) &&
+        calculateGroundDistance(rawArrived, targetChairCheck) < 0.75;
+
+      const arrivedPos: Vector3Tuple =
+        isFinalChairReturn
+          ? [...targetChairCheck]
+          : effectiveArrivedObstacles.length > 0
+            ? resolveObstacleCollision(current, rawArrived, effectiveArrivedObstacles)
+            : rawArrived;
 
       // If there are more waypoints queued in the corridor route, advance to next hop
       if (crew.pathQueue && crew.pathQueue.length > 0) {
@@ -99,51 +110,81 @@ export function stepCrewMovement(
 
       if (crew.currentState === 'WALKING') {
         // Check if returned home to chair behind desk
-        const targetChair = crew.seatedPos || [crew.homeDeskPos[0], 0, crew.homeDeskPos[2] + 0.75];
+        const targetChair = crew.seatedPos || [crew.homeDeskPos[0], 0, crew.homeDeskPos[2] + 0.78];
         const distToChair = calculateGroundDistance(arrivedPos, targetChair);
 
-        if (distToChair < 0.6) {
+        if (distToChair < 0.85) {
           nextState = 'WORKING_AT_DESK';
           finalPos = [...targetChair];
           finalFacing = Math.PI; // Face forward towards computer screen
-          logMsg = `Kembali ke meja kerja dan fokus melanjutkan tugas di ${crew.projectName}.`;
+          logMsg = `Duduk kembali di kursi kerja dan mengetik modul ${crew.projectName}.`;
         } else {
-          // Check if arrived at Pantry
+          // Check Sport & Recreation Zone (center [0, 0, -12.5])
+          const distToSport = calculateGroundDistance(arrivedPos, [0, 0, -12.5]);
+          const distToPool = calculateGroundDistance(arrivedPos, [0, 0, 12.5]);
           const distToPantry = calculateGroundDistance(arrivedPos, SHARED_FACILITIES[2].centerPos);
-          if (distToPantry < 5) {
-            nextState = 'AT_PANTRY';
-            logMsg = `Tiba di Pantry untuk mengambil kopi / air minum.`;
-          } else {
-            // Check if arrived at Lounge -> align neatly onto sofa/armchair cushion facing center coffee table
-            const distToLounge = calculateGroundDistance(arrivedPos, SHARED_FACILITIES[1].centerPos);
-            if (distToLounge < 5) {
-              const loungeSeats: Array<{ pos: Vector3Tuple; facing: number }> = [
-                { pos: [-0.8, 0, -2.55], facing: 0 },
-                { pos: [0.8, 0, -2.55], facing: 0 },
-                { pos: [-0.8, 0, 2.55], facing: Math.PI },
-                { pos: [0.8, 0, 2.55], facing: Math.PI },
-                { pos: [-2.45, 0, 0], facing: Math.PI / 2 },
-                { pos: [2.45, 0, 0], facing: -Math.PI / 2 },
-              ];
-              const seatIdx = Math.abs(crew.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0)) % loungeSeats.length;
-              const seat = loungeSeats[seatIdx];
-              nextState = 'AT_LOUNGE';
-              finalPos = [...seat.pos];
-              finalFacing = seat.facing;
-              logMsg = `Duduk di Collaboration Lounge untuk beristirahat.`;
+          const distToLounge = calculateGroundDistance(arrivedPos, SHARED_FACILITIES[1].centerPos);
+
+          if (distToSport < 6.2 && arrivedPos[2] < -7.5 && arrivedPos[2] > -17.0) {
+            if (arrivedPos[0] < -0.5) {
+              nextState = 'PLAYING_BILLIARD';
+              finalPos = [-2.4, 0, -13.65];
+              finalFacing = 0;
+              logMsg = `Bermain biliar santai di Zona Rekreasi.`;
             } else {
-              // In-room activity
-              const dice = Math.random();
-              if (dice < 0.35) {
-                nextState = 'STRETCHING';
-                logMsg = `Melakukan peregangan sejenak di ruang ${crew.projectName}.`;
-              } else if (dice < 0.70) {
-                nextState = 'INSPECTING_SCREEN';
-                logMsg = `Memeriksa layar monitor / papan ide di ruang ${crew.projectName}.`;
+              nextState = 'EXERCISING';
+              const hashSeed = Math.abs(crew.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0));
+              if (hashSeed % 2 === 0) {
+                finalPos = [1.5, 0, -13.05];
+                finalFacing = Math.PI;
+                logMsg = `Berolahraga di treadmill area Gym.`;
               } else {
-                nextState = 'CHATTING';
-                logMsg = `Berdiskusi santai dengan rekan tim di ruang ${crew.projectName}.`;
+                finalPos = [3.3, 0, -11.9];
+                finalFacing = 0;
+                logMsg = `Melakukan olahraga kebugaran di matras Gym.`;
               }
+            }
+          } else if (distToPool < 6.2 && arrivedPos[2] > 7.5 && arrivedPos[2] < 17.0) {
+            const loungers: Array<{ pos: Vector3Tuple; facing: number }> = [
+              { pos: [3.1, 0, 10.6], facing: -Math.PI / 2 },
+              { pos: [3.1, 0, 12.5], facing: -Math.PI / 2 },
+              { pos: [3.1, 0, 14.4], facing: -Math.PI / 2 },
+            ];
+            const seatIdx = Math.abs(crew.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0)) % loungers.length;
+            nextState = 'POOL_RELAXING';
+            finalPos = [...loungers[seatIdx].pos];
+            finalFacing = loungers[seatIdx].facing;
+            logMsg = `Bersantai menikmati pemandangan di Pool Terrace.`;
+          } else if (distToPantry < 5) {
+            nextState = 'AT_PANTRY';
+            logMsg = `Tiba di Artisan Cafe untuk menikmati espresso hangat.`;
+          } else if (distToLounge < 5) {
+            const loungeSeats: Array<{ pos: Vector3Tuple; facing: number }> = [
+              { pos: [-0.8, 0, -2.55], facing: 0 },
+              { pos: [0.8, 0, -2.55], facing: 0 },
+              { pos: [-0.8, 0, 2.55], facing: Math.PI },
+              { pos: [0.8, 0, 2.55], facing: Math.PI },
+              { pos: [-2.45, 0, 0], facing: Math.PI / 2 },
+              { pos: [2.45, 0, 0], facing: -Math.PI / 2 },
+            ];
+            const seatIdx = Math.abs(crew.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0)) % loungeSeats.length;
+            const seat = loungeSeats[seatIdx];
+            nextState = 'AT_LOUNGE';
+            finalPos = [...seat.pos];
+            finalFacing = seat.facing;
+            logMsg = `Duduk di Sofa Lounge untuk mengobrol & beristirahat.`;
+          } else {
+            // In-room activity
+            const dice = Math.random();
+            if (dice < 0.35) {
+              nextState = 'STRETCHING';
+              logMsg = `Melakukan peregangan sejenak di ruang ${crew.projectName}.`;
+            } else if (dice < 0.70) {
+              nextState = 'INSPECTING_SCREEN';
+              logMsg = `Memeriksa layar monitor / papan ide di ruang ${crew.projectName}.`;
+            } else {
+              nextState = 'CHATTING';
+              logMsg = `Berdiskusi santai dengan rekan tim di ruang ${crew.projectName}.`;
             }
           }
         }
@@ -168,6 +209,7 @@ export function stepCrewMovement(
         pathQueue: [],
         currentState: nextState,
         facingAngleY: finalFacing,
+        activityHoldUntil: nextState !== 'WORKING_AT_DESK' ? now + 16000 : undefined,
         currentActivityLog: logMsg || crew.currentActivityLog,
         stuckCounter: 0,
         lastPosSnapshot: [...finalPos],
@@ -311,10 +353,15 @@ export function evaluateRandomDecisions(
 
     // Pick 1 candidate in this room
     const candidate = idleCandidates[Math.floor(Math.random() * idleCandidates.length)];
+    if (candidate.activityHoldUntil && now < candidate.activityHoldUntil) return;
     const matchingRoom = rooms.find((r) => r.projectId === projectId);
 
-    // 1. If currently at desk -> 45% chance to do something (walk in-room, visit pantry/lounge, or stretch)
+    // Evaluate room seated ratio: keep at least 3 crew members seated working at desks (~60%)
+    const seatedWorkingCount = groupCrew.filter((c) => c.currentState === 'WORKING_AT_DESK').length;
+
+    // 1. If currently at desk -> allow leaving only if seated ratio stays >= 3 per room
     if (candidate.currentState === 'WORKING_AT_DESK') {
+      if (seatedWorkingCount <= 3) return;
       const dice = Math.random();
 
       if (dice < 0.08) {
@@ -352,9 +399,15 @@ export function evaluateRandomDecisions(
           message: `Berdiri meregangkan badan dan berkeliling di ruang ${candidate.projectName}.`,
           type: 'movement',
         });
-      } else if (dice < 0.55) {
-        // Go to Pantry or Collaboration Lounge via safe corridor route
-        const destination = Math.random() < 0.55 ? SHARED_FACILITIES[2] : SHARED_FACILITIES[1]; // Pantry or Plaza
+      } else if (dice < 0.65) {
+        // Rotate across Lounge, Cafe, Sport/Gym/Billiard, and Pool Terrace!
+        const destinations = [
+          SHARED_FACILITIES[1], // Lounge
+          SHARED_FACILITIES[2], // Cafe Bar
+          SHARED_FACILITIES[3] || SHARED_FACILITIES[1], // Sport & Billiard
+          SHARED_FACILITIES[4] || SHARED_FACILITIES[1], // Pool Terrace
+        ];
+        const destination = destinations[Math.floor(Math.random() * destinations.length)];
         const waypoints = destination.waypoints;
         const targetPoint = waypoints[Math.floor(Math.random() * waypoints.length)];
 
@@ -363,7 +416,13 @@ export function evaluateRandomDecisions(
         candidate.targetPos = [...route[0]];
         candidate.pathQueue = route.slice(1);
         candidate.isSleeping = false;
-        const destName = destination.facilityId === 'pantry_coffee_bar' ? 'Pantry Kopi' : 'Collaboration Lounge';
+        const destLabels: Record<string, string> = {
+          pantry_coffee_bar: 'Artisan Cafe Bar',
+          collaboration_plaza: 'Sofa Lounge',
+          sport_recreation: 'Zona Gym & Biliar',
+          pool_terrace: 'Teras Kolam Renang',
+        };
+        const destName = destLabels[destination.facilityId] || 'Collaboration Lounge';
         candidate.currentActivityLog = `Berjalan menuju ${destName}`;
 
         decisionLogs.push({
@@ -377,16 +436,19 @@ export function evaluateRandomDecisions(
         });
       }
     }
-    // 2. If currently doing in-room activities or at Pantry/Lounge -> 70% chance to return to desk
+    // 2. If currently doing in-room activities or at Pantry/Lounge/Sport/Pool -> 65% chance to return to desk
     else if (
       candidate.currentState === 'AT_PANTRY' ||
       candidate.currentState === 'AT_LOUNGE' ||
+      candidate.currentState === 'EXERCISING' ||
+      candidate.currentState === 'PLAYING_BILLIARD' ||
+      candidate.currentState === 'POOL_RELAXING' ||
       candidate.currentState === 'STRETCHING' ||
       candidate.currentState === 'INSPECTING_SCREEN' ||
       candidate.currentState === 'CHATTING'
     ) {
-      if (Math.random() < 0.70) {
-        const chairTarget = candidate.seatedPos || [candidate.homeDeskPos[0], 0, candidate.homeDeskPos[2] + 0.75];
+      if (Math.random() < 0.65) {
+        const chairTarget = candidate.seatedPos || [candidate.homeDeskPos[0], 0, candidate.homeDeskPos[2] + 0.78];
         const route = buildCorridorRoute(candidate.currentPos, chairTarget, matchingRoom);
         candidate.currentState = 'WALKING';
         candidate.targetPos = [...route[0]];

@@ -13,12 +13,18 @@ import type { Project } from '../types/project';
 import {
   calculateRoomCoordinates,
   provisionProcedural3DCampus,
+  seedInitialLivingCampusDistribution,
   buildCorridorRoute,
   generateCampusObstacles,
 } from '../data/virtualOffice3DConfig';
 import {
   executeVisitorCommand,
 } from '../components/virtual-office/three/visitorCommandParser';
+import {
+  createInitialChoreographyState,
+  startVisitorChoreography,
+  stepVisitorChoreography,
+} from '../components/virtual-office/three/visitorChoreographyController';
 import {
   calculateGroundDistance,
   updateBubbleExpirations,
@@ -609,6 +615,109 @@ describe('Virtual Office 3D — Suite (Lapis 1 & 2)', () => {
       expect(mesh?.position.x).toBe(15);
       expect(mesh?.position.z).toBe(25);
       expect(mesh?.rotation.z).toBe(0.25); // sleepy tilt
+    });
+  });
+
+  describe('7. Plan v5 Anti-Desk-Clipping, Social Distribution & Visitor Choreography', () => {
+    it('keeps desk_table solid while letting returning crew sit cleanly in chair without pushback', () => {
+      const { rooms, crew } = provisionProcedural3DCampus(MOCK_PROJECTS);
+      const obstacles = generateCampusObstacles(rooms, crew);
+      const worker = { ...crew[0] };
+      const seat = worker.seatedPos!;
+
+      // Confirm solid desk_table_* exists strictly ahead of seatedPos
+      const tableBox = obstacles.find((o) => o.id === `desk_table_${worker.id}`);
+      expect(tableBox).toBeDefined();
+      expect(seat[2] - tableBox!.maxZ).toBeGreaterThanOrEqual(0.4);
+
+      // Step worker walking into own chair from rear aisle
+      const testCrew = crew.map((c, idx) =>
+        idx === 0
+          ? {
+              ...c,
+              currentState: 'WALKING' as const,
+              currentPos: [seat[0], 0, seat[2] + 0.15] as [number, number, number],
+              targetPos: [...seat] as [number, number, number],
+              pathQueue: [],
+            }
+          : c
+      );
+
+      const { updatedCrew } = stepCrewMovement(testCrew, 0.2, Date.now(), obstacles);
+      expect(updatedCrew[0].currentState).toBe('WORKING_AT_DESK');
+      expect(updatedCrew[0].currentPos[2]).toBeCloseTo(seat[2], 2);
+      expect(updatedCrew[0].facingAngleY).toBeCloseTo(Math.PI, 4);
+    });
+
+    it('seeds living campus distribution with >=55% seated and active gym/billiard/sofa/pool crew', () => {
+      const { rooms, crew } = provisionProcedural3DCampus(MOCK_PROJECTS);
+      const living = seedInitialLivingCampusDistribution(crew, rooms);
+
+      const seated = living.filter((c) => c.currentState === 'WORKING_AT_DESK' || c.currentState === 'SLEEPING');
+      expect(seated.length).toBeGreaterThanOrEqual(17); // >=55% of 30
+      expect(living.some((c) => c.currentState === 'EXERCISING')).toBe(true);
+      expect(living.some((c) => c.currentState === 'PLAYING_BILLIARD')).toBe(true);
+      expect(living.some((c) => c.currentState === 'AT_LOUNGE')).toBe(true);
+      expect(living.some((c) => c.currentState === 'POOL_RELAXING')).toBe(true);
+    });
+
+    it('choreographs /pizza courier arrival, handoff to runner crew, and lounge table serving', () => {
+      const { rooms, crew } = provisionProcedural3DCampus(MOCK_PROJECTS);
+      const parsed = executeVisitorCommand('/pizza', crew);
+      expect(parsed.choreographyTrigger?.type).toBe('PIZZA_DELIVERY');
+
+      let choreoState = createInitialChoreographyState();
+      const started = startVisitorChoreography(parsed.choreographyTrigger!, choreoState, parsed.updatedCrew, rooms, 1000);
+      choreoState = started.nextState;
+      let simCrew = started.nextCrew;
+      expect(choreoState.deliveries).toHaveLength(1);
+      expect(choreoState.deliveries[0].phase).toBe('ARRIVING');
+
+      // Advance simulation until runner picks up pizza box at handoff and serves on table
+      for (let t = 1500; t <= 16000; t += 250) {
+        const res = stepCrewMovement(simCrew, 0.25, t);
+        simCrew = res.updatedCrew;
+        const cStep = stepVisitorChoreography(choreoState, simCrew, 0.25, t);
+        choreoState = cStep.nextState;
+        simCrew = cStep.nextCrew;
+      }
+
+      const loungeOrTableServed =
+        choreoState.deliveries.length === 0 ||
+        choreoState.deliveries.some((d) => d.tablePropPos !== null);
+      expect(loungeOrTableServed).toBe(true);
+    });
+
+    it('choreographs /bangunkan startle and /lembur brisk return to chairs', () => {
+      const { rooms, crew } = provisionProcedural3DCampus(MOCK_PROJECTS);
+      crew[0].isSleeping = true;
+      crew[0].currentState = 'SLEEPING';
+      const wakeRes = executeVisitorCommand('/bangunkan', crew);
+      expect(wakeRes.choreographyTrigger?.type).toBe('WAKE_STARTLE');
+      const afterWake = startVisitorChoreography(
+        wakeRes.choreographyTrigger!,
+        createInitialChoreographyState(),
+        wakeRes.updatedCrew,
+        rooms,
+        5000
+      );
+      expect(afterWake.nextCrew[0].startleUntil).toBeGreaterThan(5000);
+      expect(afterWake.nextCrew[0].isSleeping).toBe(false);
+
+      // Move crew[3] away to Lounge, then trigger /lembur
+      const awayCrew = crew.map((c, idx) =>
+        idx === 3 ? { ...c, currentState: 'AT_LOUNGE' as const, currentPos: [0, 0, -2.5] as [number, number, number] } : c
+      );
+      const lemburRes = executeVisitorCommand('/lembur', awayCrew);
+      const afterLembur = startVisitorChoreography(
+        lemburRes.choreographyTrigger!,
+        createInitialChoreographyState(),
+        awayCrew,
+        rooms,
+        8000
+      );
+      expect(afterLembur.nextCrew[3].currentState).toBe('WALKING');
+      expect(afterLembur.nextCrew[3].targetPos).not.toBeNull();
     });
   });
 });

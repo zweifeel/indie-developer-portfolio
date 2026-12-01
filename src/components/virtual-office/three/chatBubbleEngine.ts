@@ -63,9 +63,17 @@ export function evaluateAutonomousBubbles(
 ): ProjectCrewMember3D[] {
   const updatedCrew = [...crewList];
 
-  // 1. Proximity Check: pairs of crew members who are within talking distance (< 4 units)
+  // 1. Proximity Check: pairs of crew members who are within talking distance (< 4.2 units)
   const walkingCrew = updatedCrew.filter(
-    (c) => (c.currentState === 'WALKING' || c.currentState === 'AT_LOUNGE' || c.currentState === 'AT_PANTRY') && !c.activeChatBubble
+    (c) =>
+      (c.currentState === 'WALKING' ||
+        c.currentState === 'AT_LOUNGE' ||
+        c.currentState === 'AT_PANTRY' ||
+        c.currentState === 'EXERCISING' ||
+        c.currentState === 'PLAYING_BILLIARD' ||
+        c.currentState === 'POOL_RELAXING' ||
+        c.currentState === 'CHATTING') &&
+      !c.activeChatBubble
   );
 
   for (let i = 0; i < walkingCrew.length; i++) {
