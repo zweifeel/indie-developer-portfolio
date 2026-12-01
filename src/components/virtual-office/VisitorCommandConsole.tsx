@@ -207,7 +207,7 @@ export const VisitorCommandConsole: React.FC<VisitorCommandConsoleProps> = ({
         </form>
 
         {/* 2. Quick Action Chips (Restrained Monochrome Style) */}
-        <div className="flex items-center gap-2 overflow-x-auto pt-3 scrollbar-none">
+        <div className="flex flex-wrap items-center gap-1.5 pt-3">
           <span className="text-[10px] font-mono text-[var(--text-metadata)] uppercase shrink-0">{vo.quickActionsLabel}</span>
 
           <button
