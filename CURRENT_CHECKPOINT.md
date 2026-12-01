@@ -7,12 +7,12 @@
 
 ## 📌 Identitas Proyek & Status
 - **Nama Proyek:** SleepyKoala Studio — Indie Developer Portfolio
-- **Tanggal Diperbarui:** 2026-12-02 00:05:00
-- **Status Terakhir:** Live di Produksi (`https://sleepykoala.pages.dev` · GitHub `origin/master` tersinkron) — Kampus Kotak 4×5 (20 Kantor), Aset Branding Resmi, SakugaButton Universal & i18n ID/EN 100%
+- **Tanggal Diperbarui:** 2026-12-02 00:38:00
+- **Status Terakhir:** Live di Produksi (`https://sleepykoala.pages.dev` · GitHub `origin/master` tersinkron) — DompetNalar **Sudah Dirilis** (`RELEASED`) + Link Google Play Live, Kampus Kotak 4×5 (20 Kantor), Branding Resmi, SakugaButton Universal & i18n ID/EN 100%
 - **Fitur Aktif Berikutnya:**
   1. **Tahap 10 — Operasional Closed Testing 14 Hari Google Play (`Mobile Kasir`):** Bagikan link pendaftaran penguji di `https://sleepykoala.pages.dev/projects/mobile-kasir` atau lanjutkan polesan fitur berikutnya atas instruksi Owner.
 - **Kondisi Kesehatan Sistem:**
-  - 🧪 Pengujian Otomatis: **45 / 45 Suites (`824` tests) Lulus 100% (`npm test -- --run --fileParallelism=false`)**
+  - 🧪 Pengujian Otomatis: **45 / 45 Suites (`825` tests) Lulus 100% (`npm test -- --run --fileParallelism=false`)**
   - 🔍 Pengecekan Kode: **0 Error TypeScript, 0 Error Linter (`npm run lint`, 32 warnings), Build Vite Selesai (`FINSMART_VISIBLE_BUNDLE_HITS=0`)**
   - 🌐 Verifikasi Live Chrome (`vite preview`): **Ikon/Cover/Screenshot Resmi Terverifikasi (31/31 `/` & 22/22 `/projects` termuat), `<sakuga-button>` aktif (`16` di `/`), Mode EN 100% Bebas Bahasa Campuran (`leaked: []` di `/`, `/projects`, `/about`), Mobile `390×844` (`scrollWidth: 390 <= 390`, 0 console error) PASS**
   - 🛡️ Keamanan & Privasi: **0 Secrets Bocor, 0 PII (No HP/NIK) Bocor (`security:scan` 2673 files, `security:privacy` 2673 files, `security:files` 2768/2768, `security:test` 31/31 PASS)**
