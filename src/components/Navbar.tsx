@@ -39,20 +39,37 @@ export const Navbar: React.FC = () => {
   const themeAriaLabel =
     effectiveTheme === 'dark' ? locale.nav.themeToLight : locale.nav.themeToDark;
 
-  const navLinks = settings.navigation && settings.navigation.length > 0
-    ? settings.navigation.map((item) => {
+  const navLinks = (() => {
+    if (settings.navigation && settings.navigation.length > 0) {
+      const mapped = settings.navigation.map((item) => {
+        if (item.path === '/workflow') {
+          return { ...item, label: locale.nav.workflow };
+        }
         if (lang === 'en') {
           if (item.path === '/') return { ...item, label: locale.nav.home };
           if (item.path === '/projects') return { ...item, label: locale.nav.projects };
           if (item.path === '/about') return { ...item, label: locale.nav.about };
         }
         return { path: item.path, label: item.label, isExternal: item.isExternal };
-      })
-    : [
-        { path: '/', label: locale.nav.home },
-        { path: '/projects', label: locale.nav.projects },
-        { path: '/about', label: locale.nav.about },
-      ];
+      });
+      if (!mapped.some((item) => item.path === '/workflow')) {
+        const aboutIndex = mapped.findIndex((item) => item.path === '/about');
+        const workflowLink = { path: '/workflow', label: locale.nav.workflow, isExternal: false };
+        if (aboutIndex >= 0) {
+          mapped.splice(aboutIndex, 0, workflowLink);
+        } else {
+          mapped.push(workflowLink);
+        }
+      }
+      return mapped;
+    }
+    return [
+      { path: '/', label: locale.nav.home },
+      { path: '/projects', label: locale.nav.projects },
+      { path: '/workflow', label: locale.nav.workflow },
+      { path: '/about', label: locale.nav.about },
+    ];
+  })();
 
   const isActive = (path: string) => {
     if (path === '/') return location.pathname === '/';
@@ -82,7 +99,7 @@ export const Navbar: React.FC = () => {
             <Link
               key={link.path}
               to={link.path}
-              className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all ${
                 isActive(link.path)
                   ? 'bg-[var(--bg-surface)] text-[var(--text-heading-primary)] border border-[var(--accent-border)] shadow-xs'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] hover:bg-[var(--bg-surface)]'
@@ -206,7 +223,7 @@ export const Navbar: React.FC = () => {
               key={link.path}
               to={link.path}
               onClick={() => setMobileMenuOpen(false)}
-              className={`block px-3 py-2 rounded-lg text-base font-medium ${
+              className={`block px-3 py-2.5 min-h-[44px] rounded-lg text-base font-medium ${
                 isActive(link.path)
                   ? 'bg-[var(--bg-surface)] text-[var(--text-heading-primary)] border border-[var(--accent-border)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-heading-primary)] hover:bg-[var(--bg-surface)]'

@@ -2,6 +2,7 @@ export const id = {
   nav: {
     home: 'Beranda',
     projects: 'Koleksi Proyek',
+    workflow: 'Alur Kerja AI',
     about: 'Tentang Developer',
     closedTestingBadge: 'Closed Testing Aktif',
     needTesters: 'Butuh Penguji',
@@ -281,11 +282,112 @@ export const id = {
     projectsTitle: 'Koleksi Proyek — SleepyKoala Studio',
     projectsDesc:
       'Eksplorasi proyek aplikasi Android dan game indie SleepyKoala Studio beserta status rilis dan Closed Testing.',
+    workflowTitle: 'Alur Kerja AI & Agent OS — SleepyKoala Studio',
+    workflowDesc:
+      'Arsitektur 5-Lapis Agent OS, brief pra-kode, gerbang verifikasi terisolasi, dan batas kendali manusia di SleepyKoala Studio.',
     aboutTitle: 'Tentang Pengembang & CV — Alaric Yusaful Ilmi',
     aboutDesc:
       'Profil teknis, pengalaman IT Support sejak 2018, keahlian Blender/Roblox/AI Workflow, serta CV resmi Alaric Yusaful Ilmi.',
     feedbackTitle: 'Masukan & Laporan Bug — SleepyKoala Studio',
     feedbackDesc: 'Formulir masukan dan pelaporan bug resmi untuk aplikasi dan game SleepyKoala Studio.',
+  },
+  workflow: {
+    badge: 'Agent OS · Catatan Rekayasa Studio',
+    title: 'Cara Kerja AI Studio: Dari Brief ke Kode Terverifikasi',
+    subtitle:
+      'Menyatukan kecepatan AI agent dengan disiplin arsitektur Data-First, brief pra-kode, pemindai keamanan otomatis, dan kendali penuh di tangan pengembang.',
+    ctaProjects: 'Lihat Koleksi Proyek',
+    ctaAbout: 'Profil & CV Pengembang',
+    layersTitle: 'Arsitektur 5 Lapisan Agent OS',
+    layersSubtitle:
+      'Diadaptasi dari pola Agent OS modern untuk mencegah halusinasi, kebocoran path lokal, dan kode setengah jadi.',
+    layers: {
+      rules: {
+        title: 'Satu Sumber Aturan & Isolasi Lokal',
+        summary:
+          'Aturan portabel masuk ke AGENTS.md di Git bersama GEMINI.md, sedangkan path mesin lokal dipisahkan ke AGENTS.local.md yang diblokir dari repositori.',
+      },
+      briefs: {
+        title: 'Mengunci Arah Lewat Brief Pra-Kode',
+        summary:
+          'Setiap fitur arsitektur dikunci dalam brief bernomor tanggal (tujuan, batas keamanan, dan indikator lulus) sebelum AI menyentuh satu baris kode pun.',
+      },
+      skills: {
+        title: 'Skills Spesialis & Filter Anti-Slop',
+        summary:
+          'Instruksi UI/UX, lokalisasi i18n ID/EN, dan aset 3D FOSS hanya dimuat sesuai kebutuhan agar konteks tetap fokus dan bebas klaim fiktif.',
+      },
+      verification: {
+        title: 'Verifikasi Terisolasi & Zero-PII Gate',
+        summary:
+          'Build Vite, 825+ unit test Vitest, pemindai rahasia, dan audit privasi dijalankan otomatis tanpa menyentuh database produksi.',
+      },
+      memory: {
+        title: 'Memori & Checkpoint Lintas Sesi',
+        summary:
+          'Status fitur, keputusan arsitektur, dan bukti lolos uji dicatat di CURRENT_CHECKPOINT.md dan Obsidian Vault agar sesi baru langsung nyambung.',
+      },
+    },
+    threeLayerTitle: 'Alur Produksi 3-Lapis & Protokol Keamanan',
+    threeLayerSubtitle:
+      'Setiap fitur dibangun bertahap dari fondasi data hingga antarmuka nyata tanpa jalan pintas.',
+    threeLayerSteps: {
+      step1Label: 'Lapis 1 · Data-First',
+      step1Desc: 'Skema TypeScript, kamus bilingual ID/EN, dan kontrak API didefinisikan sebelum komponen visual.',
+      step2Label: 'Lapis 2 · Headless Logic',
+      step2Desc: 'Logika bisnis, validator, dan pemindai keamanan diuji lewat CLI test suite hingga 100% lulus.',
+      step3Label: 'Lapis 3 · UI-Last',
+      step3Desc: 'Antarmuka Warm Studio terhubung ke state nyata tanpa mock hardcoded dan aman di layar 390px.',
+    },
+    guardrailsTitle: 'Batas Tegas: Dikerjakan AI vs Keputusan Manusia',
+    guardrailsSubtitle:
+      'Otomasi hanya mempercepat eksekusi; keputusan produk, data sensitif, dan publikasi tetap dipegang langsung oleh pemilik studio.',
+    guardrailsDomainHeader: 'Area Kerja',
+    guardrailsAgentHeader: 'Dikerjakan AI Agent',
+    guardrailsHumanHeader: 'Keputusan Mutlak Pemilik',
+    guardrails: {
+      codeTests: {
+        domain: 'Kode & Pengujian Fitur',
+        agent: 'Menyusun modul React/TypeScript, perbaikan lint, unit test Vitest, dan verifikasi build.',
+        human: 'Menyetujui arah fitur lewat /plan sebelum kode disentuh dan meninjau hasil akhir.',
+      },
+      databaseCms: {
+        domain: 'Database & Google Sheets CMS',
+        agent: 'Memvalidasi skema data dan membaca metadata publik lewat jalur edge yang aman.',
+        human: 'Mengelola data tester aktif, otentikasi OTP admin, serta persetujuan struktur produksi.',
+      },
+      gitRelease: {
+        domain: 'Riwayat Git, Domain & Rilis',
+        agent: 'Memeriksa git status, menjalankan pre-commit scanner, dan menyiapkan build produksi.',
+        human: 'Memberi izin eksplisit sebelum rilis, mengelola akun registrar domain, dan verifikasi live.',
+      },
+      publicPrivacy: {
+        domain: 'Konten Publik & Privasi CV',
+        agent: 'Menjaga konsistensi terjemahan ID/EN dan memblokir kebocoran token atau PII di source code.',
+        human: 'Mengonfirmasi isi profil, dokumen CV resmi, serta tautan kontak yang boleh tampil publik.',
+      },
+    },
+    proofTitle: 'Toolchain 100% FOSS & Gerbang Kualitas Nyata',
+    proofSubtitle:
+      'Seluruh alur kerja berjalan di atas perangkat lunak gratis dan dapat diverifikasi ulang lewat perintah CLI.',
+    proofItems: {
+      typecheckBuild: {
+        label: 'Lint & Production Build',
+        detail: 'TypeScript strict check, oxlint, dan bundling Vite tanpa error.',
+      },
+      unitTests: {
+        label: 'Isolated Test Suite',
+        detail: 'Seluruh skenario komponen, API proxy, dan validator berjalan di Vitest.',
+      },
+      securityScans: {
+        label: 'Secret, PII & File Policy Gate',
+        detail: 'Pemindaian rahasia, privasi non-PII, dan kebijakan Default-Deny sebelum commit.',
+      },
+      zeroCostStack: {
+        label: 'Zero-Cost Production Stack',
+        detail: 'Cloudflare Pages, Pages Functions, Google Workspace, Blender LTS, dan Three.js.',
+      },
+    },
   },
   errors: {
     projectNotFound: 'Proyek tidak ditemukan',

@@ -4,6 +4,7 @@ export const en: TranslationDictionary = {
   nav: {
     home: 'Home',
     projects: 'Projects',
+    workflow: 'AI Workflow',
     about: 'About & CV',
     closedTestingBadge: 'Closed Testing Active',
     needTesters: 'Need Testers',
@@ -282,11 +283,112 @@ export const en: TranslationDictionary = {
       'Official portfolio of Alaric Yusaful Ilmi (SleepyKoala Studio): 3D Roblox experiences, SME Android apps, Blender pipelines, and AI orchestration.',
     projectsTitle: 'Projects — SleepyKoala Studio',
     projectsDesc: 'Browse Android apps and indie games developed by SleepyKoala Studio.',
+    workflowTitle: 'AI Workflow & Agent OS — SleepyKoala Studio',
+    workflowDesc:
+      'Five-layer Agent OS architecture, pre-code briefs, isolated verification gates, and human-in-the-loop guardrails at SleepyKoala Studio.',
     aboutTitle: 'About & CV — Alaric Yusaful Ilmi',
     aboutDesc:
       'Technical background since 2018, Blender/Roblox/AI workflow skills, and downloadable EN/ID CVs of Alaric Yusaful Ilmi.',
     feedbackTitle: 'Feedback & Bug Report — SleepyKoala Studio',
     feedbackDesc: 'Official feedback and bug submission portal for SleepyKoala Studio testers.',
+  },
+  workflow: {
+    badge: 'Agent OS · Studio Engineering Notes',
+    title: 'How Our AI Studio Works: From Brief to Verified Code',
+    subtitle:
+      'Combining AI agent speed with strict Data-First architecture, pre-code briefs, automated security scanners, and firm human ownership.',
+    ctaProjects: 'Explore Projects',
+    ctaAbout: 'Developer Profile & CV',
+    layersTitle: '5-Layer Agent OS Architecture',
+    layersSubtitle:
+      'Adapted from modern Agent OS patterns to prevent hallucinated scope, local machine path leaks, and unfinished stubs.',
+    layers: {
+      rules: {
+        title: 'Single-Source Rules & Local Isolation',
+        summary:
+          'Portable conventions live in AGENTS.md alongside GEMINI.md in Git, while machine-specific paths stay inside gitignored AGENTS.local.md.',
+      },
+      briefs: {
+        title: 'Locking Scope with Pre-Code Briefs',
+        summary:
+          'Every architectural feature starts with a dated brief covering goals, security boundaries, and concrete pass criteria before code is touched.',
+      },
+      skills: {
+        title: 'Targeted Skills & Anti-Slop Guardrails',
+        summary:
+          'UI/UX rules, ID/EN i18n parity, and FOSS 3D asset guides load on demand so context stays sharp and free of fabricated claims.',
+      },
+      verification: {
+        title: 'Isolated Verification & Zero-PII Gate',
+        summary:
+          'Vite production builds, 825+ Vitest specs, secret scanners, and privacy audits run automatically without touching live production data.',
+      },
+      memory: {
+        title: 'Cross-Session Memory & Checkpoints',
+        summary:
+          'Feature status, architectural decisions, and test evidence are recorded in CURRENT_CHECKPOINT.md and Obsidian Vault for clean handoffs.',
+      },
+    },
+    threeLayerTitle: '3-Layer Build Pipeline & Safety Protocols',
+    threeLayerSubtitle:
+      'Every feature progresses cleanly from typed data foundations to a live interface with zero shortcuts.',
+    threeLayerSteps: {
+      step1Label: 'Layer 1 · Data-First',
+      step1Desc: 'TypeScript schemas, ID/EN translation keys, and API contracts are defined before any UI component.',
+      step2Label: 'Layer 2 · Headless Logic',
+      step2Desc: 'Business logic, validators, and security policies are verified headlessly through CLI test suites.',
+      step3Label: 'Layer 3 · UI-Last',
+      step3Desc: 'Warm Studio interfaces bind to real state with zero hardcoded mocks and clean 390px mobile layout.',
+    },
+    guardrailsTitle: 'Clear Boundaries: AI Execution vs Human Decisions',
+    guardrailsSubtitle:
+      'Automation accelerates engineering; product direction, sensitive data, and public releases remain strictly human-owned.',
+    guardrailsDomainHeader: 'Workstream',
+    guardrailsAgentHeader: 'Executed by AI Agent',
+    guardrailsHumanHeader: 'Reserved for Studio Owner',
+    guardrails: {
+      codeTests: {
+        domain: 'Feature Code & Testing',
+        agent: 'Implements React/TypeScript modules, fixes lint issues, writes Vitest specs, and verifies builds.',
+        human: 'Approves feature direction during /plan before edits begin and reviews final behavior.',
+      },
+      databaseCms: {
+        domain: 'Database & Google Sheets CMS',
+        agent: 'Validates data schemas and reads public metadata through locked edge endpoints.',
+        human: 'Manages active tester lists, admin OTP authentication, and production sheet structure.',
+      },
+      gitRelease: {
+        domain: 'Git History, Domains & Releases',
+        agent: 'Audits git status, runs pre-commit security scanners, and prepares production builds.',
+        human: 'Grants explicit release approval, manages registrar accounts, and confirms live domain rollout.',
+      },
+      publicPrivacy: {
+        domain: 'Public Content & CV Privacy',
+        agent: 'Enforces ID/EN localization parity and blocks leaked tokens or PII in source files.',
+        human: 'Approves public bio copy, official CV PDFs, and contact channels shown on the site.',
+      },
+    },
+    proofTitle: '100% FOSS Toolchain & Concrete Quality Gates',
+    proofSubtitle:
+      'Every workflow layer runs on zero-cost open tooling and can be re-verified directly via CLI commands.',
+    proofItems: {
+      typecheckBuild: {
+        label: 'Lint & Production Build',
+        detail: 'Strict TypeScript checks, oxlint pass, and Vite production bundling with zero errors.',
+      },
+      unitTests: {
+        label: 'Isolated Test Suite',
+        detail: 'Component specs, edge proxy checks, and metadata validators executed in Vitest.',
+      },
+      securityScans: {
+        label: 'Secret, PII & File Policy Gate',
+        detail: 'Automated secret scanning, privacy checks, and Default-Deny file policy before commits.',
+      },
+      zeroCostStack: {
+        label: 'Zero-Cost Production Stack',
+        detail: 'Cloudflare Pages, Pages Functions, Google Workspace, Blender LTS, and Three.js.',
+      },
+    },
   },
   errors: {
     projectNotFound: 'Project Not Found',

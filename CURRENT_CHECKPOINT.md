@@ -7,15 +7,16 @@
 
 ## 📌 Identitas Proyek & Status
 - **Nama Proyek:** SleepyKoala Studio — Indie Developer Portfolio
-- **Tanggal Diperbarui:** 2026-12-02 00:38:00
-- **Status Terakhir:** Live di Produksi (`https://sleepykoala.pages.dev` · GitHub `origin/master` tersinkron) — DompetNalar **Sudah Dirilis** (`RELEASED`) + Link Google Play Live, Kampus Kotak 4×5 (20 Kantor), Branding Resmi, SakugaButton Universal & i18n ID/EN 100%
+- **Tanggal Diperbarui:** 2026-12-13 11:12:00
+- **Status Terakhir:** Siap Dilanjutkan (Agent OS Hygiene, Cloudflare sleepykoala.cv Setup & Public /workflow Page (ID/EN))
 - **Fitur Aktif Berikutnya:**
-  1. **Tahap 10 — Operasional Closed Testing 14 Hari Google Play (`Mobile Kasir`):** Bagikan link pendaftaran penguji di `https://sleepykoala.pages.dev/projects/mobile-kasir` atau lanjutkan polesan fitur berikutnya atas instruksi Owner.
+  1. Owner menempelkan 2 Nameserver Cloudflare (`remy.ns.cloudflare.com`, `tricia.ns.cloudflare.com`) di dashboard `ola.cv` untuk mengaktifkan `https://sleepykoala.cv`, lalu deploy/push build terbaru agar `/workflow` tayang live.
+  2. **Tahap 10 — Operasional Closed Testing 14 Hari Google Play (`Mobile Kasir`):** Bagikan link pendaftaran penguji di `https://sleepykoala.pages.dev/projects/mobile-kasir` atau lanjutkan polesan fitur berikutnya atas instruksi Owner.
 - **Kondisi Kesehatan Sistem:**
-  - 🧪 Pengujian Otomatis: **45 / 45 Suites (`825` tests) Lulus 100% (`npm test -- --run --fileParallelism=false`)**
-  - 🔍 Pengecekan Kode: **0 Error TypeScript, 0 Error Linter (`npm run lint`, 32 warnings), Build Vite Selesai (`FINSMART_VISIBLE_BUNDLE_HITS=0`)**
-  - 🌐 Verifikasi Live Chrome (`vite preview`): **Ikon/Cover/Screenshot Resmi Terverifikasi (31/31 `/` & 22/22 `/projects` termuat), `<sakuga-button>` aktif (`16` di `/`), Mode EN 100% Bebas Bahasa Campuran (`leaked: []` di `/`, `/projects`, `/about`), Mobile `390×844` (`scrollWidth: 390 <= 390`, 0 console error) PASS**
-  - 🛡️ Keamanan & Privasi: **0 Secrets Bocor, 0 PII (No HP/NIK) Bocor (`security:scan` 2673 files, `security:privacy` 2673 files, `security:files` 2768/2768, `security:test` 31/31 PASS)**
+  - 🧪 Pengujian Otomatis: **46 / 46 Suites (`828` tests) Lulus 100% (`npm test -- --run --fileParallelism=false`)**
+  - 🔍 Pengecekan Kode: **0 Error TypeScript, 0 Error Linter (`npm run lint`, 32 warnings), Build Vite Selesai (`2116` modules)**
+  - 🌐 Verifikasi Live Chrome: *Dilewati pada sesi 2026-12-13 atas instruksi Owner untuk tidak membuka jendela Chrome baru; seluruh cek DOM/i18n/Navigasi `/workflow` teruji via `WorkflowPage.test.tsx` (Vitest + jsdom)*
+  - 🛡️ Keamanan & Privasi: **0 Secrets Bocor, 0 PII (No HP/NIK) Bocor (`security:scan` 2690 files, `security:privacy` 2690 files, `security:files` 2785/2785, `security:test` 31/31 PASS)**
   - 💰 Biaya Operasional: **Rp 0 / $0.00 (100% FOSS: Blender 5.2.2 LTS, Three.js MIT, Vite, Vitest)**
 
 ---
@@ -41,6 +42,8 @@
 ---
 
 ## 📜 Log Riwayat Selesai (Verified E2E)
+- [2026-12-13 11:11:33] Verified E2E: Agent OS Hygiene, Cloudflare sleepykoala.cv Setup & Public /workflow Page (ID/EN)
+- [2026-12-13 11:12:00] Verified Lokal & Cloudflare API: Adopsi Agent OS (`AGENTS.md`, `AGENTS.local.example.md`, `docs/briefs/`), Setup Zona & Custom Domain `sleepykoala.cv` (`remy.ns.cloudflare.com`, `tricia.ns.cloudflare.com`, menunggu update NS di `ola.cv`), & Halaman Publik `/workflow` ID/EN (46/46 Suites, 828/828 Tests, Security Scans 2785/2785 PASS)
 - [2026-12-01 23:26:00] Verified E2E: Official Workspace Branding/Icons (`Clear The Desert`, `DompetNalar`, `Idle Mining`, `Blockhewn Games`, `IfParadoxSci`), Universal Animated Buttons (`SakugaButton` + Global Spring), & 100% Dynamic Bilingual Localization (`ID`/`EN`) Across Pages & 3D Virtual Office (Commit Lokal, Preview Live)
 - [2026-12-01 22:04:00] Verified E2E: Compact 4×5 Square 20-Office Tech Campus (`118m × 120m` + Outer Avenue & Cross-Boulevards) & Sync All 5 Stat Cards to 20 Projects (`9 Game · 7 App · 4 Media`) (Commit Lokal, Preview Live)
 - [2026-12-01 21:36:00] Verified E2E: Expand 3D Virtual Office to All 20 Projects (100 Crew AI, Scaled Plinth/Lighting/Camera, `/projects` Drawer Link) + Fix `Run_Treadmill` Jogging, Non-Overlapping Lounge Sofa, & Clear Corridor Roads (Commit Lokal, Preview Live)

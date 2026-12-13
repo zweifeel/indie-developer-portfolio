@@ -6,6 +6,7 @@ import { HomePage } from './pages/HomePage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { FeedbackPage } from './pages/FeedbackPage';
+import { WorkflowPage } from './pages/WorkflowPage';
 import { AboutPage } from './pages/AboutPage';
 import { AdminPage } from './pages/AdminPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
@@ -67,6 +68,7 @@ export const App: React.FC = () => {
             <Route path="/privacy/:slug" element={<PrivacyPolicyPage />} />
             <Route path="/projects/:slug/delete-account" element={<DeleteAccountPage />} />
             <Route path="/delete-account/:slug" element={<DeleteAccountPage />} />
+            <Route path="/workflow" element={<WorkflowPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/prototypes/virtual-office-b343" element={<B343VisualPrototype />} />

@@ -35,6 +35,8 @@ coverage/
 .env.*.local
 .env.*
 !.env.example
+AGENTS.local.md
+.agents/skills.json
 .dev.vars
 .dev.vars.*
 .wrangler/

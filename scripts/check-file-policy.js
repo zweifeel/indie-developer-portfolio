@@ -32,6 +32,8 @@ export const DENYLIST_PATTERNS = [
   // 1. Environment & Credential files
   { pattern: /^\.env(?:\..+)?$/, reason: 'Environment variable file (.env) prohibited from repository' },
   { pattern: /^\.dev\.vars(?:\..+)?$/, reason: 'Cloudflare Wrangler dev secret file prohibited' },
+  { pattern: /(?:^|[\\/])AGENTS\.local\.md$/i, reason: 'Local machine agent configuration must not enter Git' },
+  { pattern: /(?:^|[\\/])\.agents[\\/]skills\.json$/i, reason: 'Machine-local .agents/skills.json mount must not enter Git' },
   { pattern: /webcredential\.txt$/i, reason: 'Protected credential storage file strictly prohibited' },
   { pattern: /credentials\.json$/i, reason: 'OAuth or secret credentials JSON file prohibited' },
   { pattern: /client[-_]secret.*\.json$/i, reason: 'OAuth client secret file prohibited' },
@@ -88,6 +90,8 @@ export const APPROVED_ROOT_FILES = new Set([
   'VIRTUAL_OFFICE_DESIGN.md',
   'roadmap_sleepykoala_updated.md',
   'ARCHITECTURE_MAP.md',
+  'AGENTS.md',
+  'AGENTS.local.example.md',
   'CARA_PAKAI_AMAN.md',
   'CURRENT_CHECKPOINT.md',
   'END_TO_END_PROOF.md',
